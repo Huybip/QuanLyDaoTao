@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <TypeScriptCompileBlocked>true</TypeScriptCompileBlocked>
+        <SpaRoot>ClientApp\</SpaRoot>
+        <DefaultItemExcludes>$(DefaultItemExcludes);$(SpaRoot)node_modules\**</DefaultItemExcludes>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="8.0.31" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- ClientApp (Vite) được build riêng bằng npm; .NET build KHÔNG chạy npm install/build -->
+        <Compile Remove="$(SpaRoot)**" />
+        <Content Remove="$(SpaRoot)**" />
+        <EmbeddedResource Remove="$(SpaRoot)**" />
+        <None Remove="$(SpaRoot)**" />
+        <None Include="$(SpaRoot)**" Exclude="$(SpaRoot)node_modules\**;$(SpaRoot)dist\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Service\Service.csproj" />
+        <ProjectReference Include="..\Repository\Repository.csproj" />
+    </ItemGroup>
+
+    <!-- Publish: copy ClientApp/dist (đã build sẵn bằng `npm run build`) vào output -->
+    <Target Name="PublishSpaDist" AfterTargets="ComputeFilesToPublish">
+        <ItemGroup>
+            <DistFiles Include="$(SpaRoot)dist\**" />
+            <ResolvedFileToPublish Include="@(DistFiles->'%(FullPath)')" Exclude="@(ResolvedFileToPublish)">
+                <RelativePath>%(DistFiles.Identity)</RelativePath>
+                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+                <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+            </ResolvedFileToPublish>
+        </ItemGroup>
+    </Target>
+
+</Project>

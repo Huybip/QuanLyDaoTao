@@ -1,0 +1,8 @@
+CREATE OR ALTER PROCEDURE dbo.sys_health_check
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT CAST(1 AS INT) AS ok, SYSDATETIME() AS server_time;
+END
+GO

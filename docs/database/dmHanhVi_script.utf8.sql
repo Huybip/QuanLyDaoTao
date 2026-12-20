@@ -1,0 +1,16 @@
+/****** Object:  Table [dbo].[dmHanhVi]    Script Date: 10/6/2026 10:41:45 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[dmHanhVi](
+	[ID_hanh_vi] [int] IDENTITY(1,1) NOT NULL,
+	[Ma_hanh_vi] [nvarchar](500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	[Hanh_vi] [nvarchar](500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	[Canh_bao_hoc_vu] [bit] NULL,
+ CONSTRAINT [PK_svHanhVi] PRIMARY KEY CLUSTERED 
+(
+	[ID_hanh_vi] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 90, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO

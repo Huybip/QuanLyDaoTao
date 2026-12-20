@@ -1,0 +1,23 @@
+using Contract.Service.Base;
+
+namespace Contract.Service.Core;
+
+public interface ICoreServiceWrapper : IBaseService
+{
+    IExceptionService Exception { get; }
+    ISystemService System { get; }
+    ITaiKhoanService TaiKhoan { get; }
+    IDonViService DonVi { get; }
+    IDaoTaoService DaoTao { get; }
+    IDangKyService DangKy { get; }
+    ILichHocService LichHoc { get; }
+    IDiemService Diem { get; }
+    IThongBaoService ThongBao { get; }
+    IGiaoDichService GiaoDich { get; }
+    ITaiChinhService TaiChinh { get; }
+    IKhaoThiService KhaoThi { get; }
+    ITongQuanService TongQuan { get; }
+    IHocVuService HocVu { get; }
+    ISinhVienService SinhVien { get; }
+    IPhanQuyenService PhanQuyen { get; }
+}

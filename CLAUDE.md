@@ -1,0 +1,57 @@
+# CLAUDE.md – Essoft
+
+Đọc `AGENTS.md` trước (quy tắc bắt buộc).
+
+## Bối cảnh
+Essoft là hệ thống quản lý đào tạo: ASP.NET Core (.NET 8), React 18 + TypeScript (Vite), SQL Server Express.
+Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghiệp vụ của dự án đó.
+
+## Tác nhân
+| Nhóm | Vai trò (mã) |
+|---|---|
+| Quản lý | `QUAN_TRI`, `PHONG_DAO_TAO`, `KHOA`, `BO_MON` |
+| Nghiệp vụ và đào tạo | `SINH_VIEN`, `GIANG_VIEN`, `CO_VAN_HOC_TAP` |
+| Hỗ trợ và tích hợp | `PHONG_TAI_CHINH`, `KHAO_THI`, `CONG_THANH_TOAN`*, `EMAIL_SMS`* |
+
+\* Hệ thống ngoài.
+
+## Trạng thái
+- Có (migration 0001–0021): đăng nhập, quản lý tài khoản, Khoa/Bộ môn, phân quyền theo chức năng, ngành, học phần, lớp học phần, đợt đăng ký và đăng ký tín chỉ, thời khóa biểu, nhập/duyệt/công bố điểm, hồ sơ sinh viên và lớp hành chính, điểm TB hệ 4 và cảnh báo học vụ, khảo thí (lịch thi, phòng thi), học phí và công nợ (ghi thanh toán thủ công, thanh toán trực tuyến qua cổng giả lập), thông báo email qua SMTP, nhật ký hệ thống, dữ liệu giả. Dashboard admin đã dùng số liệu thật (migration 0016).
+- Chưa có: dashboard "tốt nghiệp đúng hạn" và chênh lệch so với kỳ trước (thiếu dữ liệu), dự báo AI, chương trình đào tạo và học phần tiên quyết, bộ nối cổng thanh toán thật (VNPay, MoMo...), hoàn tiền, đối soát với sao kê cổng, SMS (chưa chọn nhà cung cấp), hộp thư thông báo trong ứng dụng, giám thị và điều kiện dự thi, khen thưởng kỷ luật, đồ án, đổi mật khẩu, phúc khảo, nhập liệu hàng loạt từ Excel, test frontend.
+- Mẫu gốc dùng Primer React, redux-saga, MSW; Essoft chưa cài.
+- Tên dự án và tên hiển thị: Essoft.
+- Tài liệu chi tiết ở `docs/`.
+- Công cụ dữ liệu giả: `Database/Tools/sinh-du-lieu-gia/` (xem `Database/Tools/README.md`).
+
+## Câu hỏi đang chờ
+- Xem `docs/OPEN_QUESTIONS.md`.
+
+## CHANGELOG (mới nhất ở trên)
+### 2026-12-17
+- Thông báo email/SMS (migration 0021, chưa chạy trên SQL Server): thêm email, số điện thoại vào tài khoản (form quản lý người dùng); hàng đợi `ThongBao` chống gửi trùng; quét tự động học phí sắp hạn và quá hạn, lịch thi đã công bố, cảnh báo học vụ (gửi cả cố vấn); email qua SMTP (`GuiEmail`, cấu hình bằng biến môi trường); tiến trình nền `GuiThongBaoWorker` mặc định tắt (`ESSOFT_THONG_BAO_TU_DONG=1`); màn **Thông báo** cho Quản trị viên và Phòng đào tạo. SMS chưa có nhà cung cấp (thêm một lớp `INguoiGui` khi chọn, Q19). Dữ liệu giả có email `.test`.
+- Thanh toán trực tuyến, luồng dùng chung cho mọi cổng (migration 0020, chưa chạy trên SQL Server): tạo giao dịch, nhận kết quả (IPN) có kiểm tra chữ ký, khớp số tiền, không ghi hai lần, trạng thái `CAN_XU_LY` khi cổng đã thu tiền mà phiếu không còn nợ, đóng giao dịch quá 15 phút, tab **Giao dịch online** cho Phòng tài chính. Có cổng giả lập (chỉ Development, cần `ESSOFT_THANH_TOAN_GIA_LAP_BI_MAT`). Chưa có bộ nối VNPay/MoMo vì chưa chọn cổng và chưa có tài khoản thử (Q16, Q17). Thêm test `GiaLapTests`.
+- Tài chính (migration 0019, chưa chạy trên SQL Server): đơn giá tín chỉ theo ngành và khóa, miễn giảm theo phần trăm, lập phiếu học phí cho cả học kỳ, ghi thanh toán thủ công (chặn vượt số còn nợ và trùng mã giao dịch), công nợ và trạng thái (quá hạn...). Sinh viên xem học phí của mình trong **Tài chính - Học phí**. Quyền `TAI_CHINH_SUA` cho Phòng tài chính. Chưa có thanh toán trực tuyến. Quy tắc tạm ở `docs/OPEN_QUESTIONS.md` (Q15, Q16). Dữ liệu giả `10_tai_chinh.sql` đã có nội dung.
+- Khảo thí (migration 0018, chưa chạy trên SQL Server): lịch thi cuối kỳ cho từng lớp, ca thi, phòng thi, tự chia thí sinh vào phòng và đánh số báo danh, công bố cho sinh viên và giảng viên. Quyền `KHAO_THI_SUA` (xếp lịch) và `KHAO_THI` (xem, cấp thêm cho sinh viên, giảng viên, Phòng đào tạo, Khoa, Bộ môn). Quy tắc tạm ghi ở `docs/OPEN_QUESTIONS.md` (Q14). Dữ liệu giả có thêm `12_khao_thi.sql`.
+- Sửa lỗi dashboard bị quá thời gian chờ (`Execution Timeout Expired` ở `TongQuan_select`): migration 0017 thêm `fn_hoc_vu_nhom` và viết lại `TongQuan_select`, `HocVu_canh_bao` để tính một lần cho cả nhóm sinh viên thay vì gọi `fn_hoc_vu` từng sinh viên. Chưa chạy trên SQL Server; nếu vẫn chậm, đo bằng `SET STATISTICS TIME ON; EXEC dbo.TongQuan_select NULL, 1`.
+- Dashboard admin dùng số liệu thật: `api/tong-quan` (migration 0016, chưa chạy trên SQL Server), chọn học kỳ, lọc theo phạm vi khoa. Thẻ, biểu đồ đăng ký theo khóa, tỷ lệ đạt, bảng theo khoa, xu hướng 6 học kỳ, học phần trượt cao, hoạt động gần đây (chỉ khi có quyền `NHAT_KY`). Xóa `mock/tongQuan.ts`.
+- Đổi so với ảnh thiết kế: "Đã tốt nghiệp" thay cho "Tốt nghiệp đúng hạn", bỏ mũi tên tăng giảm, không có dự báo AI (ghi ở `docs/FE_DESIGN_SYSTEM.md`).
+- `BaseController`: `OK` và `OKAsync` nhận `object? data` (theo bản bạn đã sửa), tránh cảnh báo nullable.
+- Điểm trung bình học kỳ và tích lũy (hệ 4), xếp loại học lực, cảnh báo học vụ (migration 0015, chưa chạy trên SQL Server): `fn_hoc_vu`, `api/hoc-vu`, màn **Cảnh báo học vụ** cho Phòng đào tạo, Khoa, Cố vấn; sinh viên xem bảng điểm TB trong **Kết quả học tập**.
+- Ngưỡng cảnh báo là mặc định từ quy chế cũ, lưu ở `sys_cau_hinh_hoc_vu`, cần trường xác nhận (Q12, Q13). Quy chế mới là TT 56/2026/TT-BGDĐT (trước đó ghi nhầm TT 08/2021 là hiện hành).
+- Dữ liệu giả `06`: khoảng 1/8 sinh viên học yếu để có người bị cảnh báo; cần `--xoa-truoc` để sinh lại.
+- Dữ liệu giả: `Database/Tools/sinh-du-lieu-gia/` (13 file `00`–`11`, `99`) và `Database/Tools/README.md`. Sinh 3 khoa, 8 bộ môn, 8 ngành, 24 học phần, 120 sinh viên, lớp, lịch, đăng ký, điểm; mật khẩu demo `Essoft@Demo2026`. File 07, 09, 10, 11 giữ chỗ. Chưa chạy thử trên SQL Server.
+- Hồ sơ sinh viên, lớp hành chính, cố vấn học tập (migration 0014, chưa chạy trên SQL Server). Cố vấn gán theo lớp hành chính. Chưa làm: nhập hàng loạt, ngày sinh/liên hệ, đổi cố vấn cho từng sinh viên, điểm trung bình tích lũy, cảnh báo học vụ.
+- Thẻ Lịch học/Phòng học ở màn thời khóa biểu; nhập, gửi duyệt, phê duyệt và xem điểm (migration 0013, chưa chạy trên SQL Server). Chưa làm: điểm trung bình học kỳ/tích lũy, phúc khảo, mở lại điểm đã duyệt, nhập điểm hàng loạt từ Excel.
+- Thời khóa biểu, phòng học, chặn trùng phòng/giảng viên/sinh viên (migration 0012, chưa chạy trên SQL Server). Chưa làm: lịch theo tuần cụ thể, giờ thực của từng tiết, đổi giảng viên của lớp có kiểm tra trùng lịch.
+- Đợt đăng ký, đăng ký và hủy lớp (migration 0011, chưa chạy trên SQL Server). Chưa làm: học phần tiên quyết, chương trình đào tạo, trùng lịch, danh sách sinh viên của lớp.
+- Ngành, Học phần, Lớp học phần; quyền xem, sửa, duyệt, xuất (migration 0010, chưa chạy trên SQL Server). Chưa làm: xóa, tìm kiếm, phân trang, lớp hành chính, chương trình đào tạo.
+- Phân quyền theo chức năng, menu lấy từ database, tạo vai trò (migration 0009, chưa chạy trên SQL Server).
+- Danh mục Khoa, Bộ môn, gán đơn vị, xem nhật ký, menu theo vai trò (migration 0008, chưa chạy trên SQL Server). Chưa làm: lớp, vai trò mới, phân quyền theo chức năng.
+- Quản lý tài khoản (ESS-02.02): nhiều vai trò, khóa/mở, đặt lại mật khẩu, nhật ký; thêm `docs/QUYEN_VA_PHAM_VI.md`.
+- Chưa chạy migration 0007 trên SQL Server.
+- Đăng nhập bằng cookie (ESS-02.01): bảng `TaiKhoan`, `api/auth`, trang đăng nhập. Giả định Q01: tài khoản riêng.
+- Chưa chạy: build/test với NuGet thật và SQL Server.
+- Thêm `AGENTS.md`, `CLAUDE.md`; viết lại `README.md`.
+- Thêm 9 tài liệu trong `docs/`; đổi tên hiển thị thành Essoft.
+- Chép 9 file tham khảo vào `docs/database/`.
+- Dựng khung dự án, dashboard admin, bảng `sys_vai_tro` với 10 tác nhân.

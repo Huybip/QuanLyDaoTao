@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="dbup-sqlserver" Version="7.2.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Mọi script trong Scripts/ được nhúng vào assembly và chạy theo thứ tự tên file (0001_, 0002_, ...) -->
+        <EmbeddedResource Include="Scripts\**\*.sql" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Công cụ dữ liệu giả (F1): KHÔNG embed, KHÔNG phải migration; chỉ copy ra thư mục chạy cho tham số sinh-du-lieu-gia -->
+        <None Update="Tools\sinh-du-lieu-gia\*.sql" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>
