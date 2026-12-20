@@ -28,6 +28,7 @@ public class ThongBaoDong
 
 public class ThongBaoDem
 {
+    public string kenh { get; set; } = "";
     public string trang_thai { get; set; } = "";
     public int so { get; set; }
 }

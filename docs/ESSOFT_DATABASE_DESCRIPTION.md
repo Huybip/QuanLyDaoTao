@@ -57,3 +57,5 @@ Migration 0019: `DonGiaTinChi`, `MienGiam`, `HanDongHocPhi`, `PhieuHocPhi`, `Tha
 Migration 0020: `GiaoDichOnline` (CHO, THANH_CONG, THAT_BAI, HET_HAN, CAN_XU_LY), `ThanhToan.hinh_thuc` thêm `ONLINE`. `GiaoDich_xac_nhan` khóa giao dịch, đối chiếu số tiền, ghi `ThanhToan` với `ma_giao_dich` duy nhất nên không ghi hai lần.
 
 Migration 0021: `TaiKhoan.email`, `TaiKhoan.so_dien_thoai`, `sys_cau_hinh_thong_bao` (loại nào gửi email, SMS), `ThongBao` (hàng đợi; `khoa_trung` duy nhất nên mỗi sự kiện gửi một lần cho mỗi người và kênh). `ThongBao_lay_cho_gui` nhận lô bằng `UPDLOCK, READPAST` nên hai tiến trình không nhận trùng.
+
+Migration 0022: email tên miền thử nghiệm (.test, .invalid, example.com...) được đánh dấu BO_QUA ngay khi tạo (và chuyển các dòng cũ), `ThongBao_dem` đếm theo kênh.

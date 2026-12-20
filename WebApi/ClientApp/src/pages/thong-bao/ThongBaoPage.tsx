@@ -16,16 +16,15 @@ export default function ThongBaoPage({ suaDuoc }: { suaDuoc: boolean }) {
   const tai = () => Promise.all([api.danhSach(trangThai, kenh).then(setDs), api.trangThai().then(setTt)]).then(() => setLoi(''), baoLoi)
   useEffect(() => { void tai() }, [trangThai, kenh])
   const xong = (t: string) => { setTin(t); return tai() }
-  const dem = (k: string) => tt?.dem.find(d => d.trang_thai === k)?.so ?? 0
+  const dem = (kenh: string, k: string) => tt?.dem.find(d => d.kenh === kenh && d.trang_thai === k)?.so ?? 0
 
   return <>
     <h1>Thông báo email và SMS</h1>
     <p>Hệ thống quét sự kiện (học phí sắp hạn và quá hạn, lịch thi, cảnh báo học vụ), đưa vào hàng đợi rồi gửi. Mỗi sự kiện chỉ gửi một lần cho mỗi người và mỗi kênh. Người chưa có email hoặc số điện thoại sẽ không nhận được.</p>
     {tt && <ul>
-      <li>Email: <strong>{tt.email_cau_hinh ? 'đã cấu hình SMTP' : 'chưa cấu hình SMTP, thông báo nằm trong hàng đợi'}</strong></li>
-      <li>SMS: <strong>chưa có nhà cung cấp, thông báo SMS nằm trong hàng đợi</strong></li>
+      <li>Email: <strong>{tt.email_cau_hinh ? 'đã cấu hình SMTP' : 'chưa cấu hình SMTP (đặt ESSOFT_SMTP_HOST và ESSOFT_SMTP_FROM rồi chạy lại backend)'}</strong>. Chờ gửi {dem('EMAIL', 'CHO')}, đã gửi {dem('EMAIL', 'DA_GUI')}, lỗi {dem('EMAIL', 'LOI')}, bỏ qua {dem('EMAIL', 'BO_QUA')}</li>
+      <li>SMS: <strong>chưa có nhà cung cấp</strong>. Chờ gửi {dem('SMS', 'CHO')}, đã gửi {dem('SMS', 'DA_GUI')}, lỗi {dem('SMS', 'LOI')}, bỏ qua {dem('SMS', 'BO_QUA')}</li>
       <li>Tự động quét và gửi: <strong>{tt.tu_dong ? 'đang bật' : 'đang tắt (đặt ESSOFT_THONG_BAO_TU_DONG=1)'}</strong></li>
-      <li>Chờ gửi {dem('CHO')}, đã gửi {dem('DA_GUI')}, lỗi {dem('LOI')}, bỏ qua {dem('BO_QUA')}</li>
     </ul>}
     {tin && <p role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
