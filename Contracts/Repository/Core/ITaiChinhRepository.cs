@@ -15,4 +15,9 @@ public interface ITaiChinhRepository
     Task<int> LuuMienGiamAsync(LuuMienGiam m, int tk);
     Task<int> XoaMienGiamAsync(int id, int tk);
     Task<IEnumerable<LuaChon>> LuaChonAsync();
+    Task<ChanCongNo?> ChanCuaToiAsync(int tk);
+    Task<IEnumerable<CongNoBiChan>> BiChanAsync();
+    Task<IEnumerable<MienTruDong>> MienTruAsync();
+    Task<int> LuuMienTruAsync(LuuMienTru m, int tk);
+    Task<int> XoaMienTruAsync(int id, int tk);
 }

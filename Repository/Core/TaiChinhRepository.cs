@@ -83,4 +83,24 @@ public class TaiChinhRepository : BaseRepository, ITaiChinhRepository
         p.Add("@tk", tk);
         return Chay("MienGiam_delete", p);
     }
+
+    public Task<ChanCongNo?> ChanCuaToiAsync(int tk) => _dbConnection.SelectFirstOrDefaultAsync<ChanCongNo>("CongNo_cua_toi", P("@tk", tk));
+    public Task<IEnumerable<CongNoBiChan>> BiChanAsync() => _dbConnection.SelectAsync<CongNoBiChan>("CongNo_bi_chan_select_all");
+    public Task<IEnumerable<MienTruDong>> MienTruAsync() => _dbConnection.SelectAsync<MienTruDong>("MienTru_select_all");
+
+    public Task<int> LuuMienTruAsync(LuuMienTru m, int tk)
+    {
+        var p = P("@ma_sv", m.ma_sv.Trim());
+        p.Add("@den_ngay", m.den_ngay.Date, DbType.Date);
+        p.Add("@ly_do", m.ly_do.Trim());
+        p.Add("@tk", tk);
+        return Chay("MienTru_luu", p);
+    }
+
+    public Task<int> XoaMienTruAsync(int id, int tk)
+    {
+        var p = P("@id", id);
+        p.Add("@tk", tk);
+        return Chay("MienTru_delete", p);
+    }
 }

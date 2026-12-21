@@ -7,6 +7,7 @@ BEGIN
   DECLARE @tk TABLE (id INT PRIMARY KEY);
   INSERT @tk SELECT id FROM dbo.TaiKhoan WHERE created_user_id = @dau;
 
+  DELETE FROM dbo.MienTruCongNo WHERE created_user_id = @dau OR sinh_vien_id IN (SELECT id FROM @tk);
   DELETE FROM dbo.ThongBao WHERE nguoi_nhan_id IN (SELECT id FROM @tk);
   DELETE FROM dbo.GiaoDichOnline WHERE phieu_id IN (SELECT id FROM dbo.PhieuHocPhi WHERE sinh_vien_id IN (SELECT id FROM @tk));
   DELETE FROM dbo.ThanhToan WHERE phieu_id IN (SELECT id FROM dbo.PhieuHocPhi WHERE sinh_vien_id IN (SELECT id FROM @tk));
@@ -38,7 +39,7 @@ BEGIN
   -- Đặt lại IDENTITY về giá trị lớn nhất còn lại
   DECLARE @ten SYSNAME, @sql NVARCHAR(400);
   DECLARE c CURSOR LOCAL FAST_FORWARD FOR SELECT v FROM (VALUES (N'Khoa'),(N'BoMon'),(N'Nganh'),(N'HocPhan'),(N'PhongHoc'),(N'DotDangKy'),(N'LopHocPhan'),
-    (N'LichHoc'),(N'DangKyHocPhan'),(N'DiemSinhVien'),(N'LopHanhChinh'),(N'SinhVien'),(N'TaiKhoan'),(N'LichThi'),(N'PhongThi'),(N'ThiSinh'),(N'DonGiaTinChi'),(N'MienGiam'),(N'PhieuHocPhi'),(N'ThanhToan'),(N'GiaoDichOnline'),(N'ThongBao')) x(v);
+    (N'LichHoc'),(N'DangKyHocPhan'),(N'DiemSinhVien'),(N'LopHanhChinh'),(N'SinhVien'),(N'TaiKhoan'),(N'LichThi'),(N'PhongThi'),(N'ThiSinh'),(N'DonGiaTinChi'),(N'MienGiam'),(N'PhieuHocPhi'),(N'ThanhToan'),(N'GiaoDichOnline'),(N'ThongBao'),(N'MienTruCongNo')) x(v);
   OPEN c; FETCH NEXT FROM c INTO @ten;
   WHILE @@FETCH_STATUS = 0
   BEGIN

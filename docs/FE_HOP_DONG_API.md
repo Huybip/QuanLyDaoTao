@@ -68,6 +68,11 @@ Mọi API khác yêu cầu đăng nhập, trừ `api/system/*`.
 - GET `cua-toi` (`TAI_CHINH`): phiếu học phí của chính mình. Cần `TAI_CHINH_SUA`: GET `hoc-ky`, GET `phieu?hoc_ky=&search_key=`, POST `lap` (`hoc_ky`, `han_dong`), POST `phieu/{id}/thanh-toan` (`so_tien`, `hinh_thuc`, `ma_giao_dich`), GET/POST `don-gia`, GET/POST `mien-giam`, DELETE `mien-giam/{id}`, GET `lua-chon` (ngành).
 - Chưa có thanh toán trực tuyến, không có endpoint callback cổng thanh toán.
 
+### Chặn do nợ học phí (0023)
+- GET `api/tai-chinh/chan-cua-toi` (`TAI_CHINH`): rỗng nếu không bị chặn; có thì trả `so_tien_no`, `so_ngay_qua_han`, `chan_dang_ky`, `chan_bang_diem`.
+- Cần `TAI_CHINH_SUA`: GET `cong-no-bi-chan`, GET/POST `mien-tru` (`ma_sv`, `den_ngay`, `ly_do`), DELETE `mien-tru/{id}`.
+- POST `api/dang-ky/{lop}` trả 400 khi bị chặn. GET `api/hoc-vu/bang-diem` (`KET_QUA`): tải bảng điểm CSV, trả 400 khi bị chặn, mỗi lần tải ghi nhật ký `CAP_BANG_DIEM`.
+
 ### Thanh toán trực tuyến (0020), route `api/thanh-toan`
 - POST `tao` (`TAI_CHINH`, `{phieu_id}`): tạo giao dịch cho phiếu của chính mình, số tiền là toàn bộ số còn nợ; trả `ma_giao_dich`, `so_tien`. Có giao dịch đang chờ cùng số tiền thì dùng lại.
 - POST `ipn/gia-lap` (không cần đăng nhập, ký HMAC-SHA256 `ma|so_tien|ket_qua|ma_ncc`): nhận kết quả từ cổng. Sai chữ ký trả 400 và không đụng database; số tiền lệch bị từ chối; gửi lại cùng kết quả không ghi hai lần.

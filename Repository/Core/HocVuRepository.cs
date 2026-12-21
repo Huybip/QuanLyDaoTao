@@ -28,4 +28,11 @@ public class HocVuRepository : BaseRepository, IHocVuRepository
     }
 
     public Task<IEnumerable<string>> HocKyAsync() => _dbConnection.SelectAsync<string>("HocVu_hoc_ky");
+
+    public Task<IEnumerable<BangDiemDong>> BangDiemAsync(int tk)
+    {
+        var p = new DynamicParameters();
+        p.Add("@tk", tk);
+        return _dbConnection.SelectAsync<BangDiemDong>("HocVu_bang_diem", p);
+    }
 }

@@ -1,12 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { taiChinhApi, type Chan } from '../../api/taiChinhApi'
 import { dangKyApi, type Dot, type Lop } from '../../api/dangKyApi'
 
 export function DangKyPage() {
   const [ds, setDs] = useState<Lop[]>([])
   const [loi, setLoi] = useState('')
   const [dangGui, setDangGui] = useState(false)
+  const [chan, setChan] = useState<Chan | null>(null)
   const tai = () => dangKyApi.lop().then(setDs, (e: Error) => setLoi(e.message))
-  useEffect(() => { void tai() }, [])
+  useEffect(() => { void tai(); taiChinhApi.chanCuaToi().then(setChan, () => undefined) }, [])
 
   async function lam(viec: () => Promise<void>) {
     setDangGui(true)
@@ -20,6 +22,7 @@ export function DangKyPage() {
   return <>
     <h1>Đăng ký tín chỉ</h1>
     {loi && <p role="alert">{loi}</p>}
+    {chan?.chan_dang_ky && <p role="alert">Bạn còn nợ học phí quá hạn {chan.so_ngay_qua_han} ngày ({chan.so_tien_no.toLocaleString('vi-VN')} đ) nên chưa đăng ký được. Hãy đóng học phí hoặc liên hệ Phòng Tài chính.</p>}
     {!ds.length && <p>Hiện không có đợt đăng ký đang mở.</p>}
     {ky.map(k => {
       const lop = ds.filter(l => l.hoc_ky === k)
@@ -32,7 +35,7 @@ export function DangKyPage() {
             <td>{l.da_dang_ky}/{l.si_so_toi_da}</td>
             <td>{!l.dang_mo ? 'Đã đăng ký' : l.da_chon
               ? <button disabled={dangGui} onClick={() => confirm(`Hủy lớp ${l.ma}?`) && lam(() => dangKyApi.huy(l.lop_id))}>Hủy</button>
-              : <button disabled={dangGui || l.da_dang_ky >= l.si_so_toi_da} onClick={() => lam(() => dangKyApi.dangKy(l.lop_id))}>Đăng ký</button>}</td></tr>)}
+              : <button disabled={dangGui || !!chan?.chan_dang_ky || l.da_dang_ky >= l.si_so_toi_da} onClick={() => lam(() => dangKyApi.dangKy(l.lop_id))}>Đăng ký</button>}</td></tr>)}
           </tbody></table>
       </div>
     })}

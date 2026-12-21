@@ -30,6 +30,7 @@ public class DangKyController : BaseController
         -3 => BadRequest("Bạn đã đăng ký học phần này trong học kỳ."),
         -4 => BadRequest("Vượt số tín chỉ tối đa của đợt."),
         -6 => BadRequest("Lớp này trùng giờ với một lớp bạn đã đăng ký."),
+        -7 => BadRequest("Bạn còn nợ học phí quá hạn nên chưa đăng ký được. Hãy đóng học phí hoặc liên hệ Phòng Tài chính."),
         _ => BadRequest("Tài khoản không phải sinh viên.")
     };
 

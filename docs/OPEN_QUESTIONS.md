@@ -21,3 +21,4 @@
 | Q17 | Quy tắc thanh toán trực tuyến đang dùng tạm: mỗi lần trả toàn bộ số còn nợ của một phiếu; giao dịch hết hạn sau 15 phút; chưa có hoàn tiền và đối soát với sao kê của cổng. | Chờ trường xác nhận |
 | Q18 | Thông báo: loại nào gửi email, SMS (đang đặt ở `sys_cau_hinh_thong_bao`: học phí quá hạn và lịch thi gửi cả SMS, còn lại chỉ email); nhắc học phí trước hạn 3 ngày; sinh viên có quyền từ chối nhận không; nội dung mẫu. | Chờ trường xác nhận |
 | Q19 | Chọn nhà cung cấp SMS (brandname) và máy chủ email (SMTP) của trường. Khi có, thêm một lớp `INguoiGui`. | Chờ chọn |
+| Q20 | Quy tắc chặn khi nợ học phí đang dùng tạm, chờ trường xác nhận: chặn khi có phiếu còn nợ từ 100.000 đ và quá hạn từ 7 ngày; chặn đăng ký tín chỉ mới (vẫn hủy được) và tải bảng điểm CSV (xem điểm trên hệ thống không bị chặn); ngoại lệ do Phòng tài chính cấp, tối đa 180 ngày, có nhật ký. Chưa có bảng điểm chính thức có dấu, chưa chặn xét tốt nghiệp. | Chờ trường xác nhận |

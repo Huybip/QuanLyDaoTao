@@ -26,3 +26,8 @@ SELECT f.id, CASE WHEN f.h % 10 < 7 THEN f.phai_dong ELSE ROUND(f.phai_dong / 2,
 FROM (SELECT p.id, p.phai_dong, (CHECKSUM(HASHBYTES('SHA2_256', CONCAT(N'$hat_giong$|tt', '|', p.id))) & 2147483647) AS h FROM dbo.PhieuHocPhi p WHERE p.hoc_ky = '2025-2026.2'
       AND p.sinh_vien_id IN (SELECT id FROM dbo.TaiKhoan WHERE created_user_id = @dau)) f
 WHERE f.phai_dong > 0 AND f.h % 10 < 9;
+
+-- Một sinh viên nợ quá hạn được miễn trừ tạm thời để thử luồng ngoại lệ (các sinh viên nợ quá hạn còn lại bị chặn đăng ký và tải bảng điểm)
+INSERT dbo.MienTruCongNo (sinh_vien_id, den_ngay, ly_do, created_user_id)
+SELECT TOP (1) v.sinh_vien_id, DATEADD(DAY, 30, CAST(GETDATE() AS DATE)), N'Xin gia hạn đóng học phí (dữ liệu giả)', @dau
+FROM dbo.v_hoc_phi v WHERE v.hoc_ky = '2025-2026.2' AND v.con_no > 0 AND v.sinh_vien_id IN (SELECT id FROM dbo.TaiKhoan WHERE created_user_id = @dau) ORDER BY v.sinh_vien_id;

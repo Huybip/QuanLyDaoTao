@@ -13,6 +13,17 @@ export default function KetQuaPage({ quyen }: { quyen: string[] }) {
   const [mo, setMo] = useState<DiemLop | null>(null)
   const [loi, setLoi] = useState('')
   const baoLoi = (e: Error) => setLoi(e.message)
+  async function taiBangDiem() {
+    const r = await fetch('/api/hoc-vu/bang-diem')
+    if (!r.ok) { setLoi((await r.json().catch(() => null))?.message ?? 'Không tải được bảng điểm.'); return }
+    setLoi('')
+    const url = URL.createObjectURL(await r.blob())
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'bang-diem.csv'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
   const tai = () => Promise.all([diemApi.lop().then(setLop), diemApi.cuaToi().then(setCuaToi), hocVuApi.cuaToi().then(setHocVu)]).catch(baoLoi)
   useEffect(() => { void tai() }, [])
 
@@ -20,6 +31,7 @@ export default function KetQuaPage({ quyen }: { quyen: string[] }) {
   return <>
     <h1>Kết quả học tập</h1>
     {loi && <p role="alert">{loi}</p>}
+    {cuaToi.length > 0 && <p><button onClick={() => void taiBangDiem()}>Tải bảng điểm (CSV)</button></p>}
     {hocVu.length > 0 && <div className="khoi cuon"><h2>Điểm trung bình (hệ 4)</h2><table>
       <thead><tr><th>Học kỳ</th><th>TB học kỳ</th><th>Xếp loại kỳ</th><th>TB tích lũy</th><th>Xếp loại tích lũy</th><th>Tín chỉ tích lũy</th><th>Cảnh báo</th></tr></thead>
       <tbody>{hocVu.map(h => <tr key={h.hoc_ky}><td>{h.hoc_ky}</td><td>{h.gpa_hk}</td><td>{h.xep_loai_hk}</td><td>{h.gpa_tl}</td><td>{h.xep_loai_tl}</td><td>{h.tc_tl}</td>

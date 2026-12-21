@@ -14,7 +14,7 @@ Các file T-SQL đánh số theo thứ tự chạy; `99_kiem_tra.sql` là file k
     dotnet run --project Database -- --sinh-du-lieu-gia --hat-giong 7      # hạt giống khác
     dotnet run --project Database -- --kiem-tra-du-lieu-gia                # chạy 99_kiem_tra.sql (chỉ đọc), in kết quả
 
-Chạy migration (`dotnet run --project Database`) trước để database có đủ bảng (đến script `0021`).
+Chạy migration (`dotnet run --project Database`) trước để database có đủ bảng (đến script `0023`).
 
 - Tên database trong connection string và `DB_NAME()` phải khớp `DB_TEN_MONG_DOI`; mỗi file còn tự kiểm tra `DB_NAME() = Essoft`. Không in connection string.
 - Chạy bằng DbUp với `NullJournal` (không ghi `SchemaVersions`), **một transaction cho cả lần chạy**: lỗi ở file nào thì rollback toàn bộ.

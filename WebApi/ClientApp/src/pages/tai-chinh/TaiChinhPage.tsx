@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { taiChinhApi as api, type DonGia, type GiaoDichMoi, type GiaoDichOnline, type MienGiam, type Phieu } from '../../api/taiChinhApi'
+import { taiChinhApi as api, type BiChan, type Chan, type MienTru, type DonGia, type GiaoDichMoi, type GiaoDichOnline, type MienGiam, type Phieu } from '../../api/taiChinhApi'
 import type { LuaChon } from '../../api/daoTaoApi'
 
 const TRANG_THAI = { CHUA_DONG: 'Chưa đóng', DONG_MOT_PHAN: 'Đóng một phần', DA_DONG: 'Đã đóng', QUA_HAN: 'Quá hạn' }
@@ -21,11 +21,12 @@ export default function TaiChinhPage({ quanLy }: { quanLy: boolean }) {
 function CuaToi() {
   const [ds, setDs] = useState<Phieu[]>([])
   const [gd, setGd] = useState<GiaoDichMoi | null>(null)
+  const [chan, setChan] = useState<Chan | null>(null)
   const [loi, setLoi] = useState('')
   const [tin, setTin] = useState('')
   const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
   const tai = () => api.cuaToi().then(setDs, baoLoi)
-  useEffect(() => { void tai() }, [])
+  useEffect(() => { void tai(); api.chanCuaToi().then(setChan, () => undefined) }, [])
   const no = ds.reduce((t, p) => t + p.con_no, 0)
   const tra = (p: Phieu) => api.taoGiaoDich(p.id).then(g => { setLoi(''); setTin(''); setGd(g) }, baoLoi)
   const ketQua = (ok: boolean) => api.giaLap(gd!.ma_giao_dich, ok).then(() => { setGd(null); setLoi(''); setTin(ok ? 'Thanh toán thành công.' : 'Giao dịch không thành công.'); return tai() }, baoLoi)
@@ -34,6 +35,7 @@ function CuaToi() {
     {loi && <p role="alert">{loi}</p>}
     {tin && <p role="status">{tin}</p>}
     <p>Tổng còn nợ: <strong>{tien(no)}</strong>.</p>
+    {chan && <p role="alert">Bạn đang nợ quá hạn {chan.so_ngay_qua_han} ngày ({tien(chan.so_tien_no)}, học kỳ {chan.hoc_ky}).{chan.chan_dang_ky ? ' Chưa đăng ký tín chỉ mới được.' : ''}{chan.chan_bang_diem ? ' Chưa tải được bảng điểm.' : ''} Hãy đóng học phí hoặc liên hệ Phòng Tài chính.</p>}
     {gd && <div className="khoi bieu-mau">
       <h2>Cổng thanh toán giả lập (chỉ để thử, không có tiền thật)</h2>
       <p>Mã giao dịch {gd.ma_giao_dich}, số tiền {tien(gd.so_tien)}. Giao dịch hết hạn sau 15 phút.</p>
@@ -44,7 +46,7 @@ function CuaToi() {
 }
 
 function QuanLy() {
-  const [tab, setTab] = useState<'phieu' | 'online' | 'don_gia' | 'mien_giam'>('phieu')
+  const [tab, setTab] = useState<'phieu' | 'online' | 'chan' | 'don_gia' | 'mien_giam'>('phieu')
   const [hocKy, setHocKy] = useState<string[]>([])
   const [chon, setChon] = useState('')
   const [tuKhoa, setTuKhoa] = useState('')
@@ -90,6 +92,7 @@ function QuanLy() {
     <p className="cong-cu">
       <button onClick={() => setTab('phieu')} disabled={tab === 'phieu'}>Phiếu học phí</button>
       <button onClick={() => setTab('online')} disabled={tab === 'online'}>Giao dịch online</button>
+      <button onClick={() => setTab('chan')} disabled={tab === 'chan'}>Chặn do nợ</button>
       <button onClick={() => setTab('don_gia')} disabled={tab === 'don_gia'}>Đơn giá tín chỉ</button>
       <button onClick={() => setTab('mien_giam')} disabled={tab === 'mien_giam'}>Miễn giảm</button>
     </p>
@@ -114,6 +117,7 @@ function QuanLy() {
       <BangPhieu ds={phieu} quanLy hanh={p => p.con_no > 0 ? <button onClick={() => setThu(p)}>Ghi thanh toán</button> : <></>} />
     </>}
     {tab === 'online' && <GiaoDichOnlineTab />}
+    {tab === 'chan' && <ChanTab />}
     {tab === 'don_gia' && <>
       <form className="khoi bieu-mau" onSubmit={luuDonGia}>
         <p>Đơn giá cụ thể nhất được áp dụng: ngành và khóa, rồi ngành, rồi khóa, rồi giá chung.</p>
@@ -162,5 +166,46 @@ function GiaoDichOnlineTab() {
       <tbody>{ds.map(g => <tr key={g.id}><td>{g.ma_giao_dich}</td><td>{g.ma_sv}</td><td>{g.ho_ten}</td><td>{g.hoc_ky}</td><td>{tien(g.so_tien)}</td><td>{g.nha_cung_cap}</td>
         <td>{TT_GD[g.trang_thai]}</td><td>{new Date(g.created_time).toLocaleString('vi-VN')}</td><td>{g.ma_giao_dich_ncc}</td></tr>)}
         {!ds.length && <tr><td colSpan={9}>Chưa có giao dịch.</td></tr>}</tbody></table></div>
+  </>
+}
+
+const ngayVn = (s: string) => new Date(s).toLocaleDateString('vi-VN')
+
+function ChanTab() {
+  const [chan, setChan] = useState<BiChan[]>([])
+  const [mt, setMt] = useState<MienTru[]>([])
+  const [tin, setTin] = useState('')
+  const [loi, setLoi] = useState('')
+  const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
+  const tai = () => Promise.all([api.biChan().then(setChan), api.mienTru().then(setMt)]).catch(baoLoi)
+  useEffect(() => { void tai() }, [])
+  const xong = (t: string) => { setLoi(''); setTin(t); return tai() }
+
+  function them(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const f = new FormData(form)
+    api.luuMienTru({ ma_sv: String(f.get('ma_sv')), den_ngay: String(f.get('den')), ly_do: String(f.get('ly_do')) }).then(() => { form.reset(); return xong('Đã miễn trừ tạm thời.') }, baoLoi)
+  }
+
+  return <>
+    <p>Quy tắc mặc định: có phiếu còn nợ từ 100.000 đ trở lên và quá hạn từ 7 ngày thì chặn đăng ký tín chỉ mới và tải bảng điểm. Sửa ở bảng <code>sys_cau_hinh_hoc_vu</code> (các mục <code>cong_no_chan_...</code>).</p>
+    {tin && <p role="status">{tin}</p>}
+    {loi && <p role="alert">{loi}</p>}
+    <form className="khoi bieu-mau" onSubmit={them}>
+      <h2>Miễn trừ tạm thời (ví dụ cho gia hạn đóng)</h2>
+      <label>Mã sinh viên<input name="ma_sv" required maxLength={20} /></label>
+      <label>Đến ngày (tối đa 180 ngày)<input name="den" type="date" required /></label>
+      <label>Lý do<input name="ly_do" required maxLength={200} /></label>
+      <p><button>Miễn trừ</button></p>
+    </form>
+    <div className="khoi cuon"><h2>Đang bị chặn ({chan.length})</h2><table>
+      <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Học kỳ nợ</th><th>Còn nợ</th><th>Quá hạn (ngày)</th></tr></thead>
+      <tbody>{chan.map(c => <tr key={c.ma_sv}><td>{c.ma_sv}</td><td>{c.ho_ten}</td><td>{c.ma_lop}</td><td>{c.hoc_ky}</td><td>{tien(c.so_tien_no)}</td><td>{c.so_ngay_qua_han}</td></tr>)}
+        {!chan.length && <tr><td colSpan={6}>Không có sinh viên nào đang bị chặn.</td></tr>}</tbody></table></div>
+    <div className="khoi cuon"><h2>Miễn trừ đã cấp</h2><table>
+      <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Đến ngày</th><th>Lý do</th><th /></tr></thead>
+      <tbody>{mt.map(m => <tr key={m.id}><td>{m.ma_sv}</td><td>{m.ho_ten}</td><td>{ngayVn(m.den_ngay)}</td><td>{m.ly_do}</td>
+        <td><button onClick={() => confirm('Thu hồi miễn trừ này?') && api.xoaMienTru(m.id).then(() => xong('Đã thu hồi.'), baoLoi)}>Thu hồi</button></td></tr>)}</tbody></table></div>
   </>
 }

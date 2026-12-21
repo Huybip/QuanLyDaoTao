@@ -74,3 +74,49 @@ public class LuuMienGiam
     [Range(0.01, 100)] public decimal phan_tram { get; set; }
     [Required, StringLength(200)] public string ly_do { get; set; } = "";
 }
+
+public class ChanCongNo
+{
+    public string hoc_ky { get; set; } = "";
+    public decimal so_tien_no { get; set; }
+    public int so_ngay_qua_han { get; set; }
+    public bool chan_dang_ky { get; set; }
+    public bool chan_bang_diem { get; set; }
+}
+
+public class CongNoBiChan
+{
+    public string ma_sv { get; set; } = "";
+    public string ho_ten { get; set; } = "";
+    public string? ma_lop { get; set; }
+    public string hoc_ky { get; set; } = "";
+    public decimal so_tien_no { get; set; }
+    public int so_ngay_qua_han { get; set; }
+}
+
+public class MienTruDong
+{
+    public int id { get; set; }
+    public string ma_sv { get; set; } = "";
+    public string ho_ten { get; set; } = "";
+    public DateTime den_ngay { get; set; }
+    public string ly_do { get; set; } = "";
+}
+
+public class LuuMienTru
+{
+    [Required, StringLength(20)] public string ma_sv { get; set; } = "";
+    public DateTime den_ngay { get; set; }
+    [Required, StringLength(200)] public string ly_do { get; set; } = "";
+}
+
+public class BangDiemDong
+{
+    public string hoc_ky { get; set; } = "";
+    public string ma { get; set; } = "";
+    public string ten { get; set; } = "";
+    public int so_tin_chi { get; set; }
+    public decimal? tong_ket { get; set; }
+    public string? chu { get; set; }
+    public decimal? he4 { get; set; }
+}

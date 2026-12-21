@@ -73,6 +73,33 @@ public class TaiChinhController : BaseController
     public async Task<ContentResult> XoaMienGiam(int id) =>
         await _serviceWrapper.Core.TaiChinh.XoaMienGiamAsync(id, Toi) > 0 ? OK() : BadRequest("Không xóa được khoản miễn giảm này.");
 
+    // Sinh viên xem mình có đang bị chặn không (không có dòng nếu không bị chặn)
+    [HttpGet("chan-cua-toi")]
+    [Quyen("TAI_CHINH")]
+    public async Task<ContentResult> ChanCuaToi() => OK(await _serviceWrapper.Core.TaiChinh.ChanCuaToiAsync(Toi));
+
+    [HttpGet("cong-no-bi-chan")]
+    [Quyen("TAI_CHINH_SUA")]
+    public async Task<ContentResult> BiChan() => OK(await _serviceWrapper.Core.TaiChinh.BiChanAsync());
+
+    [HttpGet("mien-tru")]
+    [Quyen("TAI_CHINH_SUA")]
+    public async Task<ContentResult> MienTru() => OK(await _serviceWrapper.Core.TaiChinh.MienTruAsync());
+
+    [HttpPost("mien-tru")]
+    [Quyen("TAI_CHINH_SUA")]
+    public async Task<ContentResult> LuuMienTru(LuuMienTru m) => await _serviceWrapper.Core.TaiChinh.LuuMienTruAsync(m, Toi) switch
+    {
+        > 0 => OK(),
+        -3 => BadRequest("Ngày miễn trừ phải từ hôm nay và không quá 180 ngày."),
+        _ => BadRequest("Không tìm thấy sinh viên với mã này.")
+    };
+
+    [HttpDelete("mien-tru/{id:int}")]
+    [Quyen("TAI_CHINH_SUA")]
+    public async Task<ContentResult> XoaMienTru(int id) =>
+        await _serviceWrapper.Core.TaiChinh.XoaMienTruAsync(id, Toi) > 0 ? OK() : BadRequest("Không xóa được khoản miễn trừ này.");
+
     [HttpGet("lua-chon")]
     [Quyen("TAI_CHINH_SUA")]
     public async Task<ContentResult> LuaChon() => OK(await _serviceWrapper.Core.TaiChinh.LuaChonAsync());
