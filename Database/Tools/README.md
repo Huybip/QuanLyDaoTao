@@ -14,7 +14,7 @@ Các file T-SQL đánh số theo thứ tự chạy; `99_kiem_tra.sql` là file k
     dotnet run --project Database -- --sinh-du-lieu-gia --hat-giong 7      # hạt giống khác
     dotnet run --project Database -- --kiem-tra-du-lieu-gia                # chạy 99_kiem_tra.sql (chỉ đọc), in kết quả
 
-Chạy migration (`dotnet run --project Database`) trước để database có đủ bảng (đến script `0023`).
+Chạy migration (`dotnet run --project Database`) trước để database có đủ bảng (đến script `0024`).
 
 - Tên database trong connection string và `DB_NAME()` phải khớp `DB_TEN_MONG_DOI`; mỗi file còn tự kiểm tra `DB_NAME() = Essoft`. Không in connection string.
 - Chạy bằng DbUp với `NullJournal` (không ghi `SchemaVersions`), **một transaction cho cả lần chạy**: lỗi ở file nào thì rollback toàn bộ.
@@ -36,11 +36,12 @@ Chạy migration (`dotnet run --project Database`) trước để database có �
 | `05_sinh_vien.sql` | 6 lớp hành chính (ngành, khóa, cố vấn), 120 sinh viên có tài khoản và hồ sơ |
 | `06_dang_ky_diem.sql` | Lớp học phần hai học kỳ, thời khóa biểu không trùng, đăng ký tín chỉ, điểm học kỳ đã qua (có 2 lớp chờ duyệt) |
 | `07_tong_hop.sql` | Giữ chỗ: điểm trung bình và cảnh báo học vụ đã tính trực tiếp từ điểm ở `06`, không cần dữ liệu riêng |
-| `08_chung_chi_trang_thai.sql` | Trạng thái sinh viên: bảo lưu, thôi học, tốt nghiệp. Chứng chỉ chưa có bảng |
+| `08_chung_chi_trang_thai.sql` | Trạng thái sinh viên: bảo lưu, thôi học (tốt nghiệp xem `13`). Chứng chỉ chưa có bảng, chuẩn đầu ra ở `13` |
 | `09_khen_thuong_ky_luat.sql` | Giữ chỗ (chưa có bảng) |
 | `10_tai_chinh.sql` | Đơn giá tín chỉ theo ngành (giá mẫu), hạn đóng, 6 khoản miễn giảm, phiếu học phí lập bằng thủ tục của hệ thống, thanh toán học kỳ đã qua (khoảng 70% đóng đủ, 20% đóng một nửa, 10% quá hạn) |
 | `11_do_an.sql` | Giữ chỗ (chưa có bảng) |
 | `12_khao_thi.sql` | Lịch thi cuối kỳ cho các lớp học kỳ đang mở, xếp phòng và đánh số báo danh bằng thủ tục của hệ thống, khoảng 1/5 lịch còn ở trạng thái nháp |
+| `13_tot_nghiep.sql` | Hạ yêu cầu ngành xuống 24 tín chỉ cho vừa dữ liệu hai học kỳ, chuẩn đầu ra (khoảng 85% đạt ngoại ngữ, 90% đạt tin học), công nhận tốt nghiệp lớp CNTT63A bằng thủ tục của hệ thống (chỉ ai đủ điều kiện) |
 | `99_kiem_tra.sql` | Đếm dòng theo bảng, đếm đối tượng database, kiểm tra toàn vẹn (trùng phòng, giảng viên, sinh viên, sĩ số, tín chỉ...) |
 
 ### Tài khoản demo

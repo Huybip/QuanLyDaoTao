@@ -69,4 +69,8 @@ SELECT N'Phiếu học phí chưa thanh toán lệch tín chỉ đã đăng ký'
   AND f.tong_tin_chi <> (SELECT ISNULL(SUM(h.so_tin_chi), 0) FROM dbo.DangKyHocPhan k JOIN dbo.LopHocPhan l ON l.id = k.lop_id AND l.hoc_ky = f.hoc_ky JOIN dbo.HocPhan h ON h.id = l.hoc_phan_id WHERE k.sinh_vien_id = f.sinh_vien_id AND k.huy_time IS NULL)) x
 UNION ALL
 SELECT N'Giao dịch online thành công không khớp thanh toán', COUNT(*) FROM (SELECT g.id FROM dbo.GiaoDichOnline g LEFT JOIN dbo.ThanhToan p ON p.id = g.thanh_toan_id
-  WHERE g.trang_thai = 'THANH_CONG' AND (p.id IS NULL OR p.so_tien <> g.so_tien OR p.phieu_id <> g.phieu_id)) x;
+  WHERE g.trang_thai = 'THANH_CONG' AND (p.id IS NULL OR p.so_tien <> g.so_tien OR p.phieu_id <> g.phieu_id)) x
+UNION ALL
+SELECT N'Trạng thái tốt nghiệp không khớp hồ sơ công nhận', COUNT(*) FROM (
+  SELECT s.id FROM dbo.SinhVien s WHERE s.created_user_id = @dau AND s.trang_thai = 'TOT_NGHIEP' AND NOT EXISTS (SELECT 1 FROM dbo.TotNghiep t WHERE t.sinh_vien_id = s.tai_khoan_id)
+  UNION ALL SELECT s.id FROM dbo.SinhVien s JOIN dbo.TotNghiep t ON t.sinh_vien_id = s.tai_khoan_id WHERE s.created_user_id = @dau AND s.trang_thai <> 'TOT_NGHIEP') x;

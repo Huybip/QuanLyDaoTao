@@ -33,6 +33,8 @@ public class CoreRepositoryWrapper : BaseRepository, ICoreRepositoryWrapper
 
     public IThongBaoRepository ThongBao => new ThongBaoRepository(_dbConnection);
 
+    public ITotNghiepRepository TotNghiep => new TotNghiepRepository(_dbConnection);
+
     public IDiemRepository Diem => new DiemRepository(_dbConnection);
 
     public ILichHocRepository LichHoc => new LichHocRepository(_dbConnection);

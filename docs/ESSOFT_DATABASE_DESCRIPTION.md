@@ -61,3 +61,5 @@ Migration 0021: `TaiKhoan.email`, `TaiKhoan.so_dien_thoai`, `sys_cau_hinh_thong_
 Migration 0022: email tên miền thử nghiệm (.test, .invalid, example.com...) được đánh dấu BO_QUA ngay khi tạo (và chuyển các dòng cũ), `ThongBao_dem` đếm theo kênh.
 
 Migration 0023: hàm `fn_bi_chan_cong_no`, bảng `MienTruCongNo`, bốn mục `cong_no_chan_*` trong `sys_cau_hinh_hoc_vu` (cột `gia_tri` nới thành DECIMAL(18,2)); `DangKy_insert` trả -7 khi bị chặn.
+
+Migration 0024: `Nganh.tin_chi_toi_thieu` (mặc định 120), `Nganh.so_nam_chuan` (mặc định 4), `ChuanDauRa`, `TotNghiep`, hàm `fn_xet_tot_nghiep` (xét cho mọi sinh viên đang học trong một lần quét), năm mục `tot_nghiep_*` trong `sys_cau_hinh_hoc_vu`; `TongQuan_select` thêm `ty_le_dung_han`.

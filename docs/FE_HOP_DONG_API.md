@@ -68,6 +68,11 @@ Mọi API khác yêu cầu đăng nhập, trừ `api/system/*`.
 - GET `cua-toi` (`TAI_CHINH`): phiếu học phí của chính mình. Cần `TAI_CHINH_SUA`: GET `hoc-ky`, GET `phieu?hoc_ky=&search_key=`, POST `lap` (`hoc_ky`, `han_dong`), POST `phieu/{id}/thanh-toan` (`so_tien`, `hinh_thuc`, `ma_giao_dich`), GET/POST `don-gia`, GET/POST `mien-giam`, DELETE `mien-giam/{id}`, GET `lua-chon` (ngành).
 - Chưa có thanh toán trực tuyến, không có endpoint callback cổng thanh toán.
 
+### Xét tốt nghiệp (0024), route `api/tot-nghiep`
+- `TOT_NGHIEP`: GET `xet?search_key=` (mọi sinh viên đang học trong phạm vi kèm kết quả xét và lý do), GET `da-cong-nhan`, GET `yeu-cau` (tín chỉ tối thiểu, số năm chuẩn theo ngành).
+- `TOT_NGHIEP_SUA`: POST `yeu-cau`, POST `chuan-dau-ra` (`ma_sv`, `ngoai_ngu`, `tin_hoc`), POST `cong-nhan` (`sinh_vien_ids[]`, `so_quyet_dinh`, `ngay`): điều kiện được xét lại trong database, ai không đủ thì bị bỏ qua.
+- `api/tong-quan` có thêm `ty_le_dung_han` (phần trăm sinh viên đã được công nhận tốt nghiệp đúng hạn).
+
 ### Chặn do nợ học phí (0023)
 - GET `api/tai-chinh/chan-cua-toi` (`TAI_CHINH`): rỗng nếu không bị chặn; có thì trả `so_tien_no`, `so_ngay_qua_han`, `chan_dang_ky`, `chan_bang_diem`.
 - Cần `TAI_CHINH_SUA`: GET `cong-no-bi-chan`, GET/POST `mien-tru` (`ma_sv`, `den_ngay`, `ly_do`), DELETE `mien-tru/{id}`.

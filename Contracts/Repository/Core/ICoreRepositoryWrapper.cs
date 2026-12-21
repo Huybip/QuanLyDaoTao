@@ -12,6 +12,7 @@ public interface ICoreRepositoryWrapper : IBaseRepository
     IDangKyRepository DangKy { get; }
     ILichHocRepository LichHoc { get; }
     IDiemRepository Diem { get; }
+    ITotNghiepRepository TotNghiep { get; }
     IThongBaoRepository ThongBao { get; }
     IGiaoDichRepository GiaoDich { get; }
     ITaiChinhRepository TaiChinh { get; }

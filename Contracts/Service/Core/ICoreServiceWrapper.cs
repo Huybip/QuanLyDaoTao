@@ -12,6 +12,7 @@ public interface ICoreServiceWrapper : IBaseService
     IDangKyService DangKy { get; }
     ILichHocService LichHoc { get; }
     IDiemService Diem { get; }
+    ITotNghiepService TotNghiep { get; }
     IThongBaoService ThongBao { get; }
     IGiaoDichService GiaoDich { get; }
     ITaiChinhService TaiChinh { get; }

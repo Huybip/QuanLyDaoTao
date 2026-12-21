@@ -37,9 +37,10 @@ export default function TongQuanPage() {
   const dangKy = d.dang_ky_theo_khoa_hoc ?? []
   const xuHuong = d.xu_huong ?? []
   const pct = d.so_sv_xet ? Math.round((1000 * d.canh_bao) / d.so_sv_xet) / 10 : 0
-  const the: [string, number, string][] = [
-    ['Tổng số sinh viên', d.tong_sv, '#2f6bdd'], ['Đang học', d.dang_hoc, '#1f9d6b'],
-    ['Cảnh báo học vụ', d.canh_bao, '#d98a1f'], ['Đã tốt nghiệp', d.da_tot_nghiep, '#7450cf'],
+  const the: [string, string, string][] = [
+    ['Tổng số sinh viên', so(d.tong_sv), '#2f6bdd'], ['Đang học', so(d.dang_hoc), '#1f9d6b'],
+    ['Cảnh báo học vụ', so(d.canh_bao), '#d98a1f'],
+    ['Tốt nghiệp đúng hạn', d.ty_le_dung_han != null ? `${d.ty_le_dung_han}%` : 'Chưa có', '#7450cf'],
   ]
 
   return <>
@@ -50,7 +51,7 @@ export default function TongQuanPage() {
       </select>
     </header>
     <div className="the">{the.map(([ten, n, mau]) =>
-      <div key={ten} style={{ borderColor: mau, background: `${mau}14` }}>{ten}<b>{so(n)}</b></div>)}
+      <div key={ten} style={{ borderColor: mau, background: `${mau}14` }}>{ten}<b>{n}</b>{ten === 'Tốt nghiệp đúng hạn' && <small>{so(d.da_tot_nghiep)} sinh viên đã tốt nghiệp</small>}</div>)}
     </div>
     <div className="luoi">
       <div className="trai">

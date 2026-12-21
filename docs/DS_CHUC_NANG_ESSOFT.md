@@ -20,3 +20,4 @@ Bản đề xuất, chờ duyệt. Mã `ESS-NN.MM`. ESS-01.01 có giao diện (s
 | ESS-08.02 | Thanh toán trực tuyến: luồng dùng chung và cổng giả lập (đã có); bộ nối VNPay, MoMo... chưa có | Sinh viên, Cổng thanh toán |
 | ESS-09.01 | Gửi thông báo email/SMS: hàng đợi, email qua SMTP, quét sự kiện tự động (đã có); SMS chờ nhà cung cấp | Email/SMS |
 | ESS-10.01 | Báo cáo, thống kê | Nhóm quản lý |
+| ESS-11.01 | Xét và công nhận tốt nghiệp: tín chỉ, điểm TB, nợ học phí, chuẩn đầu ra, xếp loại, đúng hạn (đã có) | Phòng đào tạo, Khoa |
