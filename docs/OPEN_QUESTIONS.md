@@ -36,6 +36,14 @@ Nguồn: TT 57/2012 (viết tắt TT57), TT 08/2021 (TT08), TT 56/2026 (TT56), N
 - Trường phải sửa quy chế nội bộ trước **31/12/2026** (Điều 27.4).
 - Hệ thống hiện dùng một bộ cấu hình chung. **Cần cấu hình theo khóa.**
 
+**Đánh số khóa: K63 tuyển sinh năm 2018** (mỗi năm một khóa).
+
+| Khóa | Năm tuyển sinh | Quy chế mặc định |
+|---|---|---|
+| K63–K65 | 2018–2020 | Quy chế cũ: QĐ 43/2007, sửa đổi bởi TT57, và quy chế của trường lúc tuyển sinh |
+| K66–K70 | 2021–2025 | TT08 |
+| K71 trở đi | 2026 trở đi | TT56 |
+
 ### Q12. Cảnh báo học vụ
 
 Khớp: 0,80 / 1,00; 1,20 / 1,40 / 1,60 / 1,80; nợ đọng quá 24 tín chỉ (TT56 Điều 14.1; TT08 Điều 11.1).
