@@ -18,6 +18,7 @@ import KhaoThiPage from './pages/khao-thi/KhaoThiPage'
 import TaiChinhPage from './pages/tai-chinh/TaiChinhPage'
 import ThongBaoPage from './pages/thong-bao/ThongBaoPage'
 import TotNghiepPage from './pages/tot-nghiep/TotNghiepPage'
+import CtdtPage, { TienDoPage } from './pages/ctdt/CtdtPage'
 import PhanQuyenPage from './pages/phan-quyen/PhanQuyenPage'
 
 export default function App() {
@@ -61,6 +62,8 @@ export default function App() {
       case 'TAI_CHINH': return <TaiChinhPage quanLy={quyen!.some(q => q.ma === 'TAI_CHINH_SUA')} />
       case 'THONG_BAO': return <ThongBaoPage suaDuoc={quyen!.some(q => q.ma === 'THONG_BAO_SUA')} />
       case 'TOT_NGHIEP': return <TotNghiepPage suaDuoc={quyen!.some(q => q.ma === 'TOT_NGHIEP_SUA')} />
+      case 'CTDT': return <CtdtPage suaDuoc={quyen!.some(q => q.ma === 'CTDT_SUA')} />
+      case 'TIEN_DO': return <TienDoPage />
       case 'DANG_KY': return <DangKyPage />
       case 'DOT_DK': return <DotDangKyPage suaDuoc={quyen!.some(q => q.ma === 'DOT_DK_SUA')} />
       case 'PHAN_QUYEN': return <PhanQuyenPage />

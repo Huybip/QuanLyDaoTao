@@ -63,3 +63,5 @@ Migration 0022: email tên miền thử nghiệm (.test, .invalid, example.com..
 Migration 0023: hàm `fn_bi_chan_cong_no`, bảng `MienTruCongNo`, bốn mục `cong_no_chan_*` trong `sys_cau_hinh_hoc_vu` (cột `gia_tri` nới thành DECIMAL(18,2)); `DangKy_insert` trả -7 khi bị chặn.
 
 Migration 0024: `Nganh.tin_chi_toi_thieu` (mặc định 120), `Nganh.so_nam_chuan` (mặc định 4), `ChuanDauRa`, `TotNghiep`, hàm `fn_xet_tot_nghiep` (xét cho mọi sinh viên đang học trong một lần quét), năm mục `tot_nghiep_*` trong `sys_cau_hinh_hoc_vu`; `TongQuan_select` thêm `ty_le_dung_han`.
+
+Migration 0025: `ChuongTrinhHocPhan` (ngành, học phần, bắt buộc hay tự chọn, học kỳ gợi ý), `HocPhanTienQuyet`, `Nganh.tin_chi_tu_chon_toi_thieu`, hai mục cấu hình `ctdt_chan_tien_quyet` và `tot_nghiep_yeu_cau_ctdt`. `DangKy_insert` trả -8 khi chưa đạt tiên quyết; `fn_xet_tot_nghiep` thêm điều kiện chương trình đào tạo (chỉ với ngành đã có chương trình).

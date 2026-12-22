@@ -14,7 +14,7 @@ Các file T-SQL đánh số theo thứ tự chạy; `99_kiem_tra.sql` là file k
     dotnet run --project Database -- --sinh-du-lieu-gia --hat-giong 7      # hạt giống khác
     dotnet run --project Database -- --kiem-tra-du-lieu-gia                # chạy 99_kiem_tra.sql (chỉ đọc), in kết quả
 
-Chạy migration (`dotnet run --project Database`) trước để database có đủ bảng (đến script `0024`).
+Chạy migration (`dotnet run --project Database`) trước để database có đủ bảng (đến script `0025`).
 
 - Tên database trong connection string và `DB_NAME()` phải khớp `DB_TEN_MONG_DOI`; mỗi file còn tự kiểm tra `DB_NAME() = Essoft`. Không in connection string.
 - Chạy bằng DbUp với `NullJournal` (không ghi `SchemaVersions`), **một transaction cho cả lần chạy**: lỗi ở file nào thì rollback toàn bộ.
@@ -30,7 +30,7 @@ Chạy migration (`dotnet run --project Database`) trước để database có �
 |---|---|
 | `00_chuan_bi.sql` | Kiểm tra database, xóa dữ liệu giả cũ khi có `--xoa-truoc`, chặn trộn với dữ liệu thật |
 | `01_danh_muc.sql` | 3 khoa, 8 bộ môn, 8 ngành (mã theo danh mục cấp IV), 6 phòng học |
-| `02_to_chuc_ctdt.sql` | 24 học phần (22 đã duyệt, 2 còn ở trạng thái nháp) |
+| `02_to_chuc_ctdt.sql` | 24 học phần (22 đã duyệt, 2 còn ở trạng thái nháp), chương trình đào tạo mẫu cho 8 ngành (2 học phần bắt buộc, còn lại tự chọn, tự chọn tối thiểu 3 tín chỉ) và 8 cặp tiên quyết |
 | `03_ky_hoc.sql` | Đợt đăng ký: học kỳ 2025-2026.2 đã đóng, 2026-2027.1 đang mở |
 | `04_nguoi_dung.sql` | Cán bộ: Phòng đào tạo, tài chính, khảo thí, 3 khoa, 3 bộ môn, 10 giảng viên, 3 cố vấn học tập |
 | `05_sinh_vien.sql` | 6 lớp hành chính (ngành, khóa, cố vấn), 120 sinh viên có tài khoản và hồ sơ |

@@ -73,4 +73,8 @@ SELECT N'Giao dịch online thành công không khớp thanh toán', COUNT(*) FR
 UNION ALL
 SELECT N'Trạng thái tốt nghiệp không khớp hồ sơ công nhận', COUNT(*) FROM (
   SELECT s.id FROM dbo.SinhVien s WHERE s.created_user_id = @dau AND s.trang_thai = 'TOT_NGHIEP' AND NOT EXISTS (SELECT 1 FROM dbo.TotNghiep t WHERE t.sinh_vien_id = s.tai_khoan_id)
-  UNION ALL SELECT s.id FROM dbo.SinhVien s JOIN dbo.TotNghiep t ON t.sinh_vien_id = s.tai_khoan_id WHERE s.created_user_id = @dau AND s.trang_thai <> 'TOT_NGHIEP') x;
+  UNION ALL SELECT s.id FROM dbo.SinhVien s JOIN dbo.TotNghiep t ON t.sinh_vien_id = s.tai_khoan_id WHERE s.created_user_id = @dau AND s.trang_thai <> 'TOT_NGHIEP') x
+UNION ALL
+SELECT N'Chương trình đào tạo chứa học phần chưa duyệt', COUNT(*) FROM (SELECT c.hoc_phan_id FROM dbo.ChuongTrinhHocPhan c JOIN dbo.HocPhan h ON h.id = c.hoc_phan_id WHERE h.trang_thai <> 'DA_DUYET') x
+UNION ALL
+SELECT N'Tiên quyết tạo vòng lặp trực tiếp', COUNT(*) FROM (SELECT a.hoc_phan_id FROM dbo.HocPhanTienQuyet a JOIN dbo.HocPhanTienQuyet b ON b.hoc_phan_id = a.tien_quyet_id AND b.tien_quyet_id = a.hoc_phan_id) x;

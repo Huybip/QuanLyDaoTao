@@ -68,6 +68,11 @@ Mọi API khác yêu cầu đăng nhập, trừ `api/system/*`.
 - GET `cua-toi` (`TAI_CHINH`): phiếu học phí của chính mình. Cần `TAI_CHINH_SUA`: GET `hoc-ky`, GET `phieu?hoc_ky=&search_key=`, POST `lap` (`hoc_ky`, `han_dong`), POST `phieu/{id}/thanh-toan` (`so_tien`, `hinh_thuc`, `ma_giao_dich`), GET/POST `don-gia`, GET/POST `mien-giam`, DELETE `mien-giam/{id}`, GET `lua-chon` (ngành).
 - Chưa có thanh toán trực tuyến, không có endpoint callback cổng thanh toán.
 
+### Chương trình đào tạo (0025), route `api/ctdt`
+- `CTDT`: GET `lua-chon` (ngành trong phạm vi, học phần đã duyệt), GET `nganh/{id}`, GET `tien-quyet`, GET `tien-do/{maSv}` (Khoa theo ngành, Cố vấn theo lớp phụ trách, Phòng đào tạo toàn trường).
+- `CTDT_SUA`: POST `` (`nganh_id`, `hoc_phan_id`, `loai`, `hoc_ky_goi_y`), DELETE `nganh/{n}/hoc-phan/{h}`, POST `tu-chon` (`nganh_id`, `tin_chi`), POST `tien-quyet`, DELETE `tien-quyet/{hp}/{tq}`. Tiên quyết chỉ Quản trị và Phòng đào tạo sửa được (dùng chung mọi ngành); chặn vòng lặp.
+- `TIEN_DO`: GET `tien-do` (của chính mình). POST `api/dang-ky/{lop}` trả 400 khi chưa đạt tiên quyết (`ctdt_chan_tien_quyet`).
+
 ### Xét tốt nghiệp (0024), route `api/tot-nghiep`
 - `TOT_NGHIEP`: GET `xet?search_key=` (mọi sinh viên đang học trong phạm vi kèm kết quả xét và lý do), GET `da-cong-nhan`, GET `yeu-cau` (tín chỉ tối thiểu, số năm chuẩn theo ngành).
 - `TOT_NGHIEP_SUA`: POST `yeu-cau`, POST `chuan-dau-ra` (`ma_sv`, `ngoai_ngu`, `tin_hoc`), POST `cong-nhan` (`sinh_vien_ids[]`, `so_quyet_dinh`, `ngay`): điều kiện được xét lại trong database, ai không đủ thì bị bỏ qua.

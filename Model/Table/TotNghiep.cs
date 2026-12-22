@@ -43,6 +43,7 @@ public class YeuCauNganh
     public string ten { get; set; } = "";
     public string ten_khoa { get; set; } = "";
     public int tin_chi_toi_thieu { get; set; }
+    public int tin_chi_tu_chon_toi_thieu { get; set; }
     public decimal so_nam_chuan { get; set; }
 }
 

@@ -34,6 +34,8 @@ public class CoreServiceWrapper : BaseService, ICoreServiceWrapper
 
     public ITotNghiepService TotNghiep => new TotNghiepService(_serviceProvider);
 
+    public ICtdtService Ctdt => new CtdtService(_serviceProvider);
+
     public IDiemService Diem => new DiemService(_serviceProvider);
 
     public ILichHocService LichHoc => new LichHocService(_serviceProvider);

@@ -7,7 +7,7 @@ Bản đề xuất, chờ duyệt. Mã `ESS-NN.MM`. ESS-01.01 có giao diện (s
 | ESS-01.01 | Dashboard tổng quan (số liệu thật từ migration 0016) | Quản trị viên |
 | ESS-02.01 | Đăng nhập, đổi mật khẩu | Mọi người dùng |
 | ESS-02.02 | Quản lý tài khoản, phân quyền | Quản trị viên |
-| ESS-03.01 | Chương trình đào tạo, học phần | Phòng đào tạo, Khoa/Bộ môn |
+| ESS-03.01 | Chương trình đào tạo, học phần, tiên quyết, tiến độ học tập (đã có); chưa chia phiên bản theo khóa | Phòng đào tạo, Khoa/Bộ môn |
 | ESS-03.02 | Mở lớp học phần, thời khóa biểu | Phòng đào tạo |
 | ESS-03.03 | Phân công giảng dạy | Khoa/Bộ môn |
 | ESS-04.01 | Hồ sơ sinh viên | Phòng đào tạo |

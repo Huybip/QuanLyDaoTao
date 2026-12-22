@@ -14,3 +14,18 @@ SELECT v.ma, v.ten, b.id, v.tc, v.tt, @dau FROM (VALUES
   (N'TIENGNHAT', N'JPN101', N'Tiếng Nhật sơ cấp 1', 4, 'DA_DUYET'), (N'TIENGNHAT', N'JPN102', N'Tiếng Nhật sơ cấp 2', 4, 'DA_DUYET'), (N'TIENGNHAT', N'JPN103', N'Hán tự cơ bản', 2, 'DA_DUYET')
 ) v(bm, ma, ten, tc, tt)
 JOIN dbo.BoMon b ON b.ma = v.bm AND b.created_user_id = @dau;
+
+-- Chương trình đào tạo mẫu: mỗi ngành lấy các học phần đã duyệt của khoa mình; hai học phần đầu theo mã là bắt buộc (học kỳ 1),
+-- còn lại tự chọn (học kỳ 2); tự chọn tối thiểu 3 tín chỉ. Tiên quyết mẫu nối các học phần cùng bộ môn.
+INSERT dbo.ChuongTrinhHocPhan (nganh_id, hoc_phan_id, loai, hoc_ky_goi_y)
+SELECT g.id, h.id, CASE WHEN h.rn <= 2 THEN 'BAT_BUOC' ELSE 'TU_CHON' END, CASE WHEN h.rn <= 2 THEN 1 ELSE 2 END
+FROM dbo.Nganh g
+JOIN (SELECT hp.id, b.khoa_id, ROW_NUMBER() OVER (PARTITION BY b.khoa_id ORDER BY hp.ma) AS rn
+      FROM dbo.HocPhan hp JOIN dbo.BoMon b ON b.id = hp.bo_mon_id WHERE hp.created_user_id = @dau AND hp.trang_thai = 'DA_DUYET') h ON h.khoa_id = g.khoa_id
+WHERE g.created_user_id = @dau;
+UPDATE dbo.Nganh SET tin_chi_tu_chon_toi_thieu = 3 WHERE created_user_id = @dau;
+
+INSERT dbo.HocPhanTienQuyet (hoc_phan_id, tien_quyet_id)
+SELECT a.id, b.id FROM (VALUES (N'INT102', N'INT101'), (N'INT202', N'INT201'), (N'INT203', N'INT201'), (N'INT302', N'INT301'),
+  (N'ACC102', N'ACC101'), (N'FIN102', N'FIN101'), (N'JPN102', N'JPN101'), (N'ENG102', N'ENG101')) v(hp, tq)
+JOIN dbo.HocPhan a ON a.ma = v.hp AND a.created_user_id = @dau JOIN dbo.HocPhan b ON b.ma = v.tq AND b.created_user_id = @dau;

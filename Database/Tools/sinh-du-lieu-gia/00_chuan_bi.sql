@@ -7,6 +7,8 @@ BEGIN
   DECLARE @tk TABLE (id INT PRIMARY KEY);
   INSERT @tk SELECT id FROM dbo.TaiKhoan WHERE created_user_id = @dau;
 
+  DELETE FROM dbo.ChuongTrinhHocPhan WHERE nganh_id IN (SELECT id FROM dbo.Nganh WHERE created_user_id = @dau) OR hoc_phan_id IN (SELECT id FROM dbo.HocPhan WHERE created_user_id = @dau);
+  DELETE FROM dbo.HocPhanTienQuyet WHERE hoc_phan_id IN (SELECT id FROM dbo.HocPhan WHERE created_user_id = @dau) OR tien_quyet_id IN (SELECT id FROM dbo.HocPhan WHERE created_user_id = @dau);
   DELETE FROM dbo.TotNghiep WHERE sinh_vien_id IN (SELECT id FROM @tk);
   DELETE FROM dbo.ChuanDauRa WHERE sinh_vien_id IN (SELECT id FROM @tk);
   DELETE FROM dbo.MienTruCongNo WHERE created_user_id = @dau OR sinh_vien_id IN (SELECT id FROM @tk);
