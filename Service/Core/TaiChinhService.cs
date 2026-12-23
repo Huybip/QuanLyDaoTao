@@ -27,4 +27,7 @@ public class TaiChinhService : BaseService, ITaiChinhService
     public Task<IEnumerable<MienTruDong>> MienTruAsync() => _repositoryWrapper.Core.TaiChinh.MienTruAsync();
     public Task<int> LuuMienTruAsync(LuuMienTru m, int tk) => _repositoryWrapper.Core.TaiChinh.LuuMienTruAsync(m, tk);
     public Task<int> XoaMienTruAsync(int id, int tk) => _repositoryWrapper.Core.TaiChinh.XoaMienTruAsync(id, tk);
+    public Task<IEnumerable<HuyDoNoDong>> XemHuyDoNoAsync(string hocKy) => _repositoryWrapper.Core.TaiChinh.XemHuyDoNoAsync(hocKy.Trim());
+    public Task<int> HuyDoNoAsync(HuyDoNo h, int tk) => _repositoryWrapper.Core.TaiChinh.HuyDoNoAsync(h, tk);
+    public Task<int> KhoiPhucDoNoAsync(KhoiPhucDoNo k, int tk) => _repositoryWrapper.Core.TaiChinh.KhoiPhucDoNoAsync(k, tk);
 }

@@ -98,6 +98,23 @@ public class TaiChinhRepository : BaseRepository, ITaiChinhRepository
         return Chay("MienTru_luu", p);
     }
 
+    public Task<IEnumerable<HuyDoNoDong>> XemHuyDoNoAsync(string hocKy) => _dbConnection.SelectAsync<HuyDoNoDong>("HocPhi_huy_no_xem", P("@hoc_ky", hocKy));
+
+    public Task<int> HuyDoNoAsync(HuyDoNo h, int tk)
+    {
+        var p = P("@hoc_ky", h.hoc_ky.Trim());
+        p.Add("@tk", tk);
+        return Chay("HocPhi_huy_no", p);
+    }
+
+    public Task<int> KhoiPhucDoNoAsync(KhoiPhucDoNo k, int tk)
+    {
+        var p = P("@hoc_ky", k.hoc_ky.Trim());
+        p.Add("@ma_sv", k.ma_sv.Trim());
+        p.Add("@tk", tk);
+        return Chay("HocPhi_khoi_phuc", p);
+    }
+
     public Task<int> XoaMienTruAsync(int id, int tk)
     {
         var p = P("@id", id);

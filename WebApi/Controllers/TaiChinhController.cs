@@ -100,6 +100,26 @@ public class TaiChinhController : BaseController
     public async Task<ContentResult> XoaMienTru(int id) =>
         await _serviceWrapper.Core.TaiChinh.XoaMienTruAsync(id, Toi) > 0 ? OK() : BadRequest("Không xóa được khoản miễn trừ này.");
 
+    // Nợ học phí: xem danh sách trước, người có quyền bấm hủy sau; hủy là đánh dấu nên khôi phục được
+    [HttpGet("huy-do-no")]
+    [Quyen("TAI_CHINH_SUA")]
+    public async Task<ContentResult> XemHuyDoNo(string? hoc_ky) => OK(await _serviceWrapper.Core.TaiChinh.XemHuyDoNoAsync(hoc_ky ?? ""));
+
+    [HttpPost("huy-do-no")]
+    [Quyen("TAI_CHINH_SUA")]
+    public async Task<ContentResult> HuyDoNo(HuyDoNo h) => await _serviceWrapper.Core.TaiChinh.HuyDoNoAsync(h, Toi) switch
+    {
+        > 0 => OK(),
+        0 => BadRequest("Không có lớp nào cần hủy."),
+        -3 => BadRequest("Đợt đăng ký của học kỳ này còn mở."),
+        _ => BadRequest("Hệ thống đang bận, hãy thử lại.")
+    };
+
+    [HttpPost("huy-do-no/khoi-phuc")]
+    [Quyen("TAI_CHINH_SUA")]
+    public async Task<ContentResult> KhoiPhucDoNo(KhoiPhucDoNo k) =>
+        await _serviceWrapper.Core.TaiChinh.KhoiPhucDoNoAsync(k, Toi) > 0 ? OK() : BadRequest("Không có lớp nào để khôi phục.");
+
     [HttpGet("lua-chon")]
     [Quyen("TAI_CHINH_SUA")]
     public async Task<ContentResult> LuaChon() => OK(await _serviceWrapper.Core.TaiChinh.LuaChonAsync());

@@ -27,7 +27,8 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 - Xem `docs/OPEN_QUESTIONS.md`.
 
 ## CHANGELOG (mới nhất ở trên)
-### 2026-12-23
+
+- Điểm liệt dưới 2,0 và hủy lớp do nợ học phí (migration 0027, chưa build, chưa chạy trên SQL Server): `api/tai-chinh/huy-do-no` (xem, hủy, khôi phục); duyệt Q07.### 2026-12-23
 - Sửa theo `docs/OPEN_QUESTIONS.md` (migration 0026 và `QuyCheTests`, chưa chạy trên SQL Server): quy chế theo khóa, thang điểm Phenikaa, trọng số, thời hạn công bố lịch thi, miễn giảm Nhà nước, chặn đăng ký khi nợ kỳ trước, cảnh báo liên tiếp, điều kiện tốt nghiệp. Phần còn chờ và chưa làm ghi ở cuối file đó.
 
 ### 2026-12-17

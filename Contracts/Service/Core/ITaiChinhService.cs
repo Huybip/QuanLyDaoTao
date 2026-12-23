@@ -20,4 +20,7 @@ public interface ITaiChinhService
     Task<IEnumerable<MienTruDong>> MienTruAsync();
     Task<int> LuuMienTruAsync(LuuMienTru m, int tk);
     Task<int> XoaMienTruAsync(int id, int tk);
+    Task<IEnumerable<HuyDoNoDong>> XemHuyDoNoAsync(string hocKy);
+    Task<int> HuyDoNoAsync(HuyDoNo h, int tk);
+    Task<int> KhoiPhucDoNoAsync(KhoiPhucDoNo k, int tk);
 }

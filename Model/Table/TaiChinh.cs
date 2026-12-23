@@ -96,6 +96,25 @@ public class CongNoBiChan
     public int so_ngay_qua_han { get; set; }
 }
 
+public class HuyDoNoDong
+{
+    public string ma_sv { get; set; } = "";
+    public string ho_ten { get; set; } = "";
+    public decimal so_tien_no { get; set; }
+    public int so_lop { get; set; }
+}
+
+public class HuyDoNo
+{
+    [Required, StringLength(20)] public string hoc_ky { get; set; } = "";
+}
+
+public class KhoiPhucDoNo
+{
+    [Required, StringLength(20)] public string hoc_ky { get; set; } = "";
+    [Required, StringLength(20)] public string ma_sv { get; set; } = "";
+}
+
 public class MienTruDong
 {
     public int id { get; set; }

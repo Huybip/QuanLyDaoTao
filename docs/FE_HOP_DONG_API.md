@@ -81,6 +81,7 @@ Mọi API khác yêu cầu đăng nhập, trừ `api/system/*`.
 ### Chặn do nợ học phí (0023)
 - GET `api/tai-chinh/chan-cua-toi` (`TAI_CHINH`): rỗng nếu không bị chặn; có thì trả `so_tien_no`, `so_ngay_qua_han`, `chan_dang_ky`, `chan_bang_diem`.
 - Cần `TAI_CHINH_SUA`: GET `cong-no-bi-chan`, GET/POST `mien-tru` (`ma_sv`, `den_ngay`, `ly_do`), DELETE `mien-tru/{id}`.
+- Cần `TAI_CHINH_SUA` (hủy lớp do nợ): GET `huy-do-no?hoc_ky=` xem trước (`ma_sv`, `ho_ten`, `so_tien_no`, `so_lop`); POST `huy-do-no` (`hoc_ky`) hủy; POST `huy-do-no/khoi-phuc` (`hoc_ky`, `ma_sv`).
 - POST `api/dang-ky/{lop}` trả 400 khi bị chặn. GET `api/hoc-vu/bang-diem` (`KET_QUA`): tải bảng điểm CSV, trả 400 khi bị chặn, mỗi lần tải ghi nhật ký `CAP_BANG_DIEM`.
 
 ### Thanh toán trực tuyến (0020), route `api/thanh-toan`

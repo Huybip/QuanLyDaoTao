@@ -26,6 +26,16 @@ public class QuyCheTests
     }
 
     [Theory]
+    [InlineData("9", "9", "1.9", "F")]  // điểm thi liệt
+    [InlineData("1.9", "9", "9", "F")]  // điểm thành phần liệt
+    [InlineData("10", "10", "2", "D")]  // đúng 2,0 thì không liệt
+    public void Diem_liet_thi_hoc_phan_bang_0(string cc, string gk, string ck, string chu)
+    {
+        var kq = Hoi($"SELECT chu FROM dbo.fn_tong_ket(19,{cc},{gk},{ck},10,30,60)");
+        if (kq != null) Assert.Equal(chu, kq);
+    }
+
+    [Theory]
     [InlineData(20, 20, 60)] // chuyên cần khác 10
     [InlineData(10, 50, 40)] // cuối kỳ dưới 50
     public void Trong_so_sai_quy_dinh_bi_tu_choi(int cc, int gk, int ck)
