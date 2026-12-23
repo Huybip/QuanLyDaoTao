@@ -14,14 +14,14 @@
 | Q09 | SQL Server Express giới hạn dung lượng mỗi database; có đủ cho môi trường thật không? | Chờ duyệt |
 | Q10 | Có dùng Primer, router, redux-saga như mẫu không? | Chờ duyệt |
 | Q12 | Ngưỡng cảnh báo học vụ của trường (đang dùng mặc định QĐ 43/2007 sửa bởi TT 57/2012: TB học kỳ dưới 0,80 kỳ đầu, 1,00 các kỳ sau; TB tích lũy dưới 1,20/1,40/1,60/1,80 theo năm; F tồn đọng quá 24 tín chỉ). Quy chế mới TT 56/2026/TT-BGDĐT giao trường quy định. | Đã đối chiếu: ngưỡng số đúng, logic cần sửa. Chờ trường chọn điều kiện áp dụng |
-| Q13 | Bảng quy đổi điểm chữ (A 8,5; B 7,0; C 5,5; D 4,0) lấy từ TT 08/2021; cần đối chiếu với TT 56/2026 và quy chế của trường. | Đã xác nhận bảng quy đổi; cách làm tròn cần sửa theo khóa |
+| Q13 | Bảng quy đổi điểm chữ (A 8,5; B 7,0; C 5,5; D 4,0) lấy từ TT 08/2021; cần đối chiếu với TT 56/2026 và quy chế của trường. | Đã đối chiếu sổ tay Phenikaa: thang điểm trong mã cần sửa |
 | Q14 | Quy tắc khảo thí đang dùng tạm, chờ trường xác nhận: mỗi lớp một lịch thi cuối kỳ; 4 ca (07:00, 09:30, 13:00, 15:30, mỗi ca 90 phút); thí sinh mỗi phòng tối đa 50% sức chứa; không xếp hai môn cùng ngày, ca cho một sinh viên; một phòng chỉ một lịch thi mỗi ngày, ca; số báo danh theo mã sinh viên; công bố khi mọi sinh viên đã có chỗ. Chưa có: giám thị, điều kiện dự thi, thi lại, phúc khảo. | Xác nhận một phần; phần còn lại chờ trường |
 | Q15 | Quy tắc học phí đang dùng tạm, chờ trường xác nhận: học phí = tổng tín chỉ đăng ký x đơn giá, trừ miễn giảm (cộng các khoản, tối đa 100%); đơn giá theo ngành và khóa, mặc định 500.000 đ (giá mẫu); chưa tính học phí lớp học lại riêng, phụ phí hay lệ phí; hạn đóng đặt theo học kỳ; quá hạn chỉ hiển thị, chưa có phạt hay khóa đăng ký. | Đã đối chiếu: miễn giảm cần sửa; đơn giá chờ trường |
 | Q16 | Chọn cổng thanh toán (VNPay, MoMo...) và cho tài khoản thử nghiệm (mã đơn vị, khóa bí mật) để viết bộ nối thật. Luồng chung và cổng giả lập đã có. | Đã chốt: tích hợp cả VNPay và MoMo. Chờ tài khoản thử nghiệm |
 | Q17 | Quy tắc thanh toán trực tuyến đang dùng tạm: mỗi lần trả toàn bộ số còn nợ của một phiếu; giao dịch hết hạn sau 15 phút; chưa có hoàn tiền và đối soát với sao kê của cổng. | Không có căn cứ cho quy tắc giao dịch. Chờ trường xác nhận |
 | Q18 | Thông báo: loại nào gửi email, SMS (đang đặt ở `sys_cau_hinh_thong_bao`: học phí quá hạn và lịch thi gửi cả SMS, còn lại chỉ email); nhắc học phí trước hạn 3 ngày; sinh viên có quyền từ chối nhận không; nội dung mẫu. | Không có căn cứ cho kênh, mẫu thông báo. Chờ trường xác nhận |
 | Q19 | Chọn nhà cung cấp SMS (brandname) và máy chủ email (SMTP) của trường. Khi có, thêm một lớp `INguoiGui`. | Không có căn cứ trong tài liệu. Chờ chọn |
-| Q20 | Quy tắc chặn khi nợ học phí đang dùng tạm, chờ trường xác nhận: chặn khi có phiếu còn nợ từ 100.000 đ và quá hạn từ 7 ngày; chặn đăng ký tín chỉ mới (vẫn hủy được) và tải bảng điểm CSV (xem điểm trên hệ thống không bị chặn); ngoại lệ do Phòng tài chính cấp, tối đa 180 ngày, có nhật ký. Chưa có bảng điểm chính thức có dấu, chưa chặn xét tốt nghiệp. | Không có căn cứ cho ngưỡng chặn. Chờ trường xác nhận |
+| Q20 | Quy tắc chặn khi nợ học phí đang dùng tạm, chờ trường xác nhận: chặn khi có phiếu còn nợ từ 100.000 đ và quá hạn từ 7 ngày; chặn đăng ký tín chỉ mới (vẫn hủy được) và tải bảng điểm CSV (xem điểm trên hệ thống không bị chặn); ngoại lệ do Phòng tài chính cấp, tối đa 180 ngày, có nhật ký. Chưa có bảng điểm chính thức có dấu, chưa chặn xét tốt nghiệp. | Sổ tay có hệ quả nợ học phí; các mốc số chờ trường |
 | Q21 | Quy tắc tốt nghiệp đang dùng tạm, chờ trường xác nhận: mặc định 120 tín chỉ và 4 năm cho mọi ngành (cần nhập theo từng ngành); điểm TB tích lũy từ 2,00; không còn tín chỉ F; hết nợ học phí; chuẩn đầu ra ngoại ngữ và tin học do Phòng đào tạo tick tay (chưa có module chứng chỉ); xếp loại theo điểm TB tích lũy, hạ một bậc Xuất sắc/Giỏi nếu học lại quá 10% tín chỉ (theo TT 56/2026, cần đối chiếu); đúng hạn = số học kỳ có điểm không quá 2 lần số năm chuẩn. Chưa có: bắt buộc học phần cốt lõi, kỷ luật, chương trình đào tạo, in bằng. | Đã đối chiếu: cần sửa. Chờ trường xác nhận phần tự chủ |
 | Q22 | Chương trình đào tạo: hiện mỗi ngành chỉ có một chương trình đang áp dụng (chưa chia phiên bản theo khóa tuyển sinh); tự chọn chỉ tính theo tổng tín chỉ, chưa có nhóm tự chọn (chọn tối thiểu bao nhiêu trong nhóm nào); học phần thay thế, tương đương chưa có; tiên quyết tính theo điểm đã công bố từ D trở lên, chưa có điều kiện song hành. Cần chương trình đào tạo thật của trường để nhập. | Xác nhận một phần; chờ trường cung cấp chương trình |
 
@@ -36,13 +36,24 @@ Nguồn: TT 57/2012 (viết tắt TT57), TT 08/2021 (TT08), TT 56/2026 (TT56), N
 - Trường phải sửa quy chế nội bộ trước **31/12/2026** (Điều 27.4).
 - Hệ thống hiện dùng một bộ cấu hình chung. **Cần cấu hình theo khóa.**
 
-**Đánh số khóa: K63 tuyển sinh năm 2018** (mỗi năm một khóa).
+**Trường: Đại học Phenikaa.** K20 nhập học năm 2026; giả định mỗi năm một khóa.
 
-| Khóa | Năm tuyển sinh | Quy chế mặc định |
+| Khóa | Năm nhập học | Quy chế |
 |---|---|---|
-| K63–K65 | 2018–2020 | Quy chế cũ: QĐ 43/2007, sửa đổi bởi TT57, và quy chế của trường lúc tuyển sinh |
-| K66–K70 | 2021–2025 | TT08 |
-| K71 trở đi | 2026 trở đi | TT56 |
+| K17–K19 | 2023–2025 | Theo sổ tay sinh viên (mức của TT08) |
+| K20 | 2026 | TT56; cần xin quy chế mới của trường |
+
+Nguồn của trường: sổ tay sinh viên công khai tại https://sotaysv.phenikaa-uni.edu.vn/home (chưa đọc toàn văn quy chế đào tạo).
+
+### Quy định của Phenikaa theo sổ tay
+
+- **Thang điểm (Q13):** A+ từ 9,0 = 4,0; A 8,5 = 3,7; B+ 8,0 = 3,5; B 7,0 = 3,0; C+ 6,5 = 2,5; C 5,5 = 2,0; D+ 5,0 = 1,5; D 4,0 = 1,0; F dưới 4,0 = 0. Có P, NP, I, X, R, W. Mã hiện chỉ có A, B, C, D, F: **cần sửa**. Làm tròn 1 chữ số.
+- **Trọng số (Q14):** chuyên cần 10%, cuối kỳ từ 50%; dự án, đồ án môn học, thực tập cuối kỳ từ 70%; chỉ thực hành: 90% điểm thực hành; khóa luận = (HD + PB + 2×HĐ)/4. Điểm liệt dưới 2,0 (khóa luận dưới 5,0).
+- **Thi (Q14):** lịch thi báo trước ít nhất 1 tuần (K20 còn phải theo mốc 4 tuần của TT56); vắng không phép nhận 0, có phép thi bù tính lần 1; dự thi cần đủ chuyên cần và đã nộp học phí.
+- **Miễn giảm (Q15):** tiền miễn giảm Nhà nước được chi trả trực tiếp cho sinh viên hoặc gia đình, không trừ vào phiếu. Miễn giảm riêng của trường không áp dụng cho diện chính sách Nhà nước hoặc có học bổng đầu khóa. Khoản 30% của Tập đoàn: chưa rõ có cộng dồn không.
+- **Cảnh báo (Q12):** xét cuối mỗi học kỳ; buộc thôi học khi quá 2 lần liên tiếp, quá thời gian tối đa, hoặc không đăng ký 2 học kỳ chính liên tiếp.
+- **Nợ học phí (Q20):** bị xóa khỏi lớp và danh sách thi, hủy điểm, không được giao đề tài tốt nghiệp; nợ kỳ trước không được đăng ký kỳ sau. Không thấy các mốc 100.000 đ, 7 ngày, 180 ngày.
+- **Tốt nghiệp (Q21):** GPA từ 2,00; có GDQP-AN, GDTC, chuẩn ngoại ngữ và CNTT; không bị đình chỉ hay truy cứu hình sự; hoàn thành nghĩa vụ tài chính. Hạ bậc khi học lại quá 5% hoặc bị kỷ luật từ cảnh cáo.
 
 ### Q12. Cảnh báo học vụ
 
@@ -57,9 +68,9 @@ Cần sửa:
 
 ### Q13. Quy đổi điểm
 
-Xác nhận: A từ 8,5; B từ 7,0; C từ 5,5; D từ 4,0; F dưới 4,0; hệ 4 là 4/3/2/1/0 (TT56 Điều 12.4, 13.2; TT08 Điều 9.3, 10.2).
+Dùng thang của Phenikaa ở trên, không dùng thang A/B/C/D của mã.
 
-Cần sửa: TT56 làm tròn điểm học phần đến **2 chữ số thập phân**, TT08 là 1 chữ số. Mã đang làm tròn 1 chữ số cho mọi khóa (`0013`, `0014`, `0015`). Ví dụ 8,45: khóa theo TT08 thành 8,5 (A), khóa theo TT56 giữ 8,45 (B). Kiểu cột `DECIMAL(3,1)` cũng phải đổi.
+Cần sửa: TT56 làm tròn điểm học phần đến **2 chữ số thập phân**, TT08 là 1 chữ số. Mã đang làm tròn 1 chữ số cho mọi khóa (`0013`, `0014`, `0015`). Kiểu cột `DECIMAL(3,1)` cũng phải đổi.
 
 Liên quan: TT56 Điều 12.1 yêu cầu tối thiểu 3 điểm thành phần, cuối kỳ từ 50% (có ngoại lệ cho học phần dưới 2 tín chỉ, đồ án, khóa luận). Ràng buộc hiện tại chỉ kiểm tra tổng trọng số bằng 100. Chưa thấy xử lý điểm P, I, X, R trong bảng quy đổi.
 
@@ -78,11 +89,10 @@ Có căn cứ:
 - Trường công lập được quy định học phí học lại trong giới hạn trần (Điều 10.12).
 
 Cần sửa:
-- Trùng đối tượng miễn giảm thì hưởng **mức cao hơn** (Điều 19.4). Mã đang **cộng** các khoản. Nếu trường có học bổng riêng được cộng dồn thì phải tách loại.
-- Cần danh mục đối tượng miễn 100%, giảm 70%, 50% (Điều 15, 16) và các trường hợp không áp dụng như học lại, bảo lưu (Điều 19.5–19.8).
-- Trường tư thục: người học được Nhà nước chi trả trực tiếp (Điều 19.3, 21), không nên tự động trừ trên phiếu nếu trường chưa chốt cách làm.
+- Chính sách Nhà nước: không trừ vào phiếu (xem trên). Mã đang cộng và trừ mọi khoản miễn giảm.
+- Học bổng, miễn giảm của trường: cấu hình riêng theo điều kiện của từng loại.
 
-Đơn giá 500.000 đ: văn bản không quy định đơn giá tín chỉ cố định. Tham khảo, với công lập chưa tự bảo đảm chi thường xuyên, năm 2026–2027, chương trình 4 năm 120 tín chỉ: trần nhóm kinh doanh, pháp luật khoảng 596.667 đ; nhóm CNTT, kỹ thuật khoảng 696.667 đ. Loại hình khác có trần khác.
+Đơn giá 500.000 đ: Phenikaa là trường tư, cần trường cung cấp đơn giá theo ngành.
 
 ### Q16. Cổng thanh toán
 
