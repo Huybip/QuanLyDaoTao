@@ -72,6 +72,7 @@ public class TaiChinhRepository : BaseRepository, ITaiChinhRepository
         var p = P("@ma_sv", m.ma_sv.Trim());
         p.Add("@hoc_ky", string.IsNullOrWhiteSpace(m.hoc_ky) ? null : m.hoc_ky.Trim());
         p.Add("@phan_tram", m.phan_tram);
+        p.Add("@loai", m.loai);
         p.Add("@ly_do", m.ly_do.Trim());
         p.Add("@tk", tk);
         return Chay("MienGiam_luu", p);

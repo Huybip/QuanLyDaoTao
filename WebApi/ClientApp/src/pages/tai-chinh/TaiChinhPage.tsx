@@ -84,7 +84,7 @@ function QuanLy() {
     e.preventDefault()
     const form = e.currentTarget
     const f = new FormData(form)
-    api.luuMienGiam({ ma_sv: String(f.get('ma_sv')), hoc_ky: String(f.get('hk') ?? '') || null, phan_tram: Number(f.get('pt')), ly_do: String(f.get('ly_do')) }).then(() => { form.reset(); return xong('Đã thêm miễn giảm. Lập lại học phí để áp dụng.') }, baoLoi)
+    api.luuMienGiam({ loai: String(f.get('loai')), ma_sv: String(f.get('ma_sv')), hoc_ky: String(f.get('hk') ?? '') || null, phan_tram: Number(f.get('pt')), ly_do: String(f.get('ly_do')) }).then(() => { form.reset(); return xong('Đã thêm miễn giảm. Lập lại học phí để áp dụng.') }, baoLoi)
   }
 
   return <>
@@ -135,10 +135,11 @@ function QuanLy() {
         <label>Học kỳ (để trống nếu mọi học kỳ)<input name="hk" maxLength={20} placeholder="2026-2027.1" /></label>
         <label>Phần trăm miễn giảm<input name="pt" type="number" min={1} max={100} step={0.5} required /></label>
         <label>Lý do<input name="ly_do" required maxLength={200} /></label>
+        <label>Nguồn<select name="loai"><option value="TRUONG">Của trường (trừ vào phiếu)</option><option value="NHA_NUOC">Chính sách Nhà nước (chi trả cho sinh viên, không trừ)</option></select></label>
         <p><button>Thêm miễn giảm</button></p>
       </form>
       <div className="khoi cuon"><table><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Học kỳ</th><th>Miễn giảm</th><th>Lý do</th><th /></tr></thead>
-        <tbody>{mienGiam.map(m => <tr key={m.id}><td>{m.ma_sv}</td><td>{m.ho_ten}</td><td>{m.hoc_ky ?? 'Mọi học kỳ'}</td><td>{m.phan_tram}%</td><td>{m.ly_do}</td>
+        <tbody>{mienGiam.map(m => <tr key={m.id}><td>{m.ma_sv}</td><td>{m.ho_ten}</td><td>{m.hoc_ky ?? 'Mọi học kỳ'}</td><td>{m.phan_tram}%{m.loai === 'NHA_NUOC' ? ' (Nhà nước, không trừ)' : ''}</td><td>{m.ly_do}</td>
           <td><button onClick={() => confirm('Xóa khoản miễn giảm này?') && api.xoaMienGiam(m.id).then(() => xong('Đã xóa. Lập lại học phí để áp dụng.'), baoLoi)}>Xóa</button></td></tr>)}</tbody></table></div>
     </>}
   </>

@@ -65,10 +65,12 @@ public class MienGiamDong
     public string? hoc_ky { get; set; }
     public decimal phan_tram { get; set; }
     public string ly_do { get; set; } = "";
+    public string loai { get; set; } = "";
 }
 
 public class LuuMienGiam
 {
+    [Required, RegularExpression("TRUONG|NHA_NUOC")] public string loai { get; set; } = "TRUONG";
     [Required, StringLength(20)] public string ma_sv { get; set; } = "";
     [StringLength(20)] public string? hoc_ky { get; set; }
     [Range(0.01, 100)] public decimal phan_tram { get; set; }

@@ -19,7 +19,7 @@ public class DiemController : BaseController
     {
         1 => OK(),
         -3 => BadRequest("Còn sinh viên chưa đủ ba điểm thành phần."),
-        -4 => BadRequest("Điểm phải từ 0 đến 10 và trọng số phải cộng đủ 100."),
+        -4 => BadRequest("Điểm phải từ 0 đến 10; trọng số cộng đủ 100, chuyên cần 10%, cuối kỳ từ 50%."),
         _ => BadRequest("Bạn không có quyền với lớp này hoặc điểm đã gửi duyệt.")
     };
 

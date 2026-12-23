@@ -5,7 +5,7 @@ export type Phieu = { id: number; ma_sv: string | null; ho_ten: string | null; m
   phai_dong: number; da_dong: number; con_no: number; han_dong: string | null; trang_thai: 'CHUA_DONG' | 'DONG_MOT_PHAN' | 'DA_DONG' | 'QUA_HAN' }
 export type KetQuaLap = { so_moi: number; so_cap_nhat: number; so_bo_qua: number; so_thieu_don_gia: number }
 export type DonGia = { id: number; nganh_id: number | null; ten_nganh: string | null; khoa_hoc: number | null; don_gia: number }
-export type MienGiam = { id: number; ma_sv: string; ho_ten: string; hoc_ky: string | null; phan_tram: number; ly_do: string }
+export type MienGiam = { id: number; ma_sv: string; ho_ten: string; hoc_ky: string | null; phan_tram: number; ly_do: string; loai: string }
 
 export type GiaoDichOnline = { id: number; ma_giao_dich: string; ma_sv: string | null; ho_ten: string | null; hoc_ky: string; so_tien: number; nha_cung_cap: string
   trang_thai: 'CHO' | 'THANH_CONG' | 'THAT_BAI' | 'HET_HAN' | 'CAN_XU_LY'; ma_giao_dich_ncc: string | null; created_time: string; hoan_tat_time: string | null }
@@ -33,7 +33,7 @@ export const taiChinhApi = {
   donGia: () => goi<DonGia[]>('/api/tai-chinh/don-gia'),
   luuDonGia: (d: { id: number; nganh_id: number | null; khoa_hoc: number | null; don_gia: number }) => goi<void>('/api/tai-chinh/don-gia', d),
   mienGiam: () => goi<MienGiam[]>('/api/tai-chinh/mien-giam'),
-  luuMienGiam: (m: { ma_sv: string; hoc_ky: string | null; phan_tram: number; ly_do: string }) => goi<void>('/api/tai-chinh/mien-giam', m),
+  luuMienGiam: (m: { loai: string; ma_sv: string; hoc_ky: string | null; phan_tram: number; ly_do: string }) => goi<void>('/api/tai-chinh/mien-giam', m),
   xoaMienGiam: (id: number) => goi<void>(`/api/tai-chinh/mien-giam/${id}`, undefined, 'DELETE'),
   luaChon: () => goi<LuaChon[]>('/api/tai-chinh/lua-chon'),
 }

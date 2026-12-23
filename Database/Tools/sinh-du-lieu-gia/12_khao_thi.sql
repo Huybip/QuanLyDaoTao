@@ -11,7 +11,7 @@ SELECT l.id AS lop_id, CAST(ROW_NUMBER() OVER (ORDER BY l.ma) AS INT) AS k INTO 
 FROM dbo.LopHocPhan l WHERE l.created_user_id = @dau AND l.trang_thai_diem = 'NHAP';
 
 INSERT dbo.LichThi (lop_id, ngay_thi, ca_thi, hinh_thuc, created_user_id)
-SELECT lop_id, DATEADD(DAY, (k - 1) / 4, CAST('2027-01-11' AS DATE)), 1 + (k - 1) % 4, CASE WHEN k % 2 = 0 THEN N'Tự luận' ELSE N'Trắc nghiệm' END, @dau FROM #l;
+SELECT lop_id, DATEADD(DAY, (k - 1) / 4, DATEADD(DAY, 35, CAST(GETDATE() AS DATE))), 1 + (k - 1) % 4, CASE WHEN k % 2 = 0 THEN N'Tự luận' ELSE N'Trắc nghiệm' END, @dau FROM #l;
 
 DECLARE c CURSOR LOCAL FAST_FORWARD FOR
   SELECT t.id, l.k FROM dbo.LichThi t JOIN #l l ON l.lop_id = t.lop_id

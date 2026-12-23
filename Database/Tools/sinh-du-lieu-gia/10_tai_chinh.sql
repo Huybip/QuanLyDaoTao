@@ -16,6 +16,8 @@ INSERT dbo.MienGiam (sinh_vien_id, hoc_ky, phan_tram, ly_do, created_user_id)
 SELECT x.tai_khoan_id, NULL, CASE WHEN x.r % 2 = 0 THEN 50 ELSE 100 END, CASE WHEN x.r % 2 = 0 THEN N'Diện chính sách (dữ liệu giả)' ELSE N'Học bổng toàn phần (dữ liệu giả)' END, @dau
 FROM (SELECT s.tai_khoan_id, ROW_NUMBER() OVER (ORDER BY (CHECKSUM(HASHBYTES('SHA2_256', CONCAT(N'$hat_giong$|mg', '|', s.tai_khoan_id))) & 2147483647)) AS r FROM dbo.SinhVien s WHERE s.created_user_id = @dau) x WHERE x.r <= 6;
 
+UPDATE dbo.MienGiam SET loai = 'NHA_NUOC' WHERE created_user_id = @dau AND phan_tram = 50;
+
 EXEC dbo.HocPhi_lap '2025-2026.2', NULL, @tc;
 EXEC dbo.HocPhi_lap '2026-2027.1', NULL, @tc;
 

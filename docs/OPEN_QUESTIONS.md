@@ -1,29 +1,29 @@
 # Câu hỏi mở
 
-| Mã | Câu hỏi | Trạng thái |
-|---|---|---|
-| Q01 | Đăng nhập bằng tài khoản riêng hay SSO của trường? | Tạm làm tài khoản riêng, chờ xác nhận |
-| Q02 | Quyền chi tiết và phạm vi dữ liệu của từng vai trò? | Đã có `QUYEN_VA_PHAM_VI.md` |
-| Q11 | Admin không mặc nhiên có quyền nghiệp vụ: có được xem dashboard số liệu đào tạo không? | Chờ duyệt |
-| Q03 | Duyệt danh sách chức năng và thứ tự làm? | Chờ duyệt |
-| Q04 | Dùng database có sẵn của trường hay tạo mới? | Chờ duyệt |
-| Q05 | Chọn cổng thanh toán nào? | Đã chốt: tích hợp cả VNPay và MoMo. Chờ tài khoản thử nghiệm |
-| Q06 | Chọn nhà cung cấp email và SMS nào? | Chờ duyệt |
-| Q07 | Công thức các chỉ số dashboard (cảnh báo, tốt nghiệp đúng hạn)? | Chờ duyệt |
-| Q08 | Trợ lý AI và dự báo có thuộc đợt đầu không? | Chờ duyệt |
-| Q09 | SQL Server Express giới hạn dung lượng mỗi database; có đủ cho môi trường thật không? | Chờ duyệt |
-| Q10 | Có dùng Primer, router, redux-saga như mẫu không? | Chờ duyệt |
-| Q12 | Ngưỡng cảnh báo học vụ của trường (đang dùng mặc định QĐ 43/2007 sửa bởi TT 57/2012: TB học kỳ dưới 0,80 kỳ đầu, 1,00 các kỳ sau; TB tích lũy dưới 1,20/1,40/1,60/1,80 theo năm; F tồn đọng quá 24 tín chỉ). Quy chế mới TT 56/2026/TT-BGDĐT giao trường quy định. | Đã đối chiếu: ngưỡng số đúng, logic cần sửa. Chờ trường chọn điều kiện áp dụng |
-| Q13 | Bảng quy đổi điểm chữ (A 8,5; B 7,0; C 5,5; D 4,0) lấy từ TT 08/2021; cần đối chiếu với TT 56/2026 và quy chế của trường. | Đã đối chiếu sổ tay Phenikaa: thang điểm trong mã cần sửa |
-| Q14 | Quy tắc khảo thí đang dùng tạm, chờ trường xác nhận: mỗi lớp một lịch thi cuối kỳ; 4 ca (07:00, 09:30, 13:00, 15:30, mỗi ca 90 phút); thí sinh mỗi phòng tối đa 50% sức chứa; không xếp hai môn cùng ngày, ca cho một sinh viên; một phòng chỉ một lịch thi mỗi ngày, ca; số báo danh theo mã sinh viên; công bố khi mọi sinh viên đã có chỗ. Chưa có: giám thị, điều kiện dự thi, thi lại, phúc khảo. | Xác nhận một phần; phần còn lại chờ trường |
-| Q15 | Quy tắc học phí đang dùng tạm, chờ trường xác nhận: học phí = tổng tín chỉ đăng ký x đơn giá, trừ miễn giảm (cộng các khoản, tối đa 100%); đơn giá theo ngành và khóa, mặc định 500.000 đ (giá mẫu); chưa tính học phí lớp học lại riêng, phụ phí hay lệ phí; hạn đóng đặt theo học kỳ; quá hạn chỉ hiển thị, chưa có phạt hay khóa đăng ký. | Đã đối chiếu: miễn giảm cần sửa; đơn giá chờ trường |
-| Q16 | Chọn cổng thanh toán (VNPay, MoMo...) và cho tài khoản thử nghiệm (mã đơn vị, khóa bí mật) để viết bộ nối thật. Luồng chung và cổng giả lập đã có. | Đã chốt: tích hợp cả VNPay và MoMo. Chờ tài khoản thử nghiệm |
-| Q17 | Quy tắc thanh toán trực tuyến đang dùng tạm: mỗi lần trả toàn bộ số còn nợ của một phiếu; giao dịch hết hạn sau 15 phút; chưa có hoàn tiền và đối soát với sao kê của cổng. | Không có căn cứ cho quy tắc giao dịch. Chờ trường xác nhận |
-| Q18 | Thông báo: loại nào gửi email, SMS (đang đặt ở `sys_cau_hinh_thong_bao`: học phí quá hạn và lịch thi gửi cả SMS, còn lại chỉ email); nhắc học phí trước hạn 3 ngày; sinh viên có quyền từ chối nhận không; nội dung mẫu. | Không có căn cứ cho kênh, mẫu thông báo. Chờ trường xác nhận |
-| Q19 | Chọn nhà cung cấp SMS (brandname) và máy chủ email (SMTP) của trường. Khi có, thêm một lớp `INguoiGui`. | Không có căn cứ trong tài liệu. Chờ chọn |
-| Q20 | Quy tắc chặn khi nợ học phí đang dùng tạm, chờ trường xác nhận: chặn khi có phiếu còn nợ từ 100.000 đ và quá hạn từ 7 ngày; chặn đăng ký tín chỉ mới (vẫn hủy được) và tải bảng điểm CSV (xem điểm trên hệ thống không bị chặn); ngoại lệ do Phòng tài chính cấp, tối đa 180 ngày, có nhật ký. Chưa có bảng điểm chính thức có dấu, chưa chặn xét tốt nghiệp. | Sổ tay có hệ quả nợ học phí; các mốc số chờ trường |
-| Q21 | Quy tắc tốt nghiệp đang dùng tạm, chờ trường xác nhận: mặc định 120 tín chỉ và 4 năm cho mọi ngành (cần nhập theo từng ngành); điểm TB tích lũy từ 2,00; không còn tín chỉ F; hết nợ học phí; chuẩn đầu ra ngoại ngữ và tin học do Phòng đào tạo tick tay (chưa có module chứng chỉ); xếp loại theo điểm TB tích lũy, hạ một bậc Xuất sắc/Giỏi nếu học lại quá 10% tín chỉ (theo TT 56/2026, cần đối chiếu); đúng hạn = số học kỳ có điểm không quá 2 lần số năm chuẩn. Chưa có: bắt buộc học phần cốt lõi, kỷ luật, chương trình đào tạo, in bằng. | Đã đối chiếu: cần sửa. Chờ trường xác nhận phần tự chủ |
-| Q22 | Chương trình đào tạo: hiện mỗi ngành chỉ có một chương trình đang áp dụng (chưa chia phiên bản theo khóa tuyển sinh); tự chọn chỉ tính theo tổng tín chỉ, chưa có nhóm tự chọn (chọn tối thiểu bao nhiêu trong nhóm nào); học phần thay thế, tương đương chưa có; tiên quyết tính theo điểm đã công bố từ D trở lên, chưa có điều kiện song hành. Cần chương trình đào tạo thật của trường để nhập. | Xác nhận một phần; chờ trường cung cấp chương trình |
+| Mã  | Câu hỏi                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Trạng thái                                                                     |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Q01 | Đăng nhập bằng tài khoản riêng hay SSO của trường?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Tạm làm tài khoản riêng, chờ xác nhận                                          |
+| Q02 | Quyền chi tiết và phạm vi dữ liệu của từng vai trò?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Đã có `QUYEN_VA_PHAM_VI.md`                                                    |
+| Q11 | Admin không mặc nhiên có quyền nghiệp vụ: có được xem dashboard số liệu đào tạo không?                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Chờ duyệt                                                                      |
+| Q03 | Duyệt danh sách chức năng và thứ tự làm?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Chờ duyệt                                                                      |
+| Q04 | Dùng database có sẵn của trường hay tạo mới?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Chờ duyệt                                                                      |
+| Q05 | Chọn cổng thanh toán nào?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Đã chốt: tích hợp cả VNPay và MoMo. Chờ tài khoản thử nghiệm                   |
+| Q06 | Chọn nhà cung cấp email và SMS nào?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Chờ duyệt                                                                      |
+| Q07 | Công thức các chỉ số dashboard (cảnh báo, tốt nghiệp đúng hạn)?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Chờ duyệt                                                                      |
+| Q08 | Trợ lý AI và dự báo có thuộc đợt đầu không?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Chờ duyệt                                                                      |
+| Q09 | SQL Server Express giới hạn dung lượng mỗi database; có đủ cho môi trường thật không?                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Chờ duyệt                                                                      |
+| Q10 | Có dùng Primer, router, redux-saga như mẫu không?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Chờ duyệt                                                                      |
+| Q12 | Ngưỡng cảnh báo học vụ của trường (đang dùng mặc định QĐ 43/2007 sửa bởi TT 57/2012: TB học kỳ dưới 0,80 kỳ đầu, 1,00 các kỳ sau; TB tích lũy dưới 1,20/1,40/1,60/1,80 theo năm; F tồn đọng quá 24 tín chỉ). Quy chế mới TT 56/2026/TT-BGDĐT giao trường quy định.                                                                                                                                                                                                                                                                                  | Đã đối chiếu: ngưỡng số đúng, logic cần sửa. Chờ trường chọn điều kiện áp dụng |
+| Q13 | Bảng quy đổi điểm chữ (A 8,5; B 7,0; C 5,5; D 4,0) lấy từ TT 08/2021; cần đối chiếu với TT 56/2026 và quy chế của trường.                                                                                                                                                                                                                                                                                                                                                                                                                           | Đã đối chiếu sổ tay Phenikaa: thang điểm trong mã cần sửa                      |
+| Q14 | Quy tắc khảo thí đang dùng tạm, chờ trường xác nhận: mỗi lớp một lịch thi cuối kỳ; 4 ca (07:00, 09:30, 13:00, 15:30, mỗi ca 90 phút); thí sinh mỗi phòng tối đa 50% sức chứa; không xếp hai môn cùng ngày, ca cho một sinh viên; một phòng chỉ một lịch thi mỗi ngày, ca; số báo danh theo mã sinh viên; công bố khi mọi sinh viên đã có chỗ. Chưa có: giám thị, điều kiện dự thi, thi lại, phúc khảo.                                                                                                                                              | Xác nhận một phần; phần còn lại chờ trường                                     |
+| Q15 | Quy tắc học phí đang dùng tạm, chờ trường xác nhận: học phí = tổng tín chỉ đăng ký x đơn giá, trừ miễn giảm (cộng các khoản, tối đa 100%); đơn giá theo ngành và khóa, mặc định 500.000 đ (giá mẫu); chưa tính học phí lớp học lại riêng, phụ phí hay lệ phí; hạn đóng đặt theo học kỳ; quá hạn chỉ hiển thị, chưa có phạt hay khóa đăng ký.                                                                                                                                                                                                        | Đã đối chiếu: miễn giảm cần sửa; đơn giá chờ trường                            |
+| Q16 | Chọn cổng thanh toán (VNPay, MoMo...) và cho tài khoản thử nghiệm (mã đơn vị, khóa bí mật) để viết bộ nối thật. Luồng chung và cổng giả lập đã có.                                                                                                                                                                                                                                                                                                                                                                                                  | Đã chốt: tích hợp cả VNPay và MoMo. Chờ tài khoản thử nghiệm                   |
+| Q17 | Quy tắc thanh toán trực tuyến đang dùng tạm: mỗi lần trả toàn bộ số còn nợ của một phiếu; giao dịch hết hạn sau 15 phút; chưa có hoàn tiền và đối soát với sao kê của cổng.                                                                                                                                                                                                                                                                                                                                                                         | Không có căn cứ cho quy tắc giao dịch. Chờ trường xác nhận                     |
+| Q18 | Thông báo: loại nào gửi email, SMS (đang đặt ở `sys_cau_hinh_thong_bao`: học phí quá hạn và lịch thi gửi cả SMS, còn lại chỉ email); nhắc học phí trước hạn 3 ngày; sinh viên có quyền từ chối nhận không; nội dung mẫu.                                                                                                                                                                                                                                                                                                                            | Không có căn cứ cho kênh, mẫu thông báo. Chờ trường xác nhận                   |
+| Q19 | Chọn nhà cung cấp SMS (brandname) và máy chủ email (SMTP) của trường. Khi có, thêm một lớp `INguoiGui`.                                                                                                                                                                                                                                                                                                                                                                                                                                             | Không có căn cứ trong tài liệu. Chờ chọn                                       |
+| Q20 | Quy tắc chặn khi nợ học phí đang dùng tạm, chờ trường xác nhận: chặn khi có phiếu còn nợ từ 100.000 đ và quá hạn từ 7 ngày; chặn đăng ký tín chỉ mới (vẫn hủy được) và tải bảng điểm CSV (xem điểm trên hệ thống không bị chặn); ngoại lệ do Phòng tài chính cấp, tối đa 180 ngày, có nhật ký. Chưa có bảng điểm chính thức có dấu, chưa chặn xét tốt nghiệp.                                                                                                                                                                                       | Sổ tay có hệ quả nợ học phí; các mốc số chờ trường                             |
+| Q21 | Quy tắc tốt nghiệp đang dùng tạm, chờ trường xác nhận: mặc định 120 tín chỉ và 4 năm cho mọi ngành (cần nhập theo từng ngành); điểm TB tích lũy từ 2,00; không còn tín chỉ F; hết nợ học phí; chuẩn đầu ra ngoại ngữ và tin học do Phòng đào tạo tick tay (chưa có module chứng chỉ); xếp loại theo điểm TB tích lũy, hạ một bậc Xuất sắc/Giỏi nếu học lại quá 10% tín chỉ (theo TT 56/2026, cần đối chiếu); đúng hạn = số học kỳ có điểm không quá 2 lần số năm chuẩn. Chưa có: bắt buộc học phần cốt lõi, kỷ luật, chương trình đào tạo, in bằng. | Đã đối chiếu: cần sửa. Chờ trường xác nhận phần tự chủ                         |
+| Q22 | Chương trình đào tạo: hiện mỗi ngành chỉ có một chương trình đang áp dụng (chưa chia phiên bản theo khóa tuyển sinh); tự chọn chỉ tính theo tổng tín chỉ, chưa có nhóm tự chọn (chọn tối thiểu bao nhiêu trong nhóm nào); học phần thay thế, tương đương chưa có; tiên quyết tính theo điểm đã công bố từ D trở lên, chưa có điều kiện song hành. Cần chương trình đào tạo thật của trường để nhập.                                                                                                                                                 | Xác nhận một phần; chờ trường cung cấp chương trình                            |
 
 ## Đối chiếu Q12–Q22 (ngày 22/12/2026)
 
@@ -38,10 +38,10 @@ Nguồn: TT 57/2012 (viết tắt TT57), TT 08/2021 (TT08), TT 56/2026 (TT56), N
 
 **Trường: Đại học Phenikaa.** K20 nhập học năm 2026; giả định mỗi năm một khóa.
 
-| Khóa | Năm nhập học | Quy chế |
-|---|---|---|
-| K17–K19 | 2023–2025 | Theo sổ tay sinh viên (mức của TT08) |
-| K20 | 2026 | TT56; cần xin quy chế mới của trường |
+| Khóa    | Năm nhập học | Quy chế                              |
+| ------- | ------------ | ------------------------------------ |
+| K17–K19 | 2023–2025    | Theo sổ tay sinh viên (mức của TT08) |
+| K20     | 2026         | TT56; cần xin quy chế mới của trường |
 
 Nguồn của trường: sổ tay sinh viên công khai tại https://sotaysv.phenikaa-uni.edu.vn/home (chưa đọc toàn văn quy chế đào tạo).
 
@@ -60,6 +60,7 @@ Nguồn của trường: sổ tay sinh viên công khai tại https://sotaysv.ph
 Khớp: 0,80 / 1,00; 1,20 / 1,40 / 1,60 / 1,80; nợ đọng quá 24 tín chỉ (TT56 Điều 14.1; TT08 Điều 11.1).
 
 Cần sửa:
+
 1. Câu "TT 56 giao trường quy định" chưa đúng. TT56 quy định sẵn các ngưỡng; trường chọn điều kiện áp dụng và số lần cảnh báo (Điều 14.3).
 2. Thiếu điều kiện tín chỉ không đạt trong học kỳ quá 50% khối lượng đăng ký. Mã có tính `tc_truot` nhưng không dùng để cảnh báo.
 3. Thời điểm xét: TT56 là cuối năm học, TT08 là cuối mỗi học kỳ chính. Hệ thống đang xét theo học kỳ.
@@ -83,12 +84,14 @@ Không có căn cứ: số ca, giờ thi, 50% sức chứa, số báo danh. Cầ
 ### Q15. Học phí
 
 Có căn cứ:
+
 - Đơn giá tín chỉ = tổng học phí toàn khóa / tổng tín chỉ (NĐ238 Điều 10.9, đại học).
 - Tổng thu theo tín chỉ không vượt mức thu theo năm học (Điều 12.3).
 - Thu định kỳ hàng tháng; người học tự nguyện thì thu theo kỳ hoặc năm (Điều 12.1).
 - Trường công lập được quy định học phí học lại trong giới hạn trần (Điều 10.12).
 
 Cần sửa:
+
 - Chính sách Nhà nước: không trừ vào phiếu (xem trên). Mã đang cộng và trừ mọi khoản miễn giảm.
 - Học bổng, miễn giảm của trường: cấu hình riêng theo điều kiện của từng loại.
 
@@ -121,6 +124,7 @@ Không có căn cứ cho 100.000 đ, 7 ngày, 180 ngày hay việc chặn đăng
 Khớp: GPA từ 2,00 (học lực trung bình trở lên); hạ một bậc khi học lại **quá 10%** khối lượng chuẩn.
 
 Cần sửa:
+
 1. Khóa theo TT08: ngưỡng học lại là **quá 5%** (TT08 Điều 14.3).
 2. Thiếu hạ bậc do bị kỷ luật từ cảnh cáo; TT56 thêm vi phạm liêm chính học thuật (Điều 17.3).
 3. Thiếu điều kiện không đang bị đình chỉ học tập (Điều 17.1b). TT08 còn có điều kiện không bị truy cứu trách nhiệm hình sự.
@@ -137,6 +141,7 @@ Trường tự quyết: số tín chỉ và thời gian chuẩn từng ngành, c
 Có căn cứ: học phần tương đương, thay thế, tự chọn (TT56 Điều 4.2); tối đa 2 lần thời gian chuẩn (Điều 3.3).
 
 Cần bổ sung:
+
 - Khối lượng đăng ký mỗi kỳ: tối thiểu 2/3 mức trung bình (trừ kỳ cuối, trường hợp đặc biệt), tối đa 3/2 (trừ sinh viên từ Khá) (Điều 9.5). Hiện chỉ thấy mức tối đa theo đợt đăng ký.
 - Nên chia phiên bản chương trình theo khóa để đáp ứng điều khoản chuyển tiếp.
 
@@ -147,3 +152,18 @@ Cần bổ sung:
 - Tệp TT56 được cung cấp là bản rút gọn ở nhiều điều. Điều 12, 13, 14, 17, 27 đã so với toàn văn đăng tại luatnguyen.vn (trang không phải của cơ quan nhà nước). Trước khi duyệt chính thức nên so với bản Công báo.
 - Bộ GD&ĐT đã có dự thảo sửa đổi NĐ238 trong năm 2026. Chưa thấy văn bản sửa đổi được ban hành qua tra cứu nhanh; cần kiểm tra lại.
 - Phần mã chỉ được đọc, chưa chạy thử và chưa sửa.
+
+## Đã sửa mã theo đối chiếu (migration 0026, chưa chạy trên SQL Server)
+
+- Khóa và quy chế (K17–K19 theo TT08, K20 theo TT56); làm tròn 1 hoặc 2 chữ số theo khóa; thang điểm Phenikaa.
+- Trọng số: chuyên cần 10%, cuối kỳ từ 50%. Công bố lịch thi trước 7 ngày (TT56: 28 ngày).
+- Miễn giảm Nhà nước không trừ vào phiếu. Nợ học kỳ trước thì không đăng ký được kỳ sau.
+- Đếm số lần cảnh báo liên tiếp. Tốt nghiệp: học lại chỉ tính sau điểm F, hạ bậc 5% hoặc 10% theo khóa, môn tự chọn F không chặn khi ngành có chương trình đào tạo.
+
+### Còn chờ trường
+
+Điều kiện cảnh báo áp dụng (kể cả mức quá 50% tín chỉ không đạt); điểm liệt 2,0 áp cho điểm nào; cộng dồn học bổng và khoản 30%; xóa khỏi lớp, hủy điểm khi nợ (chưa làm vì không hoàn tác được); mốc số của Q20; đơn giá theo ngành.
+
+### Chưa làm
+
+Điểm P, NP, I, X, R, W; loại học phần (đồ án, thực hành, khóa luận); kỷ luật và đình chỉ; GDQP-AN và GDTC; trình độ năm theo tín chỉ; tín chỉ tối thiểu mỗi kỳ; thi bù và điều kiện dự thi; chương trình theo khóa và nhóm tự chọn; bộ nối VNPay, MoMo.

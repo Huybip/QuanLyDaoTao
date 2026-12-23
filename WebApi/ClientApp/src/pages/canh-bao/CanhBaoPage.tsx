@@ -24,7 +24,7 @@ export default function CanhBaoPage() {
     <div className="khoi cuon"><table>
       <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Cố vấn</th><th>TB học kỳ</th><th>TB tích lũy</th><th>Xếp loại</th><th>Tín chỉ tích lũy</th><th>Tín chỉ F tồn đọng</th><th>Lý do</th></tr></thead>
       <tbody>{hien.map(d => <tr key={d.ma_sv}><td>{d.ma_sv}</td><td>{d.ho_ten}</td><td>{d.ma_lop}</td><td>{d.ten_co_van ?? 'Chưa có'}</td>
-        <td>{d.gpa_hk}</td><td>{d.gpa_tl}</td><td>{d.xep_loai_tl}</td><td>{d.tc_tl}</td><td>{d.tc_f_ton}</td><td>{d.canh_bao ? d.ly_do : ''}</td></tr>)}
+        <td>{d.gpa_hk}</td><td>{d.gpa_tl}</td><td>{d.xep_loai_tl}</td><td>{d.tc_tl}</td><td>{d.tc_f_ton}</td><td>{d.canh_bao ? d.ly_do : ''}{d.so_lan_lien_tiep > 2 ? ' Quá 2 lần liên tiếp: thuộc diện xét buộc thôi học.' : ''}</td></tr>)}
         {!hien.length && <tr><td colSpan={10}>Không có sinh viên nào trong phạm vi của bạn.</td></tr>}</tbody></table></div>
   </>
 }

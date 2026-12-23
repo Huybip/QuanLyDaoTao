@@ -17,4 +17,5 @@ public class HocVuDong
     public string? xep_loai_tl { get; set; }
     public bool canh_bao { get; set; }
     public string? ly_do { get; set; }
+    public int so_lan_lien_tiep { get; set; }
 }

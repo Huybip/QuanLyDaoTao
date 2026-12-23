@@ -25,6 +25,7 @@ public class KhaoThiController : BaseController
         -4 => BadRequest("Lịch thi đã công bố. Hãy hủy công bố trước khi sửa."),
         -6 => BadRequest("Lớp này đã có lịch thi."),
         -7 => BadRequest("Hệ thống đang bận, hãy thử lại."),
+        -9 => BadRequest("Lịch thi phải công bố trước ngày thi ít nhất 7 ngày (lớp có sinh viên khóa theo TT56: 28 ngày)."),
         -8 => BadRequest("Có phòng đã được dùng cho lịch thi khác cùng ngày và ca."),
         _ => BadRequest("Dữ liệu không hợp lệ hoặc ngoài phạm vi của bạn.")
     };

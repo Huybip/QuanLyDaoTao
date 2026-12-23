@@ -27,6 +27,9 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 - Xem `docs/OPEN_QUESTIONS.md`.
 
 ## CHANGELOG (mới nhất ở trên)
+### 2026-12-23
+- Sửa theo `docs/OPEN_QUESTIONS.md` (migration 0026 và `QuyCheTests`, chưa chạy trên SQL Server): quy chế theo khóa, thang điểm Phenikaa, trọng số, thời hạn công bố lịch thi, miễn giảm Nhà nước, chặn đăng ký khi nợ kỳ trước, cảnh báo liên tiếp, điều kiện tốt nghiệp. Phần còn chờ và chưa làm ghi ở cuối file đó.
+
 ### 2026-12-17
 - Chương trình đào tạo (migration 0025, chưa chạy trên SQL Server): học phần bắt buộc và tự chọn theo ngành (kèm học kỳ gợi ý và tín chỉ tự chọn tối thiểu), học phần tiên quyết dùng chung có chặn vòng lặp, chặn đăng ký khi chưa đạt tiên quyết (`DangKy_insert` trả -8), xét tốt nghiệp thêm điều kiện chương trình đào tạo, màn **Chương trình đào tạo** (Phòng đào tạo sửa; Khoa, Cố vấn xem và xem tiến độ từng sinh viên) và **Tiến độ học tập** cho sinh viên. Dữ liệu giả có chương trình mẫu cho 8 ngành (trong `02_to_chuc_ctdt.sql`). Quy tắc và giới hạn ở Q22.
 - Xét tốt nghiệp (migration 0024, chưa chạy trên SQL Server): `fn_xet_tot_nghiep` (một lần quét cho mọi sinh viên), yêu cầu tín chỉ và số năm chuẩn theo ngành, chuẩn đầu ra tick tay (`ChuanDauRa`), công nhận có số quyết định (`TotNghiep`, xét lại điều kiện trong database), xếp loại có hạ bậc khi học lại nhiều, cờ đúng hạn; màn **Xét tốt nghiệp** cho Phòng đào tạo và Khoa. Dashboard thẻ **Tốt nghiệp đúng hạn** có số liệu thật (`ty_le_dung_han`). Dữ liệu giả `13_tot_nghiep.sql`. Quy tắc tạm ở Q21.
