@@ -35,6 +35,13 @@ public class QuyCheTests
         if (kq != null) Assert.Equal(chu, kq);
     }
 
+    [Fact]
+    public void Ho_so_giang_vien_cho_tai_khoan_khong_hop_le_bi_tu_choi()
+    {
+        var kq = Hoi("DECLARE @r INT; EXEC @r = dbo.GiangVien_luu 0,0,N'GV_TEST',NULL,'DANG_DAY',0; SELECT @r");
+        if (kq != null) Assert.Equal(-2, kq);
+    }
+
     [Theory]
     [InlineData(20, 20, 60)] // chuyên cần khác 10
     [InlineData(10, 50, 40)] // cuối kỳ dưới 50

@@ -104,3 +104,9 @@ Mọi API khác yêu cầu đăng nhập, trừ `api/system/*`.
 ### Học vụ (0015)
 - GET `api/hoc-vu/cua-toi` (`KET_QUA`): từng học kỳ của chính mình: TB học kỳ, TB tích lũy (hệ 4), xếp loại, cảnh báo.
 - GET `api/hoc-vu/hoc-ky`, GET `api/hoc-vu/canh-bao?hoc_ky=` (`CANH_BAO`): sinh viên trong phạm vi, kèm cờ `canh_bao` và `ly_do`.
+
+## Giảng viên (migration 0028)
+
+- Cần `GIANG_VIEN`: GET `api/giang-vien?search_key=&hoc_ky=` (kèm `so_lop`, `tong_tin_chi`).
+- Cần `GIANG_VIEN_SUA`: GET `api/giang-vien/lua-chon`, POST `api/giang-vien` (`id`, `tai_khoan_id`, `ma_gv`, `hoc_vi`, `trang_thai`: `DANG_DAY`, `NGHI_PHEP`, `NGHI_VIEC`).
+- Cần `HO_SO`: GET `api/giang-vien/cua-toi`. Giảng viên nay có quyền `HO_SO`, màn hồ sơ phải gọi đúng API theo vai trò.
