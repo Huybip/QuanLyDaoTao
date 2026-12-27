@@ -21,6 +21,5 @@ public interface ICoreRepositoryWrapper : IBaseRepository
     ITongQuanRepository TongQuan { get; }
     IHocVuRepository HocVu { get; }
     ISinhVienRepository SinhVien { get; }
-    IGiangVienRepository GiangVien { get; }
     IPhanQuyenRepository PhanQuyen { get; }
 }

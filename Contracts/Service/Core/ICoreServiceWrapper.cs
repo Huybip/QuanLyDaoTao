@@ -21,6 +21,5 @@ public interface ICoreServiceWrapper : IBaseService
     ITongQuanService TongQuan { get; }
     IHocVuService HocVu { get; }
     ISinhVienService SinhVien { get; }
-    IGiangVienService GiangVien { get; }
     IPhanQuyenService PhanQuyen { get; }
 }

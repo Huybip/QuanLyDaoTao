@@ -1,0 +1,70 @@
+﻿hoc_ky_goi_y,nam,hoc_ky_trong_nam,ten_hoc_phan,loai,nhom_tu_chon,ma_hoc_phan,so_tin_chi,bo_mon_phu_trach,tien_quyet,ghi_chu
+1.0,1.0,1.0,Pháp luật đại cương,BAT_BUOC,,FFS702001,2.0,A1,,Tham khảo VN: Khớp (1.00): Pháp luật đại cương
+1.0,1.0,1.0,Đại số tuyến tính,BAT_BUOC,,FFS703007,3.0,A1,,Tham khảo VN: Khớp (1.00): Đại số tuyến tính
+1.0,1.0,1.0,Nhập môn CNTT,BAT_BUOC,,CSE702040,2.0,B1,,Tham khảo VN: Khớp Nhập môn Công nghệ thông tin (CSE702040)
+1.0,1.0,1.0,Quản trị học,BAT_BUOC,,FBE702001,2.0,C1,,Tham khảo VN: Khớp Quản trị học
+1.0,1.0,1.0,Vật lý 1,BAT_BUOC,,FFS703013,3.0,A1,,Tham khảo VN: Khớp (1.00): Vật lý 1
+2.0,1.0,2.0,Cơ sở lập trình,BAT_BUOC,,CSE703038,3.0,B1,,Tham khảo VN: Tham khảo Ngôn ngữ lập trình C
+2.0,1.0,2.0,Giải tích,BAT_BUOC,,FFS703008,3.0,A1,,Tham khảo VN: Khớp (1.00): Giải tích
+2.0,1.0,2.0,Triết học Mác – Lênin,BAT_BUOC,,FFS703002,3.0,A1,,Tham khảo VN: Khớp (1.00): Triết học Mác - Lênin
+2.0,1.0,2.0,Ngoại ngữ 1 (Anh/Trung/Nhật/Hàn),BAT_BUOC,,FEL703001,3.0,A1,PRE:FEL704000,Tham khảo VN: Tham khảo Tiếng Anh 1 (VN dùng Tiếng Nhật IT)
+3.0,1.0,3.0,Cơ sở dữ liệu,BAT_BUOC,,CSE703008,3.0,B1,,Tham khảo VN: Khớp (1.00): Cơ sở dữ liệu
+3.0,1.0,3.0,Kỹ thuật số,BAT_BUOC,,EEE703044,3.0,B1,,Tham khảo VN: Khớp (1.00): Kỹ thuật số
+3.0,1.0,3.0,Toán rời rạc,BAT_BUOC,,CSE703024,3.0,A1,CO:FFS703007,Tham khảo VN: Khớp (1.00): Toán rời rạc
+3.0,1.0,3.0,Lý thuyết xác suất thống kê,BAT_BUOC,,FFS703010,3.0,A1,,Tham khảo VN: Khớp (1.00): Lý thuyết xác suất thống kê
+4.0,2.0,1.0,Mạng máy tính,BAT_BUOC,,CSE702036,2.0,B1,,Tham khảo VN: Khớp (1.00): Mạng máy tính
+4.0,2.0,1.0,Cấu trúc dữ liệu và thuật toán,BAT_BUOC,,CSE703006,3.0,B1,PRE:CSE703038,Tham khảo VN: Khớp (1.00): Cấu trúc dữ liệu và thuật toán
+4.0,2.0,1.0,Lập trình hướng đối tượng,BAT_BUOC,,CSE703029,3.0,B1,PRE:CSE703038,Tham khảo VN: Khớp (1.00): Lập trình hướng đối tượng
+4.0,2.0,1.0,Kinh tế chính trị Mác – Lênin,BAT_BUOC,,FFS702003,2.0,A1,CO:FFS703002,Tham khảo VN: Khớp (1.00): Kinh tế chính trị Mác - Lênin
+4.0,2.0,1.0,Ngoại ngữ 2,BAT_BUOC,,,,,,Tham khảo VN: Không có trong ảnh VN (cần xác nhận)
+5.0,2.0,2.0,Phát triển ứng dụng web,BAT_BUOC,,CSE703064,3.0,B1,CO:CSE702040,Tham khảo VN: Khớp Xây dựng ứng dụng web
+5.0,2.0,2.0,Hệ điều hành,BAT_BUOC,,CSE702017,2.0,B1,,Tham khảo VN: Khớp (1.00): Hệ điều hành
+5.0,2.0,2.0,Kiến trúc máy tính,BAT_BUOC,,CSE703023,3.0,B1,,Tham khảo VN: Khớp (1.00): Kiến trúc máy tính
+5.0,2.0,2.0,Khoa học dữ liệu và trí tuệ nhân tạo,BAT_BUOC,,CSE702116,2.0,A1,,Tham khảo VN: Khớp (1.00): Khoa học dữ liệu và trí tuệ nhân tạo
+5.0,2.0,2.0,Chủ nghĩa xã hội khoa học,BAT_BUOC,,FFS702004,2.0,A1,CO:FFS702003,Tham khảo VN: Khớp (1.00): Chủ nghĩa xã hội khoa học
+6.0,2.0,3.0,Điện toán đám mây,BAT_BUOC,,CSE702011,2.0,B1,CO:CSE702036,Tham khảo VN: Khớp (1.00): Điện toán đám mây
+6.0,2.0,3.0,Phát triển ứng dụng di động,BAT_BUOC,,CSE702027,2.0,D1,CO:CSE703038; PRE:CSE703029,Tham khảo VN: Khớp Lập trình cho thiết bị di động
+6.0,2.0,3.0,Kỹ thuật phần mềm,BAT_BUOC,,CSE702025,2.0,B1,CO:CSE703038,Tham khảo VN: Khớp (1.00): Kỹ thuật phần mềm
+6.0,2.0,3.0,An toàn và bảo mật thông tin,BAT_BUOC,,CSE703004,3.0,B1,CO:CSE703038,Tham khảo VN: Khớp (1.00): An toàn và bảo mật thông tin
+6.0,2.0,3.0,Ngoại ngữ 3,BAT_BUOC,,,,,,Tham khảo VN: Không có trong ảnh VN (cần xác nhận)
+7.0,3.0,1.0,Viết và thuyết trình tiếng Anh,BAT_BUOC,,,,,,Tham khảo VN: Không có trong ảnh VN (cần xác nhận)
+7.0,3.0,1.0,Phân tích và thiết kế phần mềm,BAT_BUOC,,CSE703048,3.0,D1,"CO:CSE703029,CSE702025",Tham khảo VN: Khớp (1.00): Phân tích và thiết kế phần mềm
+7.0,3.0,1.0,Học máy ứng dụng,BAT_BUOC,,,,,,Tham khảo VN: Không có trực tiếp trong ảnh VN (gần CSE703037 Mạng nơron & học sâu)
+7.0,3.0,1.0,Hệ nhúng,BAT_BUOC,,CSE703018,3.0,D2,CO:CSE703023; PRE:CSE703038,Tham khảo VN: Khớp Hệ nhúng
+7.0,3.0,1.0,Tự chọn chuyên ngành 1,O_TU_CHON,CHUYEN_NGANH,,,,,"Vị trí trong lộ trình, không phải học phần | Slot giữ chỗ"
+8.0,3.0,2.0,Đồ án cơ sở CNTT,BAT_BUOC,,CSE702131,2.0,E1,"PRE:CSE703008,CSE703029,CSE702025",Tham khảo VN: Khớp Đồ án cơ sở Công nghệ Thông tin
+8.0,3.0,2.0,Bảo mật ứng dụng và hệ thống,BAT_BUOC,,CSE702005,2.0,D2,CO:CSE702036; PRE:CSE703004,Tham khảo VN: Khớp Bảo mật ứng dụng và hệ thống
+8.0,3.0,2.0,Giao diện người máy,BAT_BUOC,,CSE703016,3.0,D2,PRE:CSE702025,Tham khảo VN: Khớp Giao diện người máy
+8.0,3.0,2.0,Ứng dụng phân tán,BAT_BUOC,,CSE702063,2.0,D2,CO:CSE703029,Tham khảo VN: Khớp Ứng dụng phân tán*
+8.0,3.0,2.0,Tự chọn chuyên ngành 2,O_TU_CHON,CHUYEN_NGANH,,,,,"Vị trí trong lộ trình, không phải học phần | Slot giữ chỗ"
+9.0,3.0,3.0,Đồ án chuyên ngành CNTT,BAT_BUOC,,CSE703014,3.0,E1,CO:CSE702131,Tham khảo VN: Tham khảo Đồ án liên ngành (cần xác nhận)
+9.0,3.0,3.0,Đánh giá và kiểm định phần mềm,BAT_BUOC,,CSE703010,3.0,D1,CO:CSE703048,Tham khảo VN: Khớp Đánh giá và kiểm định chất lượng phần mềm*
+9.0,3.0,3.0,Quản trị dự án CNTT,BAT_BUOC,,CSE702049,2.0,D2,CO:CSE703048,Tham khảo VN: Khớp Quản trị dự án công nghệ thông tin
+9.0,3.0,3.0,Tự chọn chuyên ngành 3,O_TU_CHON,CHUYEN_NGANH,,,,,"Vị trí trong lộ trình, không phải học phần | Slot giữ chỗ"
+10.0,4.0,1.0,Thực tập tốt nghiệp,BAT_BUOC,,CSE704067,4.0,E1,PRE:CSE702131,Tham khảo VN: Khớp Thực tập tốt nghiệp
+10.0,4.0,1.0,Lịch sử Đảng Cộng sản Việt Nam,BAT_BUOC,,FFS702005,2.0,A1,CO:FFS702004,Tham khảo VN: Khớp (1.00): Lịch sử Đảng cộng sản Việt Nam
+10.0,4.0,1.0,Tự chọn kiến thức bổ trợ,O_TU_CHON,BO_TRO,,,,,"Vị trí trong lộ trình, không phải học phần | Slot giữ chỗ"
+11.0,4.0,2.0,Đồ án tốt nghiệp,BAT_BUOC,,CSE710068,10.0,E2,"CO:CSE704067; PRE:CSE702131,CSE703014",Tham khảo VN: Khớp Đồ án tốt nghiệp
+12.0,4.0,3.0,Tư tưởng Hồ Chí Minh,BAT_BUOC,,FFS702006,2.0,A1,CO:FFS702004,Tham khảo VN: Khớp (1.00): Tư tưởng Hồ Chí Minh
+,,,Các hệ thống thông minh,TU_CHON,CHUYEN_NGANH,,,,,Tham khảo VN: Không có trong ảnh VN
+,,,Lập trình AI,TU_CHON,CHUYEN_NGANH,,,,,Tham khảo VN: Không có trong ảnh VN
+,,,Lập trình phân tích dữ liệu với Python,TU_CHON,CHUYEN_NGANH,CSE702031,2.0,D2,,Tham khảo VN: Khớp Lập trình phân tích dữ liệu với python
+,,,Khai phá dữ liệu,TU_CHON,CHUYEN_NGANH,CSE702022,2.0,D2,CO:FFS703007; PRE:CSE703006,Tham khảo VN: Khớp Khai phá dữ liệu
+,,,Phân tích nghiệp vụ kinh doanh,TU_CHON,CHUYEN_NGANH,CSE702046,2.0,D2,,Tham khảo VN: Khớp Phân tích nghiệp vụ kinh doanh
+,,,Trực quan hóa dữ liệu,TU_CHON,CHUYEN_NGANH,CSE702060,2.0,D2,PRE:CSE702116,Tham khảo VN: Khớp Trực quan hoá dữ liệu
+,,,Kiến trúc phần mềm,TU_CHON,CHUYEN_NGANH,,,,,Tham khảo VN: Không có trong ảnh VN
+,,,Tích hợp và phân tích dữ liệu lớn,TU_CHON,CHUYEN_NGANH,CSE703054,3.0,D2,"CO:CSE703006,CSE703008",Tham khảo VN: Khớp Tích hợp và phân tích dữ liệu lớn
+,,,Lập trình song song,TU_CHON,CHUYEN_NGANH,CSE703032,3.0,D2,CO:CSE703038,Tham khảo VN: Khớp Lập trình song song
+,,,Thuật toán ứng dụng,TU_CHON,CHUYEN_NGANH,,,,,Tham khảo VN: Không có trong ảnh VN
+,,,Mạng nơron và học sâu,TU_CHON,CHUYEN_NGANH,CSE703037,3.0,D2,CO:FFS703010,Tham khảo VN: Khớp Mạng nơron và học sâu
+,,,Xử lý ngôn ngữ tự nhiên,TU_CHON,CHUYEN_NGANH,CSE703065,3.0,D2,CO:FFS703007,Tham khảo VN: Khớp Xử lý ngôn ngữ tự nhiên
+,,,Thị giác máy tính,TU_CHON,CHUYEN_NGANH,EEE703068,3.0,B1,"CO:FFS703007,FFS703008",Tham khảo VN: Khớp Thị giác máy tính
+,,,An toàn phần mềm,TU_CHON,CHUYEN_NGANH,,,,,Tham khảo VN: Không có trong ảnh VN
+,,,Thương mại điện tử,TU_CHON,CHUYEN_NGANH,,,,,Tham khảo VN: Không có trong ảnh VN
+,,,Công nghệ chuỗi khối,TU_CHON,CHUYEN_NGANH,,,,,Tham khảo VN: Không có trong ảnh VN
+,,,Đồ họa máy tính và thực tế ảo,TU_CHON,CHUYEN_NGANH,CSE703015,3.0,D2,CO:EEE703068,Tham khảo VN: Khớp Đồ họa máy tính và thực tế ảo
+,,,Tối ưu hóa,TU_CHON,CHUYEN_NGANH,,,,,Tham khảo VN: Không có trong ảnh VN
+,,,Kỹ năng quản lý dự án,TU_CHON,BO_TRO,FTS702002,2.0,C2,,Tham khảo VN: Khớp Kỹ năng quản lý dự án
+,,,Kỹ năng tư duy sáng tạo và phản biện,TU_CHON,BO_TRO,FTS702004,2.0,C2,,Tham khảo VN: Khớp Kỹ năng tư duy sáng tạo và phản biện
+,,,Kỹ năng khởi nghiệp và lãnh đạo,TU_CHON,BO_TRO,FTS702001,2.0,C2,,Tham khảo VN: Khớp Kỹ năng khởi nghiệp và lãnh đạo
+,,,Kỹ năng đàm phán và thương lượng,TU_CHON,BO_TRO,FTS702003,2.0,C2,,"Tham khảo VN: Khớp Kỹ năng đàm phán, thương lượng"

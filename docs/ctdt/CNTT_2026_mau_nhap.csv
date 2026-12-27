@@ -1,0 +1,70 @@
+﻿hoc_ky_goi_y,nam,hoc_ky_trong_nam,ten_hoc_phan,loai,nhom_tu_chon,ma_hoc_phan,so_tin_chi,bo_mon_phu_trach,tien_quyet,ghi_chu
+1,1,1,Pháp luật đại cương,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+1,1,1,Đại số tuyến tính,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+1,1,1,Nhập môn CNTT,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+1,1,1,Quản trị học,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+1,1,1,Vật lý 1,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+2,1,2,Cơ sở lập trình,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+2,1,2,Giải tích,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+2,1,2,Triết học Mác – Lênin,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+2,1,2,Ngoại ngữ 1 (Anh/Trung/Nhật/Hàn),BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+3,1,3,Cơ sở dữ liệu,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+3,1,3,Kỹ thuật số,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+3,1,3,Toán rời rạc,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+3,1,3,Lý thuyết xác suất thống kê,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+4,2,1,Mạng máy tính,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+4,2,1,Cấu trúc dữ liệu và thuật toán,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+4,2,1,Lập trình hướng đối tượng,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+4,2,1,Kinh tế chính trị Mác – Lênin,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+4,2,1,Ngoại ngữ 2,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+5,2,2,Phát triển ứng dụng web,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+5,2,2,Hệ điều hành,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+5,2,2,Kiến trúc máy tính,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+5,2,2,Khoa học dữ liệu và trí tuệ nhân tạo,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+5,2,2,Chủ nghĩa xã hội khoa học,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+6,2,3,Điện toán đám mây,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+6,2,3,Phát triển ứng dụng di động,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+6,2,3,Kỹ thuật phần mềm,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+6,2,3,An toàn và bảo mật thông tin,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+6,2,3,Ngoại ngữ 3,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+7,3,1,Viết và thuyết trình tiếng Anh,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+7,3,1,Phân tích và thiết kế phần mềm,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+7,3,1,Học máy ứng dụng,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+7,3,1,Hệ nhúng,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+7,3,1,Tự chọn chuyên ngành 1,O_TU_CHON,CHUYEN_NGANH,,,,,"Vị trí trong lộ trình, không phải học phần"
+8,3,2,Đồ án cơ sở CNTT,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+8,3,2,Bảo mật ứng dụng và hệ thống,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+8,3,2,Giao diện người máy,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+8,3,2,Ứng dụng phân tán,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+8,3,2,Tự chọn chuyên ngành 2,O_TU_CHON,CHUYEN_NGANH,,,,,"Vị trí trong lộ trình, không phải học phần"
+9,3,3,Đồ án chuyên ngành CNTT,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+9,3,3,Đánh giá và kiểm định phần mềm,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+9,3,3,Quản trị dự án CNTT,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+9,3,3,Tự chọn chuyên ngành 3,O_TU_CHON,CHUYEN_NGANH,,,,,"Vị trí trong lộ trình, không phải học phần"
+10,4,1,Thực tập tốt nghiệp,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+10,4,1,Lịch sử Đảng Cộng sản Việt Nam,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+10,4,1,Tự chọn kiến thức bổ trợ,O_TU_CHON,BO_TRO,,,,,"Vị trí trong lộ trình, không phải học phần"
+11,4,2,Đồ án tốt nghiệp,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+12,4,3,Tư tưởng Hồ Chí Minh,BAT_BUOC,,,,,,"Loại suy từ lộ trình, cần xác nhận"
+,,,Các hệ thống thông minh,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Lập trình AI,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Lập trình phân tích dữ liệu với Python,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Khai phá dữ liệu,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Phân tích nghiệp vụ kinh doanh,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Trực quan hóa dữ liệu,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Kiến trúc phần mềm,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Tích hợp và phân tích dữ liệu lớn,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Lập trình song song,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Thuật toán ứng dụng,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Mạng nơron và học sâu,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Xử lý ngôn ngữ tự nhiên,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Thị giác máy tính,TU_CHON,CHUYEN_NGANH,,,,,
+,,,An toàn phần mềm,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Thương mại điện tử,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Công nghệ chuỗi khối,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Đồ họa máy tính và thực tế ảo,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Tối ưu hóa,TU_CHON,CHUYEN_NGANH,,,,,
+,,,Kỹ năng quản lý dự án,TU_CHON,BO_TRO,,,,,
+,,,Kỹ năng tư duy sáng tạo và phản biện,TU_CHON,BO_TRO,,,,,
+,,,Kỹ năng khởi nghiệp và lãnh đạo,TU_CHON,BO_TRO,,,,,
+,,,Kỹ năng đàm phán và thương lượng,TU_CHON,BO_TRO,,,,,

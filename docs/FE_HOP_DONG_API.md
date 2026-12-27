@@ -81,7 +81,6 @@ Mọi API khác yêu cầu đăng nhập, trừ `api/system/*`.
 ### Chặn do nợ học phí (0023)
 - GET `api/tai-chinh/chan-cua-toi` (`TAI_CHINH`): rỗng nếu không bị chặn; có thì trả `so_tien_no`, `so_ngay_qua_han`, `chan_dang_ky`, `chan_bang_diem`.
 - Cần `TAI_CHINH_SUA`: GET `cong-no-bi-chan`, GET/POST `mien-tru` (`ma_sv`, `den_ngay`, `ly_do`), DELETE `mien-tru/{id}`.
-- Cần `TAI_CHINH_SUA` (hủy lớp do nợ): GET `huy-do-no?hoc_ky=` xem trước (`ma_sv`, `ho_ten`, `so_tien_no`, `so_lop`); POST `huy-do-no` (`hoc_ky`) hủy; POST `huy-do-no/khoi-phuc` (`hoc_ky`, `ma_sv`).
 - POST `api/dang-ky/{lop}` trả 400 khi bị chặn. GET `api/hoc-vu/bang-diem` (`KET_QUA`): tải bảng điểm CSV, trả 400 khi bị chặn, mỗi lần tải ghi nhật ký `CAP_BANG_DIEM`.
 
 ### Thanh toán trực tuyến (0020), route `api/thanh-toan`
@@ -104,9 +103,3 @@ Mọi API khác yêu cầu đăng nhập, trừ `api/system/*`.
 ### Học vụ (0015)
 - GET `api/hoc-vu/cua-toi` (`KET_QUA`): từng học kỳ của chính mình: TB học kỳ, TB tích lũy (hệ 4), xếp loại, cảnh báo.
 - GET `api/hoc-vu/hoc-ky`, GET `api/hoc-vu/canh-bao?hoc_ky=` (`CANH_BAO`): sinh viên trong phạm vi, kèm cờ `canh_bao` và `ly_do`.
-
-## Giảng viên (migration 0028)
-
-- Cần `GIANG_VIEN`: GET `api/giang-vien?search_key=&hoc_ky=` (kèm `so_lop`, `tong_tin_chi`).
-- Cần `GIANG_VIEN_SUA`: GET `api/giang-vien/lua-chon`, POST `api/giang-vien` (`id`, `tai_khoan_id`, `ma_gv`, `hoc_vi`, `trang_thai`: `DANG_DAY`, `NGHI_PHEP`, `NGHI_VIEC`).
-- Cần `HO_SO`: GET `api/giang-vien/cua-toi`. Giảng viên nay có quyền `HO_SO`, màn hồ sơ phải gọi đúng API theo vai trò.

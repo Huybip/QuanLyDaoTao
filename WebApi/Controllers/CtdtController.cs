@@ -18,6 +18,7 @@ public class CtdtController : BaseController
     private ContentResult KetQua(int kq) => kq switch
     {
         > 0 => OK(),
+        -4 => BadRequest("Khóa đích đã có chương trình hoặc nhóm, hoặc khóa nguồn chưa có chương trình."),
         -3 => BadRequest("Không thêm được: sẽ tạo vòng lặp tiên quyết hoặc giá trị không hợp lệ."),
         _ => BadRequest("Không thực hiện được: ngoài phạm vi của bạn, học phần chưa được duyệt hoặc dữ liệu không hợp lệ.")
     };
@@ -28,7 +29,23 @@ public class CtdtController : BaseController
 
     [HttpGet("nganh/{nganh:int}")]
     [Quyen("CTDT")]
-    public async Task<ContentResult> ChuongTrinh(int nganh) => OK(await _serviceWrapper.Core.Ctdt.ChuongTrinhAsync(nganh, Toi));
+    public async Task<ContentResult> ChuongTrinh(int nganh, int khoa_hoc = 0) => OK(await _serviceWrapper.Core.Ctdt.ChuongTrinhAsync(nganh, khoa_hoc, Toi));
+
+    [HttpGet("nhom")]
+    [Quyen("CTDT")]
+    public async Task<ContentResult> Nhom(int nganh_id, int khoa_hoc) => OK(await _serviceWrapper.Core.Ctdt.NhomAsync(nganh_id, khoa_hoc, Toi));
+
+    [HttpPost("nhom")]
+    [Quyen("CTDT_SUA")]
+    public async Task<ContentResult> LuuNhom(NhomTuChon n) => KetQua(await _serviceWrapper.Core.Ctdt.LuuNhomAsync(n, Toi));
+
+    [HttpDelete("nhom/{id:int}")]
+    [Quyen("CTDT_SUA")]
+    public async Task<ContentResult> XoaNhom(int id) => KetQua(await _serviceWrapper.Core.Ctdt.XoaNhomAsync(id, Toi));
+
+    [HttpPost("sao-chep")]
+    [Quyen("CTDT_SUA")]
+    public async Task<ContentResult> SaoChep(SaoChepCtdt s) => KetQua(await _serviceWrapper.Core.Ctdt.SaoChepAsync(s, Toi));
 
     [HttpPost]
     [Quyen("CTDT_SUA")]
@@ -36,7 +53,7 @@ public class CtdtController : BaseController
 
     [HttpDelete("nganh/{nganh:int}/hoc-phan/{hocPhan:int}")]
     [Quyen("CTDT_SUA")]
-    public async Task<ContentResult> Xoa(int nganh, int hocPhan) => KetQua(await _serviceWrapper.Core.Ctdt.XoaAsync(nganh, hocPhan, Toi));
+    public async Task<ContentResult> Xoa(int nganh, int hocPhan, int khoa_hoc = 0) => KetQua(await _serviceWrapper.Core.Ctdt.XoaAsync(nganh, khoa_hoc, hocPhan, Toi));
 
     [HttpPost("tu-chon")]
     [Quyen("CTDT_SUA")]

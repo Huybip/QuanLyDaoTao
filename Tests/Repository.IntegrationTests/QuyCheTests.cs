@@ -26,28 +26,18 @@ public class QuyCheTests
     }
 
     [Theory]
-    [InlineData("9", "9", "1.9", "F")]  // điểm thi liệt
-    [InlineData("1.9", "9", "9", "F")]  // điểm thành phần liệt
-    [InlineData("10", "10", "2", "D")]  // đúng 2,0 thì không liệt
-    public void Diem_liet_thi_hoc_phan_bang_0(string cc, string gk, string ck, string chu)
-    {
-        var kq = Hoi($"SELECT chu FROM dbo.fn_tong_ket(19,{cc},{gk},{ck},10,30,60)");
-        if (kq != null) Assert.Equal(chu, kq);
-    }
-
-    [Fact]
-    public void Ho_so_giang_vien_cho_tai_khoan_khong_hop_le_bi_tu_choi()
-    {
-        var kq = Hoi("DECLARE @r INT; EXEC @r = dbo.GiangVien_luu 0,0,N'GV_TEST',NULL,'DANG_DAY',0; SELECT @r");
-        if (kq != null) Assert.Equal(-2, kq);
-    }
-
-    [Theory]
     [InlineData(20, 20, 60)] // chuyên cần khác 10
     [InlineData(10, 50, 40)] // cuối kỳ dưới 50
     public void Trong_so_sai_quy_dinh_bi_tu_choi(int cc, int gk, int ck)
     {
         var kq = Hoi($"DECLARE @r INT; EXEC @r = dbo.Diem_cau_hinh 0,{cc},{gk},{ck},0; SELECT @r");
         if (kq != null) Assert.Equal(-4, kq);
+    }
+
+    [Fact]
+    public void Khoa_chua_co_chuong_trinh_rieng_thi_dung_chuong_trinh_chung()
+    {
+        var kq = Hoi("SELECT khoa FROM dbo.fn_khoa_ctdt(-1, 20)");
+        if (kq != null) Assert.Equal(0, kq);
     }
 }

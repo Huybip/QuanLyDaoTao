@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ctdtApi as api, type Ctdt, type TienDo, type TienQuyet } from '../../api/ctdtApi'
+import { ctdtApi as api, type Ctdt, type Nhom, type TienDo, type TienQuyet } from '../../api/ctdtApi'
 import type { LuaChon } from '../../api/daoTaoApi'
 
 const LOAI = { BAT_BUOC: 'Bắt buộc', TU_CHON: 'Tự chọn' }
@@ -16,9 +16,13 @@ function BangTienDo({ ds }: { ds: TienDo[] }) {
   return <>
     <p>Ngành {ds[0].ten_nganh}. Bắt buộc đạt <strong>{bbDat.length}/{bb.length}</strong> học phần. Tự chọn đạt <strong>{tcTuChon}/{yeuCau}</strong> tín chỉ. Tín chỉ đạt trong chương trình: <strong>{tcDat}</strong>. Tổng tín chỉ tốt nghiệp tối thiểu: {ds[0].tin_chi_toi_thieu}.</p>
     {thieu.length > 0 && <p>Còn thiếu học phần bắt buộc: {thieu.map(d => d.ma).join(', ')}.</p>}
+    {[...new Map(ds.filter(d => d.nhom).map(d => [d.nhom, d])).values()].map(n => {
+      const dat = ds.filter(d => d.nhom === n.nhom && d.trang_thai === 'DA_DAT')
+      return <p key={n.nhom}>Nhóm {n.nhom}: đạt {dat.length}/{n.so_mon_toi_thieu} môn, {dat.reduce((t, d) => t + d.so_tin_chi, 0)}/{n.tin_chi_nhom} tín chỉ.</p>
+    })}
     <div className="khoi cuon"><table>
       <thead><tr><th>Kỳ gợi ý</th><th>Mã</th><th>Học phần</th><th>Tín chỉ</th><th>Loại</th><th>Tiên quyết</th><th>Trạng thái</th><th>Điểm</th></tr></thead>
-      <tbody>{ds.map(d => <tr key={d.ma}><td>{d.hoc_ky_goi_y}</td><td>{d.ma}</td><td>{d.ten}</td><td>{d.so_tin_chi}</td><td>{LOAI[d.loai]}</td>
+      <tbody>{ds.map(d => <tr key={d.ma}><td>{d.hoc_ky_goi_y}</td><td>{d.ma}</td><td>{d.ten}</td><td>{d.so_tin_chi}</td><td>{LOAI[d.loai]}{d.nhom ? ` (${d.nhom})` : ''}</td>
         <td>{d.tien_quyet}{d.tien_quyet && !d.du_tien_quyet && d.trang_thai !== 'DA_DAT' ? ' (chưa đạt tiên quyết)' : ''}</td><td>{TT[d.trang_thai]}</td><td>{d.tong_ket !== null ? `${d.tong_ket} (${d.chu})` : ''}</td></tr>)}</tbody></table></div>
   </>
 }
@@ -40,16 +44,18 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
   const [lc, setLc] = useState<LuaChon[]>([])
   const [nganh, setNganh] = useState(0)
   const [ct, setCt] = useState<Ctdt[]>([])
+  const [khoa, setKhoa] = useState(0)
+  const [nhom, setNhom] = useState<Nhom[]>([])
   const [tq, setTq] = useState<TienQuyet[]>([])
   const [maSv, setMaSv] = useState('')
   const [tienDo, setTienDo] = useState<TienDo[] | null>(null)
   const [tin, setTin] = useState('')
   const [loi, setLoi] = useState('')
   const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
-  const taiCt = () => (nganh ? api.chuongTrinh(nganh).then(setCt, baoLoi) : Promise.resolve())
+  const taiCt = () => (nganh ? Promise.all([api.chuongTrinh(nganh, khoa).then(setCt), api.nhom(nganh, khoa).then(setNhom)]).catch(baoLoi) : Promise.resolve())
   const taiTq = () => api.tienQuyet().then(setTq, baoLoi)
   useEffect(() => { api.luaChon().then(l => { setLc(l); setNganh(l.find(x => x.nhom === 'NGANH')?.id ?? 0) }, baoLoi); void taiTq() }, [])
-  useEffect(() => { void taiCt() }, [nganh])
+  useEffect(() => { void taiCt() }, [nganh, khoa])
   const xong = (t: string) => { setLoi(''); setTin(t); return Promise.all([taiCt(), taiTq()]) }
   const ds = (n: string) => lc.filter(x => x.nhom === n)
 
@@ -57,7 +63,18 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
     e.preventDefault()
     const form = e.currentTarget
     const f = new FormData(form)
-    api.luu(nganh, Number(f.get('hp')), String(f.get('loai')), Number(f.get('ky')) || null).then(() => { form.reset(); return xong('Đã lưu.') }, baoLoi)
+    api.luu(nganh, khoa, Number(f.get('hp')), String(f.get('loai')), Number(f.get('ky')) || null, Number(f.get('nhom')) || null).then(() => { form.reset(); return xong('Đã lưu.') }, baoLoi)
+  }
+  function themNhom(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const f = new FormData(form)
+    api.luuNhom({ nganh_id: nganh, khoa_hoc: khoa, ten: String(f.get('ten')), so_mon_toi_thieu: Number(f.get('mon')), tin_chi_toi_thieu: Number(f.get('tc')) }).then(() => { form.reset(); return xong('Đã lưu nhóm.') }, baoLoi)
+  }
+  function saoChep(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const tu = Number(new FormData(e.currentTarget).get('tu'))
+    api.saoChep(nganh, tu, khoa).then(() => xong('Đã sao chép.'), baoLoi)
   }
   function themTq(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -78,17 +95,30 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
       <p className="cong-cu"><label>Ngành <select value={nganh} onChange={e => setNganh(Number(e.target.value))}>{ds('NGANH').map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}</select></label>
         {suaDuoc && nganh > 0 && <label>Tín chỉ tự chọn tối thiểu <input type="number" min={0} max={200} defaultValue={ct[0]?.tin_chi_tu_chon_toi_thieu ?? 0} key={`${nganh}-${ct[0]?.tin_chi_tu_chon_toi_thieu}`} style={{ width: 70 }}
           onBlur={e => api.tuChon(nganh, Number(e.target.value)).then(() => xong('Đã lưu tín chỉ tự chọn tối thiểu.'), baoLoi)} /></label>}</p>
+      <p className="cong-cu"><label>Khóa (0 = dùng chung cho khóa chưa có chương trình riêng) <input type="number" min={0} max={99} value={khoa} onChange={e => setKhoa(Number(e.target.value))} style={{ width: 70 }} /></label></p>
+      {suaDuoc && !ct.length && khoa > 0 && <form className="cong-cu" onSubmit={saoChep}><label>Sao chép từ khóa <input name="tu" type="number" min={0} max={99} defaultValue={0} style={{ width: 70 }} /></label><button>Sao chép sang K{khoa}</button></form>}
+      <div className="khoi cuon"><h2>Nhóm tự chọn</h2><table><thead><tr><th>Nhóm</th><th>Số môn tối thiểu</th><th>Tín chỉ tối thiểu</th>{suaDuoc && <th />}</tr></thead>
+        <tbody>{nhom.map(n => <tr key={n.id}><td>{n.ten}</td><td>{n.so_mon_toi_thieu}</td><td>{n.tin_chi_toi_thieu}</td>
+          {suaDuoc && <td><button onClick={() => confirm('Xóa nhóm này?') && api.xoaNhom(n.id).then(() => xong('Đã xóa nhóm.'), baoLoi)}>Xóa</button></td>}</tr>)}
+          {!nhom.length && <tr><td colSpan={4}>Chưa có nhóm.</td></tr>}</tbody></table></div>
+      {suaDuoc && <form className="khoi bieu-mau" onSubmit={themNhom}>
+        <label>Tên nhóm (trùng tên thì cập nhật)<input name="ten" required maxLength={100} /></label>
+        <label>Số môn tối thiểu<input name="mon" type="number" min={0} max={50} defaultValue={0} required /></label>
+        <label>Tín chỉ tối thiểu<input name="tc" type="number" min={0} max={200} defaultValue={0} required /></label>
+        <p><button>Lưu nhóm</button></p>
+      </form>}
       {suaDuoc && <form className="khoi bieu-mau" onSubmit={them}>
         <h2>Thêm hoặc đổi học phần trong chương trình</h2>
         <label>Học phần (đã được duyệt)<select name="hp" required><option value="">Chọn</option>{ds('HOC_PHAN').map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}</select></label>
         <label>Loại<select name="loai"><option value="BAT_BUOC">Bắt buộc</option><option value="TU_CHON">Tự chọn</option></select></label>
+        <label>Nhóm (chỉ cho tự chọn)<select name="nhom"><option value="">Không thuộc nhóm</option>{nhom.map(n => <option key={n.id} value={n.id}>{n.ten}</option>)}</select></label>
         <label>Học kỳ gợi ý (1 đến 16)<input name="ky" type="number" min={1} max={16} /></label>
         <p><button>Lưu</button></p>
       </form>}
       <div className="khoi cuon"><table>
         <thead><tr><th>Kỳ gợi ý</th><th>Mã</th><th>Học phần</th><th>Tín chỉ</th><th>Loại</th><th>Tiên quyết</th>{suaDuoc && <th />}</tr></thead>
-        <tbody>{ct.map(c => <tr key={c.hoc_phan_id}><td>{c.hoc_ky_goi_y}</td><td>{c.ma}</td><td>{c.ten}</td><td>{c.so_tin_chi}</td><td>{LOAI[c.loai]}</td><td>{c.tien_quyet}</td>
-          {suaDuoc && <td><button onClick={() => confirm('Bỏ học phần này khỏi chương trình?') && api.xoa(nganh, c.hoc_phan_id).then(() => xong('Đã bỏ.'), baoLoi)}>Bỏ</button></td>}</tr>)}
+        <tbody>{ct.map(c => <tr key={c.hoc_phan_id}><td>{c.hoc_ky_goi_y}</td><td>{c.ma}</td><td>{c.ten}</td><td>{c.so_tin_chi}</td><td>{LOAI[c.loai]}{c.nhom ? ` (${c.nhom})` : ''}</td><td>{c.tien_quyet}</td>
+          {suaDuoc && <td><button onClick={() => confirm('Bỏ học phần này khỏi chương trình?') && api.xoa(nganh, khoa, c.hoc_phan_id).then(() => xong('Đã bỏ.'), baoLoi)}>Bỏ</button></td>}</tr>)}
           {!ct.length && <tr><td colSpan={7}>Ngành này chưa có chương trình đào tạo.</td></tr>}</tbody></table></div>
     </>}
     {tab === 'tq' && <>
