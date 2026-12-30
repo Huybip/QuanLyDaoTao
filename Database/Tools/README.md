@@ -33,7 +33,7 @@ Chạy migration (`dotnet run --project Database`) trước để database có �
 | `02_to_chuc_ctdt.sql` | 24 học phần (22 đã duyệt, 2 còn ở trạng thái nháp), chương trình đào tạo mẫu cho 8 ngành (2 học phần bắt buộc, còn lại tự chọn, tự chọn tối thiểu 3 tín chỉ) và 8 cặp tiên quyết |
 | `03_ky_hoc.sql` | Đợt đăng ký: học kỳ 2025-2026.2 đã đóng, 2026-2027.1 đang mở |
 | `04_nguoi_dung.sql` | Cán bộ: Phòng đào tạo, tài chính, khảo thí, 3 khoa, 3 bộ môn, 10 giảng viên, 3 cố vấn học tập |
-| `05_sinh_vien.sql` | 6 lớp hành chính (ngành, khóa, cố vấn), 120 sinh viên có tài khoản và hồ sơ |
+| `05_sinh_vien.sql` | 24 lớp hành chính (6 ngành cho mỗi khóa K17–K20), 480 sinh viên có tài khoản và hồ sơ; mã sinh viên dạng `YY` + số thứ tự 5 chữ số (K17 bắt đầu `2301001`, K20 `2601001`) |
 | `06_dang_ky_diem.sql` | Lớp học phần hai học kỳ, thời khóa biểu không trùng, đăng ký tín chỉ, điểm học kỳ đã qua (có 2 lớp chờ duyệt) |
 | `07_tong_hop.sql` | Giữ chỗ: điểm trung bình và cảnh báo học vụ đã tính trực tiếp từ điểm ở `06`, không cần dữ liệu riêng |
 | `08_chung_chi_trang_thai.sql` | Trạng thái sinh viên: bảo lưu, thôi học (tốt nghiệp xem `13`). Chứng chỉ chưa có bảng, chuẩn đầu ra ở `13` |
@@ -41,7 +41,7 @@ Chạy migration (`dotnet run --project Database`) trước để database có �
 | `10_tai_chinh.sql` | Đơn giá tín chỉ theo ngành (giá mẫu), hạn đóng, 6 khoản miễn giảm, phiếu học phí lập bằng thủ tục của hệ thống, thanh toán học kỳ đã qua (khoảng 70% đóng đủ, 20% đóng một nửa, 10% quá hạn) |
 | `11_do_an.sql` | Giữ chỗ (chưa có bảng) |
 | `12_khao_thi.sql` | Lịch thi cuối kỳ cho các lớp học kỳ đang mở, xếp phòng và đánh số báo danh bằng thủ tục của hệ thống, khoảng 1/5 lịch còn ở trạng thái nháp |
-| `13_tot_nghiep.sql` | Hạ yêu cầu ngành xuống 24 tín chỉ cho vừa dữ liệu hai học kỳ, chuẩn đầu ra (khoảng 85% đạt ngoại ngữ, 90% đạt tin học), công nhận tốt nghiệp lớp CNTT63A bằng thủ tục của hệ thống (chỉ ai đủ điều kiện) |
+| `13_tot_nghiep.sql` | Hạ yêu cầu ngành xuống 24 tín chỉ cho vừa dữ liệu hai học kỳ, chuẩn đầu ra (khoảng 85% đạt ngoại ngữ, 90% đạt tin học), công nhận tốt nghiệp lớp CNTT K17 bằng thủ tục của hệ thống (chỉ ai đủ điều kiện) |
 | `99_kiem_tra.sql` | Đếm dòng theo bảng, đếm đối tượng database, kiểm tra toàn vẹn (trùng phòng, giảng viên, sinh viên, sĩ số, tín chỉ...) |
 
 ### Tài khoản demo
@@ -56,5 +56,5 @@ Mọi tài khoản giả có email dạng `demo_...@demo.essoft.test` (tên mi�
 | `demo_bm_cnpm`, `demo_bm_ketoan`, `demo_bm_tienganh` | Bộ môn |
 | `demo_gv01` ... `demo_gv10` | Giảng viên |
 | `demo_cv01` ... `demo_cv03` | Cố vấn học tập |
-| `demo_sv63101`, ... | Sinh viên (mã `SV` + khóa + số lớp + số thứ tự, ví dụ `SV63101`) |
+| `demo_2301001`, ... | Sinh viên (mã đăng nhập là `demo_` + mã sinh viên; K17 bắt đầu `2301001`, K18 `2401001`, K19 `2501001`, K20 `2601001`) |
 

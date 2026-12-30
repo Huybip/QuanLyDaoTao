@@ -8,18 +8,25 @@ SELECT * INTO #ho FROM (VALUES (1,N'Nguyễn'),(2,N'Trần'),(3,N'Lê'),(4,N'Ph�
 SELECT * INTO #dem FROM (VALUES (1,N'Minh'),(2,N'Quốc'),(3,N'Ngọc'),(4,N'Thanh'),(5,N'Hữu'),(6,N'Thu'),(7,N'Gia'),(8,N'Anh')) v(i, ten);
 SELECT * INTO #ten FROM (VALUES (1,N'An'),(2,N'Bình'),(3,N'Châu'),(4,N'Dũng'),(5,N'Giang'),(6,N'Hà'),(7,N'Hiếu'),(8,N'Khánh'),(9,N'Linh'),(10,N'Long'),(11,N'Nam'),(12,N'Phúc'),(13,N'Quân'),(14,N'Trang'),(15,N'Uyên'),(16,N'Vy')) v(i, ten);
 
--- 6 lớp hành chính, mỗi lớp 20 sinh viên; cố vấn học tập gán theo lớp
-SELECT * INTO #lop FROM (VALUES
-  (1, N'CNTT63A', N'Công nghệ thông tin 63A', N'7480201', 63, N'demo_cv01'), (2, N'KTPM64A', N'Kỹ thuật phần mềm 64A', N'7480103', 64, N'demo_cv01'),
-  (3, N'KT64A', N'Kế toán 64A', N'7340301', 64, N'demo_cv02'), (4, N'QTKD65A', N'Quản trị kinh doanh 65A', N'7340101', 65, N'demo_cv02'),
-  (5, N'NNA65A', N'Ngôn ngữ Anh 65A', N'7220201', 65, N'demo_cv03'), (6, N'NNN65A', N'Ngôn ngữ Nhật 65A', N'7220209', 65, N'demo_cv03')
-) v(stt, ma, ten, nganh, khoa_hoc, cv);
+-- 6 ngành cho mỗi khóa K17-K20; mỗi lớp có 20 sinh viên và một cố vấn học tập
+SELECT ROW_NUMBER() OVER (ORDER BY k.khoa_hoc, n.stt) AS stt,
+  CONCAT(n.ma, k.khoa_hoc, N'A') AS ma, CONCAT(n.ten, N' K', k.khoa_hoc, N'A') AS ten,
+  n.nganh, k.khoa_hoc, n.cv
+INTO #lop
+FROM (VALUES
+  (1, N'CNTT', N'Công nghệ thông tin', N'7480201', N'demo_cv01'), (2, N'KTPM', N'Kỹ thuật phần mềm', N'7480103', N'demo_cv01'),
+  (3, N'KT', N'Kế toán', N'7340301', N'demo_cv02'), (4, N'QTKD', N'Quản trị kinh doanh', N'7340101', N'demo_cv02'),
+  (5, N'NNA', N'Ngôn ngữ Anh', N'7220201', N'demo_cv03'), (6, N'NNN', N'Ngôn ngữ Nhật', N'7220209', N'demo_cv03')
+) n(stt, ma, ten, nganh, cv)
+CROSS JOIN (VALUES (17), (18), (19), (20)) k(khoa_hoc);
 
 INSERT dbo.LopHanhChinh (ma, ten, nganh_id, khoa_hoc, co_van_id, created_user_id)
 SELECT l.ma, l.ten, g.id, l.khoa_hoc, c.id, @dau
 FROM #lop l JOIN dbo.Nganh g ON g.ma = l.nganh AND g.created_user_id = @dau JOIN dbo.TaiKhoan c ON c.ten_dang_nhap = l.cv;
 
-SELECT l.ma AS lop_ma, CONCAT(N'SV', l.khoa_hoc, l.stt, RIGHT(CONCAT(N'0', s.n), 2)) AS ma_sv, CONCAT(h.ten, N' ', d.ten, N' ', t.ten) AS ho_ten
+SELECT l.ma AS lop_ma,
+  CONCAT(RIGHT(CONCAT(N'0', l.khoa_hoc + 6), 2), RIGHT(CONCAT(N'00000', 1000 + ROW_NUMBER() OVER (PARTITION BY l.khoa_hoc ORDER BY l.stt, s.n)), 5)) AS ma_sv,
+  CONCAT(h.ten, N' ', d.ten, N' ', t.ten) AS ho_ten
 INTO #sv FROM #lop l CROSS JOIN #so s
 JOIN #ho h ON h.i = (CHECKSUM(HASHBYTES('SHA2_256', CONCAT(N'$hat_giong$|ho', l.stt, '|', s.n))) & 2147483647) % 12 + 1
 JOIN #dem d ON d.i = (CHECKSUM(HASHBYTES('SHA2_256', CONCAT(N'$hat_giong$|dem', l.stt, '|', s.n))) & 2147483647) % 8 + 1

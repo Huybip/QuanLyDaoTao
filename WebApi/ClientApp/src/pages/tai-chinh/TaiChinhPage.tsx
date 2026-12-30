@@ -1,6 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { CalendarIcon, CheckCircleIcon, CopyIcon, CreditCardIcon, FileIcon, ShieldCheckIcon } from '@primer/octicons-react'
 import { taiChinhApi as api, type BiChan, type Chan, type MienTru, type DonGia, type GiaoDichMoi, type GiaoDichOnline, type MienGiam, type Phieu } from '../../api/taiChinhApi'
 import type { LuaChon } from '../../api/daoTaoApi'
+import { ChonMuc } from '../tong-quan/ChonMuc'
+import './TaiChinhPage.css'
 
 const TRANG_THAI = { CHUA_DONG: 'Chưa đóng', DONG_MOT_PHAN: 'Đóng một phần', DA_DONG: 'Đã đóng', QUA_HAN: 'Quá hạn' }
 const tien = (n: number) => `${n.toLocaleString('vi-VN')} đ`
@@ -22,26 +25,191 @@ function CuaToi() {
   const [ds, setDs] = useState<Phieu[]>([])
   const [gd, setGd] = useState<GiaoDichMoi | null>(null)
   const [chan, setChan] = useState<Chan | null>(null)
+  const [hocKyChon, setHocKyChon] = useState('ALL')
   const [loi, setLoi] = useState('')
   const [tin, setTin] = useState('')
   const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
   const tai = () => api.cuaToi().then(setDs, baoLoi)
   useEffect(() => { void tai(); api.chanCuaToi().then(setChan, () => undefined) }, [])
-  const no = ds.reduce((t, p) => t + p.con_no, 0)
+
+  const kyList = useMemo(() => [...new Set(ds.map(p => p.hoc_ky))], [ds])
+  const phieuLoc = useMemo(() => (hocKyChon === 'ALL' ? ds : ds.filter(p => p.hoc_ky === hocKyChon)), [ds, hocKyChon])
+  const tongPhaiDong = phieuLoc.reduce((t, p) => t + p.phai_dong, 0)
+  const tongDaDong = phieuLoc.reduce((t, p) => t + p.da_dong, 0)
+  const tongConNo = phieuLoc.reduce((t, p) => t + p.con_no, 0)
+  const phieuNoDau = phieuLoc.find(p => p.con_no > 0) ?? ds.find(p => p.con_no > 0) ?? null
+  const phieuChinh = phieuNoDau ?? phieuLoc[0] ?? null
+
   const tra = (p: Phieu) => api.taoGiaoDich(p.id).then(g => { setLoi(''); setTin(''); setGd(g) }, baoLoi)
   const ketQua = (ok: boolean) => api.giaLap(gd!.ma_giao_dich, ok).then(() => { setGd(null); setLoi(''); setTin(ok ? 'Thanh toán thành công.' : 'Giao dịch không thành công.'); return tai() }, baoLoi)
+
+  const pillTrangThai = (tt: Phieu['trang_thai']) => {
+    const cls = tt === 'DA_DONG' ? 'tc-pill-xanh' : tt === 'QUA_HAN' ? 'tc-pill-do' : 'tc-pill-cam'
+    return <span className={cls}>{TRANG_THAI[tt]}</span>
+  }
+
+  const noiDungCk = phieuChinh ? `${phieuChinh.ma_sv ?? 'SV'} NOP HP ${phieuChinh.hoc_ky}` : ''
+
   return <>
-    <h1>Học phí của tôi</h1>
+    <div className="tc-dau">
+      <div>
+        <h1>Học phí & Tài chính</h1>
+        <p>Theo dõi công nợ học phí, thanh toán trực tuyến và biên lai theo học kỳ</p>
+      </div>
+      <div className="tc-cong-cu">
+        {kyList.length > 0 && (
+          <ChonMuc
+            ariaLabel="Lọc học kỳ học phí"
+            giaTri={hocKyChon}
+            danhSach={[
+              { giaTri: 'ALL', nhan: 'Tất cả học kỳ' },
+              ...kyList.map(k => ({ giaTri: k, nhan: `Học kỳ ${k}` })),
+            ]}
+            onChange={setHocKyChon}
+          />
+        )}
+        <button
+          type="button"
+          className="tc-nut-chinh"
+          disabled={!phieuNoDau}
+          onClick={() => phieuNoDau && void tra(phieuNoDau)}
+        >
+          <CreditCardIcon size={15} /> Thanh toán ngay
+        </button>
+      </div>
+    </div>
+
     {loi && <p role="alert">{loi}</p>}
     {tin && <p role="status">{tin}</p>}
-    <p>Tổng còn nợ: <strong>{tien(no)}</strong>.</p>
     {chan && <p role="alert">Bạn đang nợ quá hạn {chan.so_ngay_qua_han} ngày ({tien(chan.so_tien_no)}, học kỳ {chan.hoc_ky}).{chan.chan_dang_ky ? ' Chưa đăng ký tín chỉ mới được.' : ''}{chan.chan_bang_diem ? ' Chưa tải được bảng điểm.' : ''} Hãy đóng học phí hoặc liên hệ Phòng Tài chính.</p>}
-    {gd && <div className="khoi bieu-mau">
+
+    <div className="tc-kpi-luoi">
+      <div className="tc-kpi-the">
+        <div className="tc-kpi-chu">
+          <span className="tc-kpi-nhan">Tổng học phí</span>
+          <span className="tc-kpi-so">{tien(tongPhaiDong)}</span>
+          <span className="tc-kpi-phu">{phieuLoc.reduce((s, p) => s + p.tong_tin_chi, 0)} tín chỉ</span>
+        </div>
+        <span className="tc-kpi-icon" style={{ background: '#e8f0fe', color: '#1d4ed8' }}>
+          <FileIcon size={16} />
+        </span>
+      </div>
+
+      <div className="tc-kpi-the">
+        <div className="tc-kpi-chu">
+          <span className="tc-kpi-nhan">Đã thanh toán</span>
+          <span className="tc-kpi-so" style={{ color: '#15803d' }}>{tien(tongDaDong)}</span>
+          <span className="tc-kpi-phu">{tongPhaiDong ? `${Math.round((100 * tongDaDong) / tongPhaiDong)}% tổng học phí` : 'Chưa phát sinh'}</span>
+        </div>
+        <span className="tc-kpi-icon" style={{ background: '#dcfce7', color: '#15803d' }}>
+          <CheckCircleIcon size={16} />
+        </span>
+      </div>
+
+      <div className="tc-kpi-the">
+        <div className="tc-kpi-chu">
+          <span className="tc-kpi-nhan">Còn phải nộp</span>
+          <span className="tc-kpi-so" style={{ color: tongConNo > 0 ? '#d97706' : '#0f172a' }}>{tien(tongConNo)}</span>
+          <span className="tc-kpi-phu">{phieuNoDau?.han_dong ? `Hạn nộp: ${ngay(phieuNoDau.han_dong)}` : 'Không có công nợ đến hạn'}</span>
+        </div>
+        <span className="tc-kpi-icon" style={{ background: '#fef3c7', color: '#d97706' }}>
+          <CalendarIcon size={16} />
+        </span>
+      </div>
+
+      <div className="tc-kpi-the">
+        <div className="tc-kpi-chu">
+          <span className="tc-kpi-nhan">Trạng thái công nợ</span>
+          <span className="tc-kpi-so">{tongConNo === 0 ? 'Đã hoàn tất' : 'Chưa hoàn tất'}</span>
+          <span className="tc-kpi-phu">{phieuLoc.filter(p => p.con_no > 0).length} phiếu chờ nộp</span>
+        </div>
+        <span className="tc-kpi-icon" style={{ background: '#f1f5f9', color: '#475569' }}>
+          <ShieldCheckIcon size={16} />
+        </span>
+      </div>
+    </div>
+
+    {gd && <div className="khoi bieu-mau" style={{ marginBottom: 16 }}>
       <h2>Cổng thanh toán giả lập (chỉ để thử, không có tiền thật)</h2>
-      <p>Mã giao dịch {gd.ma_giao_dich}, số tiền {tien(gd.so_tien)}. Giao dịch hết hạn sau 15 phút.</p>
-      <p><button onClick={() => ketQua(true)}>Thanh toán thành công</button> <button onClick={() => ketQua(false)}>Thanh toán thất bại</button> <button onClick={() => setGd(null)}>Đóng</button></p>
+      <p>Mã giao dịch <strong>{gd.ma_giao_dich}</strong>, số tiền <strong>{tien(gd.so_tien)}</strong>. Giao dịch hết hạn sau 15 phút.</p>
+      <p className="cong-cu">
+        <button type="button" className="tc-nut-chinh" onClick={() => void ketQua(true)}>Thanh toán thành công</button>
+        <button type="button" onClick={() => void ketQua(false)}>Thanh toán thất bại</button>
+        <button type="button" onClick={() => setGd(null)}>Đóng</button>
+      </p>
     </div>}
-    <BangPhieu ds={ds} quanLy={false} hanh={p => p.con_no > 0 ? <button onClick={() => tra(p)}>Thanh toán trực tuyến</button> : <></>} />
+
+    <div className="tc-hang-giua">
+      <section className="khoi">
+        <div className="tq-khoi-dau">
+          <div>
+            <h2 className="tq-khoi-tieu-de">Bảng kê phiếu học phí theo học kỳ</h2>
+            <span style={{ fontSize: 12, color: '#64748b' }}>Chi tiết đơn giá tín chỉ, miễn giảm và trạng thái thanh toán</span>
+          </div>
+          <span className="tq-the-nho">{phieuLoc.length} phiếu</span>
+        </div>
+        <div className="cuon">
+          <table className="tq-bang">
+            <thead>
+              <tr><th>Học kỳ</th><th>Tín chỉ</th><th>Đơn giá</th><th>Miễn giảm</th><th>Phải đóng</th><th>Đã đóng</th><th>Còn nợ</th><th>Hạn đóng</th><th>Trạng thái</th><th /></tr>
+            </thead>
+            <tbody>
+              {phieuLoc.map(p => (
+                <tr key={p.id}>
+                  <td><strong>{p.hoc_ky}</strong></td>
+                  <td>{p.tong_tin_chi}</td>
+                  <td>{tien(p.don_gia)}</td>
+                  <td>{p.mien_giam}%</td>
+                  <td>{tien(p.phai_dong)}</td>
+                  <td>{tien(p.da_dong)}</td>
+                  <td><strong>{tien(p.con_no)}</strong></td>
+                  <td>{ngay(p.han_dong) || '—'}</td>
+                  <td>{pillTrangThai(p.trang_thai)}</td>
+                  <td>
+                    {p.con_no > 0 && (
+                      <button type="button" className="tc-nut-chinh" style={{ padding: '5px 10px', fontSize: 12 }} onClick={() => void tra(p)}>
+                        Thanh toán
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {!phieuLoc.length && <tr><td colSpan={10}>Chưa có phiếu học phí.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="khoi">
+        <div className="tq-khoi-dau">
+          <div>
+            <h2 className="tq-khoi-tieu-de">Thông tin thanh toán</h2>
+            <span style={{ fontSize: 12, color: '#64748b' }}>Thanh toán trực tuyến hoặc chuyển khoản đúng nội dung</span>
+          </div>
+        </div>
+        {phieuChinh ? (
+          <div className="tc-chuyen-khoan-hop">
+            <div className="tc-ck-dong"><span>Học kỳ</span><strong>{phieuChinh.hoc_ky}</strong></div>
+            <div className="tc-ck-dong"><span>Số tiền cần nộp</span><strong style={{ color: '#1d4ed8' }}>{tien(phieuChinh.con_no)}</strong></div>
+            <div className="tc-ck-dong"><span>Hạn đóng</span><strong>{ngay(phieuChinh.han_dong) || 'Chưa đặt'}</strong></div>
+            <div>
+              <span style={{ fontSize: 12, color: '#64748b', display: 'block', marginBottom: 6 }}>Nội dung chuyển khoản</span>
+              <div className="tc-ck-noi-dung">{noiDungCk}</div>
+            </div>
+            <button
+              type="button"
+              className="tc-nut-phu"
+              onClick={() => {
+                void navigator.clipboard?.writeText(noiDungCk)
+                setTin('Đã sao chép nội dung chuyển khoản.')
+              }}
+            >
+              <CopyIcon size={14} /> Sao chép nội dung CK
+            </button>
+          </div>
+        ) : <p className="tq-trong">Hiện không có phiếu học phí nào.</p>}
+      </section>
+    </div>
   </>
 }
 

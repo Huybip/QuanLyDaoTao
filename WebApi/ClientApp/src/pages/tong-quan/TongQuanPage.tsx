@@ -12,6 +12,9 @@ import {
   ShieldCheckIcon,
 } from '@primer/octicons-react'
 import { tongQuanApi, type TongQuan } from '../../api/tongQuanApi'
+import { ChonMuc } from './ChonMuc'
+import TongQuanPhongDaoTao from './TongQuanPhongDaoTao'
+import TongQuanSinhVien from './TongQuanSinhVien'
 import './TongQuanPage.css'
 
 const NHAN: Record<string, string> = {
@@ -80,20 +83,38 @@ function mauHoatDong(hanhDong: string) {
   return { bg: '#dbeafe', color: '#1d4ed8' }
 }
 
-export default function TongQuanPage({ moMuc }: { moMuc?: (ma: string) => void }) {
+export default function TongQuanPage({
+  vaiTro = [],
+  hoTen = '',
+  moMuc,
+}: {
+  vaiTro?: string[]
+  hoTen?: string
+  moMuc?: (ma: string) => void
+}) {
   const [d, setD] = useState<TongQuan>()
   const [hocKy, setHocKy] = useState<string>()
   const [loi, setLoi] = useState('')
 
+  const laSinhVien = vaiTro.includes('SINH_VIEN') && !vaiTro.includes('QUAN_TRI') && !vaiTro.includes('PHONG_DAO_TAO')
+
   useEffect(() => {
+    if (laSinhVien) return
     tongQuanApi.lay(hocKy).then(
       k => { setLoi(''); setD(k) },
       (e: Error) => setLoi(e.message),
     )
-  }, [hocKy])
+  }, [hocKy, laSinhVien])
 
+  if (laSinhVien) {
+    return <TongQuanSinhVien hoTen={hoTen} hocKy={null} moMuc={moMuc} />
+  }
   if (loi) return <p role="alert">{loi}</p>
   if (!d) return <p>Đang tải...</p>
+
+  if (vaiTro.includes('PHONG_DAO_TAO') && !vaiTro.includes('QUAN_TRI')) {
+    return <TongQuanPhongDaoTao d={d} hocKy={hocKy} onDoiHocKy={setHocKy} moMuc={moMuc} />
+  }
 
   const kq = d.ket_qua
   const tongKq = kq ? kq.dat + kq.khong_dat : 0
@@ -163,14 +184,13 @@ export default function TongQuanPage({ moMuc }: { moMuc?: (ma: string) => void }
             <p>Dashboard tổng hợp tình hình đào tạo của nhà trường</p>
           </div>
         </div>
-        <div className="tq-chon-hk">
-          <CalendarIcon size={14} />
-          <select aria-label="Học kỳ" value={d.hoc_ky ?? ''} onChange={e => setHocKy(e.target.value)}>
-            {(d.danh_sach_hoc_ky ?? []).map(k => (
-              <option key={k.hoc_ky} value={k.hoc_ky}>Học kỳ: {k.hoc_ky}</option>
-            ))}
-          </select>
-        </div>
+        <ChonMuc
+          ariaLabel="Học kỳ"
+          icon={<CalendarIcon size={14} />}
+          giaTri={d.hoc_ky ?? ''}
+          danhSach={(d.danh_sach_hoc_ky ?? []).map(k => ({ giaTri: k.hoc_ky, nhan: `Học kỳ: ${k.hoc_ky}` }))}
+          onChange={setHocKy}
+        />
       </header>
 
       <div className="tq-kpi-luoi">

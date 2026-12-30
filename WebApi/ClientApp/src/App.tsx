@@ -21,6 +21,13 @@ import TotNghiepPage from './pages/tot-nghiep/TotNghiepPage'
 import CtdtPage, { TienDoPage } from './pages/ctdt/CtdtPage'
 import PhanQuyenPage from './pages/phan-quyen/PhanQuyenPage'
 
+const NHOM_MENU: { ten: string; ma: string[] }[] = [
+  { ten: 'Tổng quan', ma: ['TONG_QUAN'] },
+  { ten: 'Đào tạo & Giảng dạy', ma: ['DAO_TAO', 'HOC_PHAN', 'LOP_HP', 'CTDT', 'DOT_DK', 'DANG_KY', 'THOI_KHOA_BIEU', 'KHAO_THI', 'KET_QUA'] },
+  { ten: 'Sinh viên & Học vụ', ma: ['SINH_VIEN', 'HO_SO', 'TIEN_DO', 'CANH_BAO', 'TOT_NGHIEP', 'TAI_CHINH'] },
+  { ten: 'Quản trị & Hệ thống', ma: ['NGUOI_DUNG', 'GIANG_VIEN', 'DON_VI', 'PHAN_QUYEN', 'THONG_BAO', 'NHAT_KY', 'BAO_CAO', 'CAU_HINH'] },
+]
+
 export default function App() {
   const [nguoiDung, setNguoiDung] = useState<NguoiDung | null>()
   const [quyen, setQuyen] = useState<ChucNang[]>()
@@ -43,6 +50,11 @@ export default function App() {
 
   const menu = quyen.filter(q => ICON[q.ma])
   const chon = menu.find(m => m.ma === muc) ?? menu[0]
+  const daXep = new Set(NHOM_MENU.flatMap(n => n.ma))
+  const nhomHienThi = [
+    ...NHOM_MENU.map(n => ({ ten: n.ten, mucs: menu.filter(m => n.ma.includes(m.ma)) })),
+    { ten: 'Khác', mucs: menu.filter(m => !daXep.has(m.ma)) },
+  ].filter(n => n.mucs.length > 0)
   const chuCaiDau = nguoiDung.ho_ten
     .trim()
     .split(/\s+/)
@@ -53,7 +65,7 @@ export default function App() {
   function trang() {
     switch (chon?.ma) {
       case undefined: return <h1>Tài khoản chưa được cấp chức năng nào</h1>
-      case 'TONG_QUAN': return <TongQuanPage moMuc={ma => { if (menu.some(m => m.ma === ma)) setMuc(ma) }} />
+      case 'TONG_QUAN': return <TongQuanPage vaiTro={nguoiDung!.vai_tro} hoTen={nguoiDung!.ho_ten} moMuc={ma => { if (menu.some(m => m.ma === ma)) setMuc(ma) }} />
       case 'NGUOI_DUNG': return <TaiKhoanPage />
       case 'DON_VI': return <DonViPage suaDuoc={quyen!.some(q => q.ma === 'DON_VI_SUA')} />
       case 'NHAT_KY': return <NhatKyPage />
@@ -78,7 +90,7 @@ export default function App() {
   }
 
   return <div className="khung">
-    {mo && <nav>
+    <nav className={mo ? '' : 'thu-gon'}>
       <div className="nav-dau">
         <div className="nav-logo" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
@@ -87,17 +99,36 @@ export default function App() {
         </div>
         <h3>{THUONG_HIEU.ten.toUpperCase()}<small>{THUONG_HIEU.moTa}</small></h3>
       </div>
-      {menu.map(m => {
-        const Icon = ICON[m.ma]
-        return <button key={m.ma} className={m === chon ? 'chon' : ''} onClick={() => setMuc(m.ma)}><Icon size={15} /> {m.ten}</button>
-      })}
-      <div className="tro-ly">
-        <div className="tro-ly-tieu-de"><HubotIcon size={15} /><strong>{THUONG_HIEU.ten.toUpperCase()} AI Assistant</strong></div>
-        <p>Trợ lý hỗ trợ tra cứu học vụ và quy chế đào tạo.</p>
-        <button type="button" className="tro-ly-nut" onClick={() => setLoi('Trợ lý AI đang được phát triển.')}>Trò chuyện ngay →</button>
+      <div className="nav-menu">
+        {nhomHienThi.map(n => (
+          <div key={n.ten} className="nav-nhom">
+            {n.ten !== 'Tổng quan' && <span className="nav-nhom-ten">{n.ten}</span>}
+            {n.mucs.map(m => {
+              const Icon = ICON[m.ma]
+              return (
+                <button key={m.ma} title={m.ten} className={m === chon ? 'chon' : ''} onClick={() => setMuc(m.ma)}>
+                  <Icon size={16} />
+                  <span>{m.ten}</span>
+                </button>
+              )
+            })}
+          </div>
+        ))}
       </div>
-      <small className="nav-phien-ban">Phiên bản {THUONG_HIEU.phienBan}</small>
-    </nav>}
+      <div className="nav-chan">
+        <div className="tro-ly">
+          <div className="tro-ly-tieu-de"><HubotIcon size={15} /><strong>{THUONG_HIEU.ten.toUpperCase()} AI Assistant</strong></div>
+          <div className="tro-ly-chi-tiet">
+            <p>Trợ lý hỗ trợ tra cứu học vụ và quy chế đào tạo.</p>
+            <button type="button" className="tro-ly-nut" onClick={() => setLoi('Trợ lý AI đang được phát triển.')}>Trò chuyện ngay →</button>
+          </div>
+        </div>
+        <button type="button" title={`${THUONG_HIEU.ten.toUpperCase()} AI Assistant`} className="tro-ly-thu-gon" onClick={() => setLoi('Trợ lý AI đang được phát triển.')}>
+          <HubotIcon size={16} />
+        </button>
+        <small className="nav-phien-ban">Phiên bản {THUONG_HIEU.phienBan}</small>
+      </div>
+    </nav>
     <div className="noi-dung">
       <div className="thanh-tren">
         <button className="nut-menu" aria-label="Ẩn/hiện menu" onClick={() => setMo(!mo)}><ThreeBarsIcon size={16} /></button>

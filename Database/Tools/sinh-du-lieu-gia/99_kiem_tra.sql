@@ -77,4 +77,20 @@ SELECT N'Trạng thái tốt nghiệp không khớp hồ sơ công nhận', COUN
 UNION ALL
 SELECT N'Chương trình đào tạo chứa học phần chưa duyệt', COUNT(*) FROM (SELECT c.hoc_phan_id FROM dbo.ChuongTrinhHocPhan c JOIN dbo.HocPhan h ON h.id = c.hoc_phan_id WHERE h.trang_thai <> 'DA_DUYET') x
 UNION ALL
-SELECT N'Tiên quyết tạo vòng lặp trực tiếp', COUNT(*) FROM (SELECT a.hoc_phan_id FROM dbo.HocPhanTienQuyet a JOIN dbo.HocPhanTienQuyet b ON b.hoc_phan_id = a.tien_quyet_id AND b.tien_quyet_id = a.hoc_phan_id) x;
+SELECT N'Tiên quyết tạo vòng lặp trực tiếp', COUNT(*) FROM (SELECT a.hoc_phan_id FROM dbo.HocPhanTienQuyet a JOIN dbo.HocPhanTienQuyet b ON b.hoc_phan_id = a.tien_quyet_id AND b.tien_quyet_id = a.hoc_phan_id) x
+UNION ALL
+SELECT N'Số lớp hành chính không đúng 24', CASE WHEN COUNT(*) = 24 THEN 0 ELSE 1 END FROM dbo.LopHanhChinh WHERE created_user_id = @dau
+UNION ALL
+SELECT N'Số sinh viên không đúng 480', CASE WHEN COUNT(*) = 480 THEN 0 ELSE 1 END FROM dbo.SinhVien WHERE created_user_id = @dau
+UNION ALL
+SELECT N'Mã sinh viên không khớp khóa K17-K20', COUNT(*)
+FROM dbo.SinhVien s JOIN dbo.LopHanhChinh l ON l.id = s.lop_hanh_chinh_id
+WHERE s.created_user_id = @dau AND (
+  l.khoa_hoc NOT BETWEEN 17 AND 20 OR LEN(s.ma_sv) <> 7
+  OR LEFT(s.ma_sv, 2) <> RIGHT(CONCAT(N'0', l.khoa_hoc + 6), 2)
+  OR TRY_CONVERT(INT, SUBSTRING(s.ma_sv, 3, 5)) IS NULL
+  OR TRY_CONVERT(INT, SUBSTRING(s.ma_sv, 3, 5)) NOT BETWEEN 1001 AND 1120)
+UNION ALL
+SELECT N'Mã sinh viên giả bị trùng', COUNT(*) FROM (
+  SELECT s.ma_sv FROM dbo.SinhVien s WHERE s.created_user_id = @dau GROUP BY s.ma_sv HAVING COUNT(*) > 1
+) x;
