@@ -16,7 +16,7 @@
 4.0,2.0,1.0,Cấu trúc dữ liệu và thuật toán,BAT_BUOC,,CSE703006,3.0,B1,PRE:CSE703038,Tham khảo VN: Khớp (1.00): Cấu trúc dữ liệu và thuật toán
 4.0,2.0,1.0,Lập trình hướng đối tượng,BAT_BUOC,,CSE703029,3.0,B1,PRE:CSE703038,Tham khảo VN: Khớp (1.00): Lập trình hướng đối tượng
 4.0,2.0,1.0,Kinh tế chính trị Mác – Lênin,BAT_BUOC,,FFS702003,2.0,A1,CO:FFS703002,Tham khảo VN: Khớp (1.00): Kinh tế chính trị Mác - Lênin
-4.0,2.0,1.0,Ngoại ngữ 2,BAT_BUOC,,,,,,Tham khảo VN: Không có trong ảnh VN (cần xác nhận)
+4.0,2.0,1.0,Ngoại ngữ 2,BAT_BUOC,,FEL703002,3.0,A1,,"Mã +1 từ Ngoại ngữ 1; 3 tín chỉ đề xuất theo Ngoại ngữ 1, cần xác nhận"
 5.0,2.0,2.0,Phát triển ứng dụng web,BAT_BUOC,,CSE703064,3.0,B1,CO:CSE702040,Tham khảo VN: Khớp Xây dựng ứng dụng web
 5.0,2.0,2.0,Hệ điều hành,BAT_BUOC,,CSE702017,2.0,B1,,Tham khảo VN: Khớp (1.00): Hệ điều hành
 5.0,2.0,2.0,Kiến trúc máy tính,BAT_BUOC,,CSE703023,3.0,B1,,Tham khảo VN: Khớp (1.00): Kiến trúc máy tính
@@ -26,20 +26,20 @@
 6.0,2.0,3.0,Phát triển ứng dụng di động,BAT_BUOC,,CSE702027,2.0,D1,CO:CSE703038; PRE:CSE703029,Tham khảo VN: Khớp Lập trình cho thiết bị di động
 6.0,2.0,3.0,Kỹ thuật phần mềm,BAT_BUOC,,CSE702025,2.0,B1,CO:CSE703038,Tham khảo VN: Khớp (1.00): Kỹ thuật phần mềm
 6.0,2.0,3.0,An toàn và bảo mật thông tin,BAT_BUOC,,CSE703004,3.0,B1,CO:CSE703038,Tham khảo VN: Khớp (1.00): An toàn và bảo mật thông tin
-6.0,2.0,3.0,Ngoại ngữ 3,BAT_BUOC,,,,,,Tham khảo VN: Không có trong ảnh VN (cần xác nhận)
-7.0,3.0,1.0,Viết và thuyết trình tiếng Anh,BAT_BUOC,,,,,,Tham khảo VN: Không có trong ảnh VN (cần xác nhận)
+6.0,2.0,3.0,Ngoại ngữ 3,BAT_BUOC,,FEL703003,3.0,A1,,"Mã +1 từ Ngoại ngữ 2; 3 tín chỉ đề xuất theo Ngoại ngữ 1, cần xác nhận"
+7.0,3.0,1.0,Viết và thuyết trình tiếng Anh,BAT_BUOC,,FEL703004,3.0,A1,,"Mã và 3 tín chỉ đề xuất, cần xác nhận"
 7.0,3.0,1.0,Phân tích và thiết kế phần mềm,BAT_BUOC,,CSE703048,3.0,D1,"CO:CSE703029,CSE702025",Tham khảo VN: Khớp (1.00): Phân tích và thiết kế phần mềm
-7.0,3.0,1.0,Học máy ứng dụng,BAT_BUOC,,,,,,Tham khảo VN: Không có trực tiếp trong ảnh VN (gần CSE703037 Mạng nơron & học sâu)
-7.0,3.0,1.0,Hệ nhúng,BAT_BUOC,,CSE703018,3.0,D2,CO:CSE703023; PRE:CSE703038,Tham khảo VN: Khớp Hệ nhúng
+7.0,3.0,1.0,Học máy ứng dụng,BAT_BUOC,,CSE703066,3.0,D2,,"Mã và 3 tín chỉ đề xuất, cần xác nhận"
+7.0,3.0,1.0,Hệ nhúng,BAT_BUOC,,CSE703018,3.0,D2,CO:CSE703023; PRE:CSE703038,Cách A đã xác nhận: bắt buộc; chọn 3 chỉ áp dụng nhóm tự chọn chuyên ngành
 7.0,3.0,1.0,Tự chọn chuyên ngành 1,O_TU_CHON,CHUYEN_NGANH,,,,,"Vị trí trong lộ trình, không phải học phần | Slot giữ chỗ"
 8.0,3.0,2.0,Đồ án cơ sở CNTT,BAT_BUOC,,CSE702131,2.0,E1,"PRE:CSE703008,CSE703029,CSE702025",Tham khảo VN: Khớp Đồ án cơ sở Công nghệ Thông tin
-8.0,3.0,2.0,Bảo mật ứng dụng và hệ thống,BAT_BUOC,,CSE702005,2.0,D2,CO:CSE702036; PRE:CSE703004,Tham khảo VN: Khớp Bảo mật ứng dụng và hệ thống
-8.0,3.0,2.0,Giao diện người máy,BAT_BUOC,,CSE703016,3.0,D2,PRE:CSE702025,Tham khảo VN: Khớp Giao diện người máy
-8.0,3.0,2.0,Ứng dụng phân tán,BAT_BUOC,,CSE702063,2.0,D2,CO:CSE703029,Tham khảo VN: Khớp Ứng dụng phân tán*
+8.0,3.0,2.0,Bảo mật ứng dụng và hệ thống,BAT_BUOC,,CSE702005,2.0,D2,CO:CSE702036; PRE:CSE703004,Cách A đã xác nhận: bắt buộc; chọn 3 chỉ áp dụng nhóm tự chọn chuyên ngành
+8.0,3.0,2.0,Giao diện người máy,BAT_BUOC,,CSE703016,3.0,D2,PRE:CSE702025,Cách A đã xác nhận: bắt buộc; chọn 3 chỉ áp dụng nhóm tự chọn chuyên ngành
+8.0,3.0,2.0,Ứng dụng phân tán,BAT_BUOC,,CSE702063,2.0,D2,CO:CSE703029,Cách A đã xác nhận: bắt buộc; chọn 3 chỉ áp dụng nhóm tự chọn chuyên ngành
 8.0,3.0,2.0,Tự chọn chuyên ngành 2,O_TU_CHON,CHUYEN_NGANH,,,,,"Vị trí trong lộ trình, không phải học phần | Slot giữ chỗ"
 9.0,3.0,3.0,Đồ án chuyên ngành CNTT,BAT_BUOC,,CSE703014,3.0,E1,CO:CSE702131,Tham khảo VN: Tham khảo Đồ án liên ngành (cần xác nhận)
 9.0,3.0,3.0,Đánh giá và kiểm định phần mềm,BAT_BUOC,,CSE703010,3.0,D1,CO:CSE703048,Tham khảo VN: Khớp Đánh giá và kiểm định chất lượng phần mềm*
-9.0,3.0,3.0,Quản trị dự án CNTT,BAT_BUOC,,CSE702049,2.0,D2,CO:CSE703048,Tham khảo VN: Khớp Quản trị dự án công nghệ thông tin
+9.0,3.0,3.0,Quản trị dự án CNTT,BAT_BUOC,,CSE702049,2.0,D2,CO:CSE703048,Cách A đã xác nhận: bắt buộc; chọn 3 chỉ áp dụng nhóm tự chọn chuyên ngành
 9.0,3.0,3.0,Tự chọn chuyên ngành 3,O_TU_CHON,CHUYEN_NGANH,,,,,"Vị trí trong lộ trình, không phải học phần | Slot giữ chỗ"
 10.0,4.0,1.0,Thực tập tốt nghiệp,BAT_BUOC,,CSE704067,4.0,E1,PRE:CSE702131,Tham khảo VN: Khớp Thực tập tốt nghiệp
 10.0,4.0,1.0,Lịch sử Đảng Cộng sản Việt Nam,BAT_BUOC,,FFS702005,2.0,A1,CO:FFS702004,Tham khảo VN: Khớp (1.00): Lịch sử Đảng cộng sản Việt Nam

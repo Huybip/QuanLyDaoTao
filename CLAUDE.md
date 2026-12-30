@@ -28,6 +28,7 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 
 ## CHANGELOG (mới nhất ở trên)
 ### 2026-12-30
+- Cập nhật script và CSV CTĐT CNTT K20: thêm mã/tín chỉ dự kiến cho Ngoại ngữ 2, Ngoại ngữ 3, Viết và thuyết trình tiếng Anh, Học máy ứng dụng; xác nhận Cách A cho 5 học phần bắt buộc D2. Dữ liệu còn nháp, chưa chạy trên SQL Server.
 - Khai báo và triển khai `Core.GiangVien` trên service/repository wrappers để `GiangVienController` và `GiangVienService` biên dịch được.
 
 ### 2026-12-23

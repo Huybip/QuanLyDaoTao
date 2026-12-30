@@ -165,10 +165,13 @@ Cần bổ sung:
 
 Đã làm: chương trình riêng theo khóa (0 = dùng chung), nhóm tự chọn theo số môn và tín chỉ, sao chép sang khóa mới. Mã ngành CNTT: 7480201 (đã xác nhận). Tín chỉ tự chọn tối thiểu vẫn đặt theo ngành, chưa theo khóa. Số môn phải chọn của mỗi nhóm do trường nhập, hệ thống không đặt sẵn.
 
-## Nhập chương trình CNTT K20 (Database/Tools/nhap-ctdt/CNTT_K20.sql)
+## Nhập chương trình CNTT K20 ([Database/Tools/nhap-ctdt/CNTT_K20.sql](../Database/Tools/nhap-ctdt/CNTT_K20.sql))
 
-Nguồn là file tham khảo, chưa được trường xác nhận. Nhập 53 học phần, 42 quan hệ học trước (PRE).
-Chưa nhập vì thiếu mã, tín chỉ: Ngoại ngữ 2, Ngoại ngữ 3, Viết và thuyết trình tiếng Anh, Học máy ứng dụng, Các hệ thống thông minh, Lập trình AI, Kiến trúc phần mềm, Thuật toán ứng dụng, An toàn phần mềm, Thương mại điện tử, Công nghệ chuỗi khối, Tối ưu hóa.
+Nguồn là file tham khảo, chưa được trường xác nhận. Script hiện nhập 57 học phần, 42 quan hệ học trước (PRE).
+Đã bổ sung theo yêu cầu người dùng: Ngoại ngữ 2 `FEL703002`, Ngoại ngữ 3 `FEL703003` (mã tăng dần từ Ngoại ngữ 1 `FEL703001`); Viết và thuyết trình tiếng Anh `FEL703004`; Học máy ứng dụng `CSE703066`. Đề xuất 3 tín chỉ cho cả bốn môn (Ngoại ngữ 2/3 theo Ngoại ngữ 1); vẫn là số liệu nháp, cần trường xác nhận.
+Đã xác nhận Cách A: Hệ nhúng, Bảo mật ứng dụng và hệ thống, Giao diện người máy, Ứng dụng phân tán, Quản trị dự án CNTT vẫn bắt buộc; chỉ nhóm tự chọn chuyên ngành yêu cầu chọn 3 môn.
+Chưa nhập vì thiếu mã, tín chỉ: Các hệ thống thông minh, Lập trình AI, Kiến trúc phần mềm, Thuật toán ứng dụng, An toàn phần mềm, Thương mại điện tử, Công nghệ chuỗi khối, Tối ưu hóa.
 Đã xác nhận (người dùng): A đại cương, B cơ sở ngành (học hết); C nhóm tự chọn (chọn 1 trong 4 môn kỹ năng, và học Quản trị học); D chuyên ngành; E đồ án, thực tập; tốt nghiệp 136 tín chỉ.
 Đã xác nhận thêm: CO nhập là chỉ cần học trước (suy từ trả lời có hai loại điều kiện, PRE là phải đạt; cần đối chiếu từng môn); Thị giác máy tính bắt buộc.
-Còn chờ: số môn chuyên ngành phải chọn (đang để 3); bộ môn phụ trách thật; PRE ngoài chương trình: FEL703001 cần FEL704000.
+Còn chờ: bộ môn phụ trách thật; PRE ngoài chương trình: FEL703001 cần FEL704000.
+Lưu ý: các học phần trong script vẫn ở trạng thái nháp `NHAP`; chưa chạy trên SQL Server. Mã và số tín chỉ đề xuất ở trên chưa thay thế xác nhận chính thức của trường.

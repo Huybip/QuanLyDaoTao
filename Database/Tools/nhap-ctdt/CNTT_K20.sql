@@ -22,6 +22,7 @@ INSERT #m VALUES
 (N'CSE703006',N'Cấu trúc dữ liệu và thuật toán',3,N'B1',N'BAT_BUOC',4,NULL),
 (N'CSE703029',N'Lập trình hướng đối tượng',3,N'B1',N'BAT_BUOC',4,NULL),
 (N'FFS702003',N'Kinh tế chính trị Mác – Lênin',2,N'A1',N'BAT_BUOC',4,NULL),
+(N'FEL703002',N'Ngoại ngữ 2',3,N'A1',N'BAT_BUOC',4,NULL),
 (N'CSE703064',N'Phát triển ứng dụng web',3,N'B1',N'BAT_BUOC',5,NULL),
 (N'CSE702017',N'Hệ điều hành',2,N'B1',N'BAT_BUOC',5,NULL),
 (N'CSE703023',N'Kiến trúc máy tính',3,N'B1',N'BAT_BUOC',5,NULL),
@@ -31,7 +32,10 @@ INSERT #m VALUES
 (N'CSE702027',N'Phát triển ứng dụng di động',2,N'D1',N'BAT_BUOC',6,NULL),
 (N'CSE702025',N'Kỹ thuật phần mềm',2,N'B1',N'BAT_BUOC',6,NULL),
 (N'CSE703004',N'An toàn và bảo mật thông tin',3,N'B1',N'BAT_BUOC',6,NULL),
+(N'FEL703003',N'Ngoại ngữ 3',3,N'A1',N'BAT_BUOC',6,NULL),
+(N'FEL703004',N'Viết và thuyết trình tiếng Anh',3,N'A1',N'BAT_BUOC',7,NULL),
 (N'CSE703048',N'Phân tích và thiết kế phần mềm',3,N'D1',N'BAT_BUOC',7,NULL),
+(N'CSE703066',N'Học máy ứng dụng',3,N'D2',N'BAT_BUOC',7,NULL),
 (N'CSE703018',N'Hệ nhúng',3,N'D2',N'BAT_BUOC',7,NULL),
 (N'CSE702131',N'Đồ án cơ sở CNTT',2,N'E1',N'BAT_BUOC',8,NULL),
 (N'CSE702005',N'Bảo mật ứng dụng và hệ thống',2,N'D2',N'BAT_BUOC',8,NULL),
@@ -79,7 +83,7 @@ UPDATE dbo.Nganh SET tin_chi_toi_thieu = 136 WHERE id = @nganh;
 INSERT dbo.HocPhan (ma, ten, bo_mon_id, so_tin_chi, trang_thai)
 SELECT m.ma, m.ten, b.id, m.tc, 'NHAP' FROM #m m JOIN dbo.BoMon b ON b.ma = m.bm WHERE NOT EXISTS (SELECT 1 FROM dbo.HocPhan h WHERE h.ma = m.ma);
 
--- Số môn phải chọn lấy theo số ô tự chọn trong lộ trình (cần trường xác nhận)
+-- Cách A đã xác nhận: chọn 3 áp dụng cho nhóm tự chọn chuyên ngành; 5 môn D2 trong lộ trình vẫn bắt buộc.
 INSERT dbo.NhomTuChon (nganh_id, khoa_hoc, ten, so_mon_toi_thieu, tin_chi_toi_thieu)
 SELECT @nganh, 20, v.ten, v.so, 0 FROM (VALUES (N'Chuyên ngành', 3), (N'Kiến thức bổ trợ', 1)) v(ten, so)
 WHERE NOT EXISTS (SELECT 1 FROM dbo.NhomTuChon n WHERE n.nganh_id = @nganh AND n.khoa_hoc = 20 AND n.ten = v.ten);
