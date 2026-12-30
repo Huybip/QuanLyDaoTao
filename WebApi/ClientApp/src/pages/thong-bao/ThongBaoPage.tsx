@@ -15,7 +15,11 @@ export default function ThongBaoPage({ suaDuoc }: { suaDuoc: boolean }) {
   const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
   const tai = () => Promise.all([api.danhSach(trangThai, kenh).then(setDs), api.trangThai().then(setTt)]).then(() => setLoi(''), baoLoi)
   useEffect(() => { void tai() }, [trangThai, kenh])
-  const xong = (t: string) => { setTin(t); return tai() }
+  const xong = async (thongDiep: string) => {
+    setLoi('')
+    await tai()
+    setTin(thongDiep)
+  }
   const dem = (kenh: string, k: string) => tt?.dem.find(d => d.kenh === kenh && d.trang_thai === k)?.so ?? 0
 
   return <>
@@ -26,14 +30,14 @@ export default function ThongBaoPage({ suaDuoc }: { suaDuoc: boolean }) {
       <li>SMS: <strong>chưa có nhà cung cấp</strong>. Chờ gửi {dem('SMS', 'CHO')}, đã gửi {dem('SMS', 'DA_GUI')}, lỗi {dem('SMS', 'LOI')}, bỏ qua {dem('SMS', 'BO_QUA')}</li>
       <li>Tự động quét và gửi: <strong>{tt.tu_dong ? 'đang bật' : 'đang tắt (đặt ESSOFT_THONG_BAO_TU_DONG=1)'}</strong></li>
     </ul>}
-    {tin && <p role="status">{tin}</p>}
+    {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
     <p className="cong-cu">
       <label>Trạng thái <select value={trangThai} onChange={e => setTrangThai(e.target.value)}><option value="">Tất cả</option>{Object.entries(TT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <label>Kênh <select value={kenh} onChange={e => setKenh(e.target.value)}><option value="">Tất cả</option><option value="EMAIL">Email</option><option value="SMS">SMS</option></select></label>
       {suaDuoc && <>
-        <button onClick={() => api.quet().then(r => xong(`Đã tạo ${r.so_moi} thông báo mới.`), baoLoi)}>Quét tạo thông báo ngay</button>
-        <button disabled={!tt?.email_cau_hinh} onClick={() => api.guiNgay().then(r => xong(`Đã xử lý ${r.so_da_xu_ly} thông báo.`), baoLoi)}>Gửi ngay một lô</button></>}
+        <button onClick={() => api.quet().then(r => xong(`Quét thông báo thành công, tạo ${r.so_moi} thông báo mới.`), baoLoi)}>Quét tạo thông báo ngay</button>
+        <button disabled={!tt?.email_cau_hinh} onClick={() => api.guiNgay().then(r => xong(`Xử lý lô thông báo thành công (${r.so_da_xu_ly} thông báo).`), baoLoi)}>Gửi ngay một lô</button></>}
     </p>
     <div className="khoi cuon"><table>
       <thead><tr><th>Tạo lúc</th><th>Loại</th><th>Kênh</th><th>Người nhận</th><th>Địa chỉ</th><th>Trạng thái</th><th>Thử</th><th>Lỗi</th><th /></tr></thead>
@@ -41,7 +45,7 @@ export default function ThongBaoPage({ suaDuoc }: { suaDuoc: boolean }) {
         <tr><td>{new Date(b.created_time).toLocaleString('vi-VN')}</td><td>{LOAI[b.loai] ?? b.loai}</td><td>{b.kenh}</td><td>{b.nguoi_nhan}</td><td>{b.dia_chi}</td>
           <td>{TT[b.trang_thai]}</td><td>{b.so_lan_thu}</td><td>{b.loi}</td>
           <td><button onClick={() => setMo(mo === b.id ? null : b.id)}>Nội dung</button>
-            {suaDuoc && (b.trang_thai === 'LOI' || b.trang_thai === 'BO_QUA') && <button onClick={() => api.guiLai(b.id).then(() => xong('Đã đưa lại vào hàng đợi.'), baoLoi)}>Gửi lại</button>}</td></tr>
+            {suaDuoc && (b.trang_thai === 'LOI' || b.trang_thai === 'BO_QUA') && <button onClick={() => api.guiLai(b.id).then(() => xong('Đưa thông báo trở lại hàng đợi thành công.'), baoLoi)}>Gửi lại</button>}</td></tr>
         {mo === b.id && <tr><td colSpan={9}><strong>{b.tieu_de}</strong><br />{b.noi_dung}</td></tr>}</Fragment>)}
         {!ds.length && <tr><td colSpan={9}>Chưa có thông báo.</td></tr>}</tbody></table></div>
   </>

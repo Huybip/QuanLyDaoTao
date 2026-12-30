@@ -7,6 +7,8 @@ namespace Repository.Core;
 
 public class TongQuanRepository : BaseRepository, ITongQuanRepository
 {
+    private const int DashboardCommandTimeoutSeconds = 60;
+
     public TongQuanRepository(IDbConnectionQuery dbConnection) : base(dbConnection)
     {
     }
@@ -16,6 +18,6 @@ public class TongQuanRepository : BaseRepository, ITongQuanRepository
         var p = new DynamicParameters();
         p.Add("@hoc_ky", string.IsNullOrWhiteSpace(hocKy) ? null : hocKy.Trim());
         p.Add("@tk", tk);
-        return _dbConnection.SelectFirstOrDefaultAsync<string>("TongQuan_select", p);
+        return _dbConnection.SelectFirstOrDefaultAsync<string>("TongQuan_select", p, DashboardCommandTimeoutSeconds);
     }
 }

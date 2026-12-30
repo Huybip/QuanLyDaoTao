@@ -15,9 +15,15 @@ export default function DaoTaoPage({ ma, quyen }: { ma: keyof typeof CAU_HINH; q
   const [lc, setLc] = useState<LuaChon[]>([])
   const [sua, setSua] = useState<Partial<Dong> | null>(null)
   const [loi, setLoi] = useState('')
-  const baoLoi = (e: Error) => setLoi(e.message)
+  const [tin, setTin] = useState('')
+  const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
   const tai = () => daoTaoApi.danhSach(c.loai).then(setDs, baoLoi)
   useEffect(() => { void tai(); if (suaDuoc) daoTaoApi.luaChon(c.loai).then(setLc, baoLoi) }, [])
+  const xong = async (thongDiep: string) => {
+    setLoi('')
+    await tai()
+    setTin(thongDiep)
+  }
 
   function luu(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -26,7 +32,11 @@ export default function DaoTaoPage({ ma, quyen }: { ma: keyof typeof CAU_HINH; q
     daoTaoApi.luu(c.loai, {
       id: sua?.id ?? 0, ma: chu('ma'), ten: chu('ten'), cha_id: Number(f.get('cha_id')),
       so: Number(f.get('so')) || null, hoc_ky: chu('hoc_ky'), giang_vien_id: Number(f.get('gv')) || null,
-    }).then(() => { setSua(null); setLoi(''); return tai() }, baoLoi)
+    }).then(() => {
+      const thongDiep = sua?.id ? `Cập nhật ${c.ten.toLowerCase()} thành công.` : `Tạo ${c.ten.toLowerCase()} thành công.`
+      setSua(null)
+      return xong(thongDiep)
+    }, baoLoi)
   }
 
   return <>
@@ -35,6 +45,7 @@ export default function DaoTaoPage({ ma, quyen }: { ma: keyof typeof CAU_HINH; q
       {suaDuoc && <button onClick={() => setSua({})}>Thêm</button>}
       {quyen.includes('DAO_TAO_XUAT') && <a href={`/api/dao-tao/${c.loai}/xuat`} download>Xuất CSV</a>}
     </p>
+    {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
     {sua && <form key={sua.id ?? 0} className="khoi bieu-mau" onSubmit={luu}>
       <label>Mã<input name="ma" required maxLength={20} defaultValue={sua.ma} /></label>
@@ -54,7 +65,7 @@ export default function DaoTaoPage({ ma, quyen }: { ma: keyof typeof CAU_HINH; q
           {lop && <><td>{d.hoc_ky}</td><td>{d.ten_giang_vien ?? 'Chưa phân công'}</td></>}
           {ma === 'HOC_PHAN' && <td>{d.trang_thai === 'DA_DUYET' ? 'Đã duyệt' : 'Chờ duyệt'}</td>}
           <td>{suaDuoc && <button onClick={() => setSua(d)}>Sửa</button>}
-            {d.trang_thai === 'NHAP' && quyen.includes('HOC_PHAN_DUYET') && <button onClick={() => daoTaoApi.duyet(d.id).then(tai, baoLoi)}>Duyệt</button>}</td></tr>)}
+            {d.trang_thai === 'NHAP' && quyen.includes('HOC_PHAN_DUYET') && <button onClick={() => daoTaoApi.duyet(d.id).then(() => xong('Duyệt học phần thành công.'), baoLoi)}>Duyệt</button>}</td></tr>)}
         {!ds.length && <tr><td colSpan={8}>Chưa có dữ liệu trong phạm vi của bạn.</td></tr>}
       </tbody>
     </table></div>

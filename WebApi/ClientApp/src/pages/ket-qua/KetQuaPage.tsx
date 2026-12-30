@@ -19,9 +19,10 @@ export default function KetQuaPage({ quyen }: { quyen: string[] }) {
   const [mo, setMo] = useState<DiemLop | null>(null)
   const [hocKyLoc, setHocKyLoc] = useState('ALL')
   const [tuKhoa, setTuKhoa] = useState('')
+  const [tin, setTin] = useState('')
   const [loi, setLoi] = useState('')
 
-  const baoLoi = (e: Error) => setLoi(e.message)
+  const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
 
   async function taiBangDiem() {
     const r = await fetch('/api/hoc-vu/bang-diem')
@@ -88,8 +89,9 @@ export default function KetQuaPage({ quyen }: { quyen: string[] }) {
       <ChiTiet
         lop={lop.find(l => l.id === mo.id) ?? mo}
         quyen={quyen}
-        dong={() => {
+        dong={thongDiep => {
           setMo(null)
+          setTin(thongDiep ?? '')
           void tai()
         }}
         lamMoi={tai}
@@ -102,6 +104,7 @@ export default function KetQuaPage({ quyen }: { quyen: string[] }) {
       <div className="kq-dau">
         <div>
           <h1>Kết quả học tập</h1>
+          {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
           <p>{sv ? `Ngành ${sv.ten_nganh} (K${sv.khoa_hoc}) · Lớp ${sv.ma_lop}` : 'Tổng hợp điểm số, GPA và kết quả rèn luyện học tập'}</p>
         </div>
         {cuaToi.length > 0 && (
@@ -332,34 +335,37 @@ export default function KetQuaPage({ quyen }: { quyen: string[] }) {
   )
 }
 
-function ChiTiet({ lop, quyen, dong, lamMoi }: { lop: DiemLop; quyen: string[]; dong: () => void; lamMoi: () => Promise<unknown> }) {
+function ChiTiet({ lop, quyen, dong, lamMoi }: { lop: DiemLop; quyen: string[]; dong: (thongDiep?: string) => void; lamMoi: () => Promise<unknown> }) {
   const [ds, setDs] = useState<DiemDong[]>([])
+  const [tin, setTin] = useState('')
   const [loi, setLoi] = useState('')
   const nhap = lop.la_giang_vien && lop.trang_thai_diem === 'NHAP' && quyen.includes('DIEM_NHAP')
   const duyet = lop.trang_thai_diem === 'CHO_DUYET' && quyen.includes('DIEM_DUYET')
-  const baoLoi = (e: Error) => setLoi(e.message)
+  const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
   const tai = () => diemApi.chiTiet(lop.id).then(setDs, baoLoi)
   useEffect(() => { void tai() }, [])
   const sua = (id: number, k: 'diem_cc' | 'diem_gk' | 'diem_ck', v: string) =>
     setDs(ds.map(d => d.dang_ky_id === id ? { ...d, [k]: v === '' ? null : Number(v) } : d))
   const luu = () => diemApi.luu(lop.id, ds.map(d => ({ id: d.dang_ky_id, cc: d.diem_cc, gk: d.diem_gk, ck: d.diem_ck })))
-  const chay = (viec: () => Promise<void>, ve = false) => viec().then(async () => {
+  const chay = (viec: () => Promise<void>, thongDiep: string, ve = false) => viec().then(async () => {
     setLoi('')
-    if (ve) { dong(); return }
+    if (ve) { dong(thongDiep); return }
     await Promise.all([lamMoi(), tai()])
+    setTin(thongDiep)
   }, baoLoi)
 
   return <>
     <h1>{lop.ma} - {lop.ten}</h1>
     <p>Học kỳ {lop.hoc_ky}. Trạng thái: <strong>{TRANG_THAI[lop.trang_thai_diem]}</strong>. Trọng số chuyên cần - giữa kỳ - cuối kỳ: {lop.trong_so_cc}-{lop.trong_so_gk}-{lop.trong_so_ck}.</p>
+    {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
     <p className="cong-cu">
-      <button onClick={dong}>Quay lại</button>
-      {nhap && KIEU.map(([a, b, c]) => <button key={`${a}${b}`} onClick={() => chay(() => diemApi.trongSo(lop.id, a, b, c))}>Trọng số {a}-{b}-{c}</button>)}
-      {nhap && <button onClick={() => chay(luu)}>Lưu điểm</button>}
-      {nhap && <button onClick={() => confirm('Gửi duyệt sẽ khóa việc sửa điểm. Tiếp tục?') && chay(async () => { await luu(); await diemApi.guiDuyet(lop.id) })}>Lưu và gửi duyệt</button>}
-      {duyet && <button onClick={() => chay(() => diemApi.duyet(lop.id), true)}>Phê duyệt và công bố</button>}
-      {duyet && <button onClick={() => chay(() => diemApi.traLai(lop.id), true)}>Trả lại</button>}
+      <button onClick={() => dong()}>Quay lại</button>
+      {nhap && KIEU.map(([a, b, c]) => <button key={`${a}${b}`} onClick={() => chay(() => diemApi.trongSo(lop.id, a, b, c), 'Cập nhật trọng số điểm thành công.')}>Trọng số {a}-{b}-{c}</button>)}
+      {nhap && <button onClick={() => chay(luu, 'Lưu điểm thành công.')}>Lưu điểm</button>}
+      {nhap && <button onClick={() => confirm('Gửi duyệt sẽ khóa việc sửa điểm. Tiếp tục?') && chay(async () => { await luu(); await diemApi.guiDuyet(lop.id) }, 'Lưu điểm và gửi duyệt thành công.')}>Lưu và gửi duyệt</button>}
+      {duyet && <button onClick={() => chay(() => diemApi.duyet(lop.id), 'Phê duyệt và công bố điểm thành công.', true)}>Phê duyệt và công bố</button>}
+      {duyet && <button onClick={() => chay(() => diemApi.traLai(lop.id), 'Trả lại bảng điểm thành công.', true)}>Trả lại</button>}
     </p>
     <div className="khoi cuon"><table>
       <thead><tr><th>Mã sinh viên</th><th>Họ tên</th><th>Chuyên cần</th><th>Giữa kỳ</th><th>Cuối kỳ</th><th>Tổng kết (10)</th><th>Điểm chữ</th><th>Hệ 4</th></tr></thead>

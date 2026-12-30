@@ -95,7 +95,7 @@ function CuaToi({ vnpayReturned }: { vnpayReturned: boolean }) {
     </div>
 
     {loi && <p role="alert">{loi}</p>}
-    {tin && <p role="status">{tin}</p>}
+    {tin && <p className="tc-thong-bao" role="status">{tin}</p>}
     {chan && <p role="alert">Bạn đang nợ quá hạn {chan.so_ngay_qua_han} ngày ({tien(chan.so_tien_no)}, học kỳ {chan.hoc_ky}).{chan.chan_dang_ky ? ' Chưa đăng ký tín chỉ mới được.' : ''}{chan.chan_bang_diem ? ' Chưa tải được bảng điểm.' : ''} Hãy đóng học phí hoặc liên hệ Phòng Tài chính.</p>}
 
     <div className="tc-kpi-luoi">
@@ -245,29 +245,33 @@ function QuanLy() {
   const taiKhac = () => Promise.all([api.donGia().then(setDonGia), api.mienGiam().then(setMienGiam)]).catch(baoLoi)
   useEffect(() => { api.hocKy().then(k => { setHocKy(k); setChon(k[0] ?? '') }, baoLoi); api.luaChon().then(setNganh, baoLoi); void taiKhac() }, [])
   useEffect(() => { void taiPhieu() }, [chon, tuKhoa])
-  const xong = (t = '') => { setLoi(''); setTin(t); return Promise.all([taiPhieu(), taiKhac()]) }
+  const xong = async (t = '') => {
+    setLoi('')
+    await Promise.all([taiPhieu(), taiKhac()])
+    setTin(t)
+  }
 
   function lap(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const han = String(new FormData(e.currentTarget).get('han') ?? '')
-    api.lap(chon, han || null).then(k => xong(`Lập mới ${k.so_moi}, cập nhật ${k.so_cap_nhat}, giữ nguyên vì đã có thanh toán ${k.so_bo_qua}${k.so_thieu_don_gia ? `, bỏ qua vì thiếu đơn giá ${k.so_thieu_don_gia}` : ''}.`), baoLoi)
+    api.lap(chon, han || null).then(k => xong(`Lập học phí thành công: tạo mới ${k.so_moi}, cập nhật ${k.so_cap_nhat}, giữ nguyên vì đã có thanh toán ${k.so_bo_qua}${k.so_thieu_don_gia ? `, bỏ qua vì thiếu đơn giá ${k.so_thieu_don_gia}` : ''}.`), baoLoi)
   }
   function ghi(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    api.thanhToan(thu!.id, Number(f.get('so_tien')), String(f.get('hinh_thuc')), String(f.get('ma_gd') ?? '') || null).then(() => { setThu(null); return xong('Đã ghi nhận thanh toán.') }, baoLoi)
+    api.thanhToan(thu!.id, Number(f.get('so_tien')), String(f.get('hinh_thuc')), String(f.get('ma_gd') ?? '') || null).then(() => { setThu(null); return xong('Ghi nhận thanh toán thành công.') }, baoLoi)
   }
   function luuDonGia(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
     const f = new FormData(form)
-    api.luuDonGia({ id: 0, nganh_id: Number(f.get('nganh')) || null, khoa_hoc: Number(f.get('khoa')) || null, don_gia: Number(f.get('gia')) }).then(() => { form.reset(); return xong('Đã lưu đơn giá. Lập lại học phí để áp dụng.') }, baoLoi)
+    api.luuDonGia({ id: 0, nganh_id: Number(f.get('nganh')) || null, khoa_hoc: Number(f.get('khoa')) || null, don_gia: Number(f.get('gia')) }).then(() => { form.reset(); return xong('Tạo đơn giá thành công. Lập lại học phí để áp dụng.') }, baoLoi)
   }
   function luuMienGiam(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
     const f = new FormData(form)
-    api.luuMienGiam({ loai: String(f.get('loai')), ma_sv: String(f.get('ma_sv')), hoc_ky: String(f.get('hk') ?? '') || null, phan_tram: Number(f.get('pt')), ly_do: String(f.get('ly_do')) }).then(() => { form.reset(); return xong('Đã thêm miễn giảm. Lập lại học phí để áp dụng.') }, baoLoi)
+    api.luuMienGiam({ loai: String(f.get('loai')), ma_sv: String(f.get('ma_sv')), hoc_ky: String(f.get('hk') ?? '') || null, phan_tram: Number(f.get('pt')), ly_do: String(f.get('ly_do')) }).then(() => { form.reset(); return xong('Thêm miễn giảm thành công. Lập lại học phí để áp dụng.') }, baoLoi)
   }
 
   return <>
@@ -279,7 +283,7 @@ function QuanLy() {
       <button onClick={() => setTab('don_gia')} disabled={tab === 'don_gia'}>Đơn giá tín chỉ</button>
       <button onClick={() => setTab('mien_giam')} disabled={tab === 'mien_giam'}>Miễn giảm</button>
     </p>
-    {tin && <p role="status">{tin}</p>}
+    {tin && <p className="tc-thong-bao" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
     {tab === 'phieu' && <>
       <p className="cong-cu">
@@ -292,7 +296,7 @@ function QuanLy() {
       </form>
       {thu && <form key={thu.id} className="khoi bieu-mau" onSubmit={ghi}>
         <h2>Ghi thanh toán: {thu.ma_sv} - {thu.ho_ten}, còn nợ {tien(thu.con_no)}</h2>
-        <label>Số tiền<input name="so_tien" type="number" min={1} max={thu.con_no} step={1000} required defaultValue={thu.con_no} /></label>
+        <label>Số tiền<input name="so_tien" type="number" min={1} max={thu.con_no} step={1} required defaultValue={thu.con_no} /></label>
         <label>Hình thức<select name="hinh_thuc"><option value="TIEN_MAT">Tiền mặt</option><option value="CHUYEN_KHOAN">Chuyển khoản</option></select></label>
         <label>Mã giao dịch (chuyển khoản, không được trùng)<input name="ma_gd" maxLength={50} /></label>
         <p><button>Ghi nhận</button> <button type="button" onClick={() => setThu(null)}>Hủy</button></p>
@@ -323,7 +327,7 @@ function QuanLy() {
       </form>
       <div className="khoi cuon"><table><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Học kỳ</th><th>Miễn giảm</th><th>Lý do</th><th /></tr></thead>
         <tbody>{mienGiam.map(m => <tr key={m.id}><td>{m.ma_sv}</td><td>{m.ho_ten}</td><td>{m.hoc_ky ?? 'Mọi học kỳ'}</td><td>{m.phan_tram}%{m.loai === 'NHA_NUOC' ? ' (Nhà nước, không trừ)' : ''}</td><td>{m.ly_do}</td>
-          <td><button onClick={() => confirm('Xóa khoản miễn giảm này?') && api.xoaMienGiam(m.id).then(() => xong('Đã xóa. Lập lại học phí để áp dụng.'), baoLoi)}>Xóa</button></td></tr>)}</tbody></table></div>
+          <td><button onClick={() => confirm('Xóa khoản miễn giảm này?') && api.xoaMienGiam(m.id).then(() => xong('Xóa miễn giảm thành công. Lập lại học phí để áp dụng.'), baoLoi)}>Xóa</button></td></tr>)}</tbody></table></div>
     </>}
   </>
 }
@@ -339,11 +343,11 @@ function GiaoDichOnlineTab() {
   useEffect(() => { void tai() }, [loc])
   return <>
     <p>Giao dịch "Cần xử lý" là cổng đã thu tiền nhưng phiếu không còn nợ để ghi (ví dụ đã đóng bằng cách khác): cần hoàn tiền cho sinh viên.</p>
-    {tin && <p role="status">{tin}</p>}
+    {tin && <p className="tc-thong-bao" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
     <p className="cong-cu">
       <label>Trạng thái <select value={loc} onChange={e => setLoc(e.target.value)}><option value="">Tất cả</option>{Object.entries(TT_GD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-      <button onClick={() => api.hetHan().then(r => { setTin(`Đã đóng ${r.so_giao_dich} giao dịch chờ quá 15 phút.`); return tai() }, (e: Error) => setLoi(e.message))}>Đóng giao dịch chờ quá 15 phút</button>
+      <button onClick={() => api.hetHan().then(r => { setTin(`Đóng giao dịch thành công: đã đóng ${r.so_giao_dich} giao dịch chờ quá 15 phút.`); return tai() }, (e: Error) => setLoi(e.message))}>Đóng giao dịch chờ quá 15 phút</button>
     </p>
     <div className="khoi cuon"><table>
       <thead><tr><th>Mã giao dịch</th><th>Mã SV</th><th>Họ tên</th><th>Học kỳ</th><th>Số tiền</th><th>Cổng</th><th>Trạng thái</th><th>Tạo lúc</th><th>Mã của cổng</th></tr></thead>
@@ -363,18 +367,18 @@ function ChanTab() {
   const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
   const tai = () => Promise.all([api.biChan().then(setChan), api.mienTru().then(setMt)]).catch(baoLoi)
   useEffect(() => { void tai() }, [])
-  const xong = (t: string) => { setLoi(''); setTin(t); return tai() }
+  const xong = async (t: string) => { setLoi(''); await tai(); setTin(t) }
 
   function them(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
     const f = new FormData(form)
-    api.luuMienTru({ ma_sv: String(f.get('ma_sv')), den_ngay: String(f.get('den')), ly_do: String(f.get('ly_do')) }).then(() => { form.reset(); return xong('Đã miễn trừ tạm thời.') }, baoLoi)
+    api.luuMienTru({ ma_sv: String(f.get('ma_sv')), den_ngay: String(f.get('den')), ly_do: String(f.get('ly_do')) }).then(() => { form.reset(); return xong('Cấp miễn trừ thành công.') }, baoLoi)
   }
 
   return <>
     <p>Quy tắc mặc định: có phiếu còn nợ từ 100.000 đ trở lên và quá hạn từ 7 ngày thì chặn đăng ký tín chỉ mới và tải bảng điểm. Sửa ở bảng <code>sys_cau_hinh_hoc_vu</code> (các mục <code>cong_no_chan_...</code>).</p>
-    {tin && <p role="status">{tin}</p>}
+    {tin && <p className="tc-thong-bao" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
     <form className="khoi bieu-mau" onSubmit={them}>
       <h2>Miễn trừ tạm thời (ví dụ cho gia hạn đóng)</h2>
@@ -390,6 +394,6 @@ function ChanTab() {
     <div className="khoi cuon"><h2>Miễn trừ đã cấp</h2><table>
       <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Đến ngày</th><th>Lý do</th><th /></tr></thead>
       <tbody>{mt.map(m => <tr key={m.id}><td>{m.ma_sv}</td><td>{m.ho_ten}</td><td>{ngayVn(m.den_ngay)}</td><td>{m.ly_do}</td>
-        <td><button onClick={() => confirm('Thu hồi miễn trừ này?') && api.xoaMienTru(m.id).then(() => xong('Đã thu hồi.'), baoLoi)}>Thu hồi</button></td></tr>)}</tbody></table></div>
+        <td><button onClick={() => confirm('Thu hồi miễn trừ này?') && api.xoaMienTru(m.id).then(() => xong('Thu hồi miễn trừ thành công.'), baoLoi)}>Thu hồi</button></td></tr>)}</tbody></table></div>
   </>
 }

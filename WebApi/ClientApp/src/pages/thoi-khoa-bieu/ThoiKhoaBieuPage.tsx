@@ -38,6 +38,7 @@ export default function ThoiKhoaBieuPage({ suaDuoc }: { suaDuoc: boolean }) {
   const [lop, setLop] = useState<LuaChon[]>([])
   const [phong, setPhong] = useState<Phong[]>([])
   const [loi, setLoi] = useState('')
+  const [tin, setTin] = useState('')
   const [tab, setTab] = useState<'lich' | 'phong'>('lich')
   const [cheDo, setCheDo] = useState<'ngay' | 'tuan' | 'bang'>('tuan')
   const [hocKyChon, setHocKyChon] = useState('')
@@ -47,7 +48,7 @@ export default function ThoiKhoaBieuPage({ suaDuoc }: { suaDuoc: boolean }) {
   const [ngayChon, setNgayChon] = useState(() => thuTrongTuan(new Date()))
   const [suaPhong, setSuaPhong] = useState<Partial<Phong> | null>(null)
 
-  const baoLoi = (e: Error) => setLoi(e.message)
+  const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
   const tai = () =>
     Promise.all([
       api.lich().then(setDs),
@@ -60,23 +61,29 @@ export default function ThoiKhoaBieuPage({ suaDuoc }: { suaDuoc: boolean }) {
     void tai()
   }, [])
 
-  const xong = () => {
+  const xong = async (thongDiep: string) => {
     setLoi('')
-    return tai()
+    await tai()
+    setTin(thongDiep)
   }
 
   function luu(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     const so = (k: string) => Number(f.get(k))
-    api.luu({ id: 0, lop_id: so('lop'), thu: so('thu'), tiet_bat_dau: so('tiet'), so_tiet: so('so_tiet'), phong_id: so('phong') }).then(xong, baoLoi)
+    api.luu({ id: 0, lop_id: so('lop'), thu: so('thu'), tiet_bat_dau: so('tiet'), so_tiet: so('so_tiet'), phong_id: so('phong') })
+      .then(() => xong('Tạo lịch học thành công.'), baoLoi)
   }
 
   function luuPhong(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     api.luuPhong({ id: suaPhong?.id ?? 0, ma: String(f.get('ma')), ten: String(f.get('ten')), suc_chua: Number(f.get('suc_chua')) })
-      .then(() => { setSuaPhong(null); return xong() }, baoLoi)
+      .then(() => {
+        const thongDiep = suaPhong?.id ? 'Cập nhật phòng học thành công.' : 'Tạo phòng học thành công.'
+        setSuaPhong(null)
+        return xong(thongDiep)
+      }, baoLoi)
   }
 
   const kyList = useMemo(() => [...new Set(ds.map(d => d.hoc_ky))], [ds])
@@ -138,6 +145,7 @@ export default function ThoiKhoaBieuPage({ suaDuoc }: { suaDuoc: boolean }) {
       </div>
 
       {loi && <p role="alert">{loi}</p>}
+      {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
 
       {suaDuoc && (
         <p className="cong-cu">
@@ -389,7 +397,7 @@ export default function ThoiKhoaBieuPage({ suaDuoc }: { suaDuoc: boolean }) {
                         <td>{d.giang_vien ?? 'Chưa phân công'}</td>
                         {suaDuoc && (
                           <td>
-                            <button onClick={() => confirm('Xóa buổi học này?') && api.xoa(d.id).then(xong, baoLoi)}>Xóa</button>
+                            <button onClick={() => confirm('Xóa buổi học này?') && api.xoa(d.id).then(() => xong('Xóa buổi học thành công.'), baoLoi)}>Xóa</button>
                           </td>
                         )}
                       </tr>

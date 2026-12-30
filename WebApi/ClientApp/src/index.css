@@ -51,6 +51,7 @@ nav.thu-gon .tro-ly-thu-gon{display:flex}
 .nut-dang-xuat:hover{background:#f8fafc;border-color:#cbd5e1}
 
 main{flex:1;min-height:0;overflow-y:auto;padding:20px 24px}h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 10px}
+.thong-bao-thanh-cong{margin:0 0 14px;padding:11px 14px;border:1px solid #86efac;border-radius:8px;background:#f0fdf4;color:#166534;font-size:13px;font-weight:600}
 .tieu-de{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:12px}
 .the{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px}
 .the div{border:1px solid;border-radius:8px;padding:16px}.the b{display:block;font-size:28px}

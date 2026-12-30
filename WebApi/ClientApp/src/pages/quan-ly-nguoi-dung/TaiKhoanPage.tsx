@@ -13,13 +13,15 @@ export default function TaiKhoanPage() {
   const [vaiTro, setVaiTro] = useState<VaiTro[]>([])
   const [sua, setSua] = useState<TaiKhoan | null>(null)
   const [loi, setLoi] = useState('')
+  const [tin, setTin] = useState('')
   const [dangLuu, setDangLuu] = useState(false)
   const [donVi, setDonVi] = useState<DonVi[]>([])
+  const baoLoi = (e: unknown) => { setTin(''); setLoi(thongBao(e)) }
   useEffect(() => { donViApi.danhSach().then(setDonVi, e => setLoi(thongBao(e))) }, [])
   const gan = (id: number, v: string) => {
     const [loai, ma] = v.split(':')
     donViApi.gan({ tai_khoan_id: id, khoa_id: loai === 'KHOA' ? Number(ma) : null, bo_mon_id: loai === 'BO_MON' ? Number(ma) : null })
-      .then(tai, e => setLoi(thongBao(e)))
+      .then(async () => { setLoi(''); await tai(); setTin('Gán đơn vị cho tài khoản thành công.') }, baoLoi)
   }
 
   const tai = useCallback(() => taiKhoanApi.danhSach(tuKhoa, trang).then(
@@ -27,7 +29,7 @@ export default function TaiKhoanPage() {
   useEffect(() => { void tai() }, [tai])
   useEffect(() => { taiKhoanApi.vaiTro().then(setVaiTro, e => setLoi(thongBao(e))) }, [])
 
-  const mo = (t: TaiKhoan | null) => { setSua(t); setLoi('') }
+  const mo = (t: TaiKhoan | null) => { setSua(t); setTin(''); setLoi('') }
   const ten = (ma: string) => vaiTro.find(v => v.ma === ma)?.ten ?? ma
 
   async function luu(e: FormEvent<HTMLFormElement>) {
@@ -40,9 +42,11 @@ export default function TaiKhoanPage() {
         ho_ten: String(f.get('ho_ten')), email: String(f.get('email') ?? '') || null, so_dien_thoai: String(f.get('sdt') ?? '') || null, mat_khau: String(f.get('mat_khau')) || undefined,
         vai_tro: f.getAll('vai_tro').map(String), bi_khoa: f.has('bi_khoa'),
       })
+      const thongDiep = sua!.id ? 'Cập nhật tài khoản thành công.' : 'Tạo tài khoản thành công.'
       mo(null)
       await tai()
-    } catch (err) { setLoi(thongBao(err)) }
+      setTin(thongDiep)
+    } catch (err) { baoLoi(err) }
     setDangLuu(false)
   }
 
@@ -52,6 +56,7 @@ export default function TaiKhoanPage() {
       <input aria-label="Tìm tài khoản" placeholder="Tìm theo tên đăng nhập, họ tên" value={tuKhoa} onChange={e => { setTuKhoa(e.target.value); setTrang(0) }} />
       <button onClick={() => mo(MOI)}>Thêm tài khoản</button>
     </p>
+    {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
     {sua && <form key={sua.id} className="khoi bieu-mau" onSubmit={luu}>
       <h2>{sua.id ? `Sửa: ${sua.ten_dang_nhap}` : 'Tài khoản mới'}</h2>

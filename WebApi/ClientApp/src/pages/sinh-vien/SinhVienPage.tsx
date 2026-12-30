@@ -12,26 +12,35 @@ export function SinhVienPage({ suaDuoc }: { suaDuoc: boolean }) {
   const [tuKhoa, setTuKhoa] = useState('')
   const [suaSv, setSuaSv] = useState<Partial<SinhVien> | null>(null)
   const [suaLop, setSuaLop] = useState<Partial<Lop> | null>(null)
+  const [tin, setTin] = useState('')
   const [loi, setLoi] = useState('')
-  const baoLoi = (e: Error) => setLoi(e.message)
+  const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
   const taiLop = () => api.lop().then(setLop, baoLoi)
   const taiSv = () => api.danhSach(tuKhoa).then(setSv, baoLoi)
   const taiLc = () => suaDuoc ? api.luaChon().then(setLc, baoLoi) : Promise.resolve()
   useEffect(() => { void taiLop(); void taiLc() }, [])
   useEffect(() => { void taiSv() }, [tuKhoa])
   const nhom = (n: string) => lc.filter(x => x.nhom === n)
-  const xong = () => { setLoi(''); setSuaSv(null); setSuaLop(null); return Promise.all([taiLop(), taiSv(), taiLc()]) }
+  const xong = async (thongDiep: string) => {
+    setLoi('')
+    setSuaSv(null)
+    setSuaLop(null)
+    await Promise.all([taiLop(), taiSv(), taiLc()])
+    setTin(thongDiep)
+  }
 
   function luuSv(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    api.luu({ id: suaSv?.id ?? 0, tai_khoan_id: Number(f.get('tk') ?? suaSv?.tai_khoan_id), ma_sv: String(f.get('ma_sv')), lop_id: Number(f.get('lop')), trang_thai: String(f.get('tt')) }).then(xong, baoLoi)
+    api.luu({ id: suaSv?.id ?? 0, tai_khoan_id: Number(f.get('tk') ?? suaSv?.tai_khoan_id), ma_sv: String(f.get('ma_sv')), lop_id: Number(f.get('lop')), trang_thai: String(f.get('tt')) })
+      .then(() => xong(suaSv?.id ? 'Cập nhật hồ sơ sinh viên thành công.' : 'Tạo hồ sơ sinh viên thành công.'), baoLoi)
   }
 
   function luuLop(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    api.luuLop({ id: suaLop?.id ?? 0, ma: String(f.get('ma')), ten: String(f.get('ten')), nganh_id: Number(f.get('nganh')), khoa_hoc: Number(f.get('khoa')), co_van_id: Number(f.get('cv')) || null }).then(xong, baoLoi)
+    api.luuLop({ id: suaLop?.id ?? 0, ma: String(f.get('ma')), ten: String(f.get('ten')), nganh_id: Number(f.get('nganh')), khoa_hoc: Number(f.get('khoa')), co_van_id: Number(f.get('cv')) || null })
+      .then(() => xong(suaLop?.id ? 'Cập nhật lớp hành chính thành công.' : 'Tạo lớp hành chính thành công.'), baoLoi)
   }
 
   return <>
@@ -40,6 +49,7 @@ export function SinhVienPage({ suaDuoc }: { suaDuoc: boolean }) {
       <button onClick={() => setTab('sv')} disabled={tab === 'sv'}>Sinh viên</button>
       <button onClick={() => setTab('lop')} disabled={tab === 'lop'}>Lớp hành chính</button>
     </p>
+    {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
     {tab === 'sv' && <>
       <p className="cong-cu">

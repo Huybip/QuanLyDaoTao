@@ -25,4 +25,7 @@ public interface IDbConnectionQuery
 
     Task<T?> SelectFirstOrDefaultAsync<T>(string StoreProcedureName, DynamicParameters? param,
         string ConnectionName = "DefaultConnection");
+
+    Task<T?> SelectFirstOrDefaultAsync<T>(string StoreProcedureName, DynamicParameters? param,
+        int commandTimeoutSeconds, string ConnectionName = "DefaultConnection");
 }

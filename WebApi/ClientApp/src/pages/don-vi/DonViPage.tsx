@@ -3,8 +3,10 @@ import { donViApi, type DonVi, type NhatKy } from '../../api/donViApi'
 
 export function DonViPage({ suaDuoc }: { suaDuoc: boolean }) {
   const [ds, setDs] = useState<DonVi[]>([])
+  const [tin, setTin] = useState('')
   const [loi, setLoi] = useState('')
-  const tai = () => donViApi.danhSach().then(setDs, (e: Error) => setLoi(e.message))
+  const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
+  const tai = () => donViApi.danhSach().then(setDs, baoLoi)
   useEffect(() => { void tai() }, [])
 
   async function them(e: FormEvent<HTMLFormElement>) {
@@ -17,11 +19,13 @@ export function DonViPage({ suaDuoc }: { suaDuoc: boolean }) {
       form.reset()
       setLoi('')
       await tai()
-    } catch (err) { setLoi((err as Error).message) }
+      setTin(khoa ? 'Tạo bộ môn thành công.' : 'Tạo khoa thành công.')
+    } catch (err) { baoLoi(err instanceof Error ? err : new Error('Không tạo được đơn vị.')) }
   }
 
   return <>
     <h1>{suaDuoc ? 'Khoa & Bộ môn' : 'Đơn vị của tôi'}</h1>
+    {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
     {suaDuoc && <form className="cong-cu" onSubmit={them}>
       <input name="ma" aria-label="Mã" placeholder="Mã" required maxLength={20} />

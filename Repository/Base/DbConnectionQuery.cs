@@ -55,6 +55,16 @@ public class DbConnectionQuery : IDbConnectionQuery
             commandType: CommandType.StoredProcedure);
     }
 
+    public async Task<T?> SelectFirstOrDefaultAsync<T>(string StoreProcedureName, DynamicParameters? param,
+        int commandTimeoutSeconds, string ConnectionName = "DefaultConnection")
+    {
+        if (commandTimeoutSeconds <= 0) throw new ArgumentOutOfRangeException(nameof(commandTimeoutSeconds));
+
+        await using var connection = CreateConnection(ConnectionName);
+        return await connection.QueryFirstOrDefaultAsync<T>(StoreProcedureName, param,
+            commandType: CommandType.StoredProcedure, commandTimeout: commandTimeoutSeconds);
+    }
+
     private static SqlConnection CreateConnection(string ConnectionName)
     {
         if (!AppSettings.DbConnections.TryGetValue(ConnectionName, out var connectionString) ||

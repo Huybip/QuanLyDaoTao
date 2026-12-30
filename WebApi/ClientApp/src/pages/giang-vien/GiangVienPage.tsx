@@ -11,21 +11,29 @@ export default function GiangVienPage({ suaDuoc }: { suaDuoc: boolean }) {
   const [hocKy, setHocKy] = useState('')
   const [sua, setSua] = useState<Partial<GiangVien> | null>(null)
   const [loi, setLoi] = useState('')
-  const baoLoi = (e: Error) => setLoi(e.message)
+  const [tin, setTin] = useState('')
+  const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
   const tai = () => api.danhSach(tuKhoa, hocKy).then(setDs, baoLoi)
   const taiLc = () => suaDuoc ? api.luaChon().then(setLc, baoLoi) : Promise.resolve()
   useEffect(() => { void taiLc() }, [])
   useEffect(() => { void tai() }, [tuKhoa, hocKy])
-  const xong = () => { setLoi(''); setSua(null); return Promise.all([tai(), taiLc()]) }
+  const xong = async (thongDiep: string) => {
+    setLoi('')
+    setSua(null)
+    await Promise.all([tai(), taiLc()])
+    setTin(thongDiep)
+  }
 
   function luu(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    api.luu({ id: sua?.id ?? 0, tai_khoan_id: Number(f.get('tk') ?? sua?.tai_khoan_id), ma_gv: String(f.get('ma_gv')), hoc_vi: String(f.get('hoc_vi')) || null, trang_thai: String(f.get('tt')) }).then(xong, baoLoi)
+    api.luu({ id: sua?.id ?? 0, tai_khoan_id: Number(f.get('tk') ?? sua?.tai_khoan_id), ma_gv: String(f.get('ma_gv')), hoc_vi: String(f.get('hoc_vi')) || null, trang_thai: String(f.get('tt')) })
+      .then(() => xong(sua?.id ? 'Cập nhật hồ sơ giảng viên thành công.' : 'Tạo hồ sơ giảng viên thành công.'), baoLoi)
   }
 
   return <>
     <h1>Quản lý giảng viên</h1>
+    {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
     <p className="cong-cu">
       <input aria-label="Tìm giảng viên" placeholder="Tìm theo mã hoặc họ tên" value={tuKhoa} onChange={e => setTuKhoa(e.target.value)} />

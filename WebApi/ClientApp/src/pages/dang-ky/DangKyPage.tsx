@@ -9,6 +9,7 @@ export function DangKyPage() {
   const [ds, setDs] = useState<Lop[]>([])
   const [dots, setDots] = useState<Dot[]>([])
   const [loi, setLoi] = useState('')
+  const [tin, setTin] = useState('')
   const [dangGui, setDangGui] = useState(false)
   const [chan, setChan] = useState<Chan | null>(null)
   const [hocKyChon, setHocKyChon] = useState('')
@@ -24,7 +25,7 @@ export function DangKyPage() {
     Promise.all([
       dangKyApi.lop().then(setDs),
       dangKyApi.dot().then(setDots).catch(() => undefined),
-    ]).catch((e: Error) => setLoi(e.message))
+    ]).catch((e: Error) => { setTin(''); setLoi(e.message) })
 
   useEffect(() => {
     void tai()
@@ -78,15 +79,19 @@ export function DangKyPage() {
     })
   }, [lopCuaMon, tuKhoaLop, gvLoc, thuLoc])
 
-  async function lam(viec: () => Promise<void>) {
+  async function lam(viec: () => Promise<void>, thongDiep: string) {
     setDangGui(true)
+    setTin('')
     setLoi('')
+    let daLuu = false
     try {
       await viec()
+      daLuu = true
     } catch (e) {
-      setLoi((e as Error).message)
+      setLoi(e instanceof Error ? e.message : 'Không thể cập nhật đăng ký.')
     }
     await tai()
+    if (daLuu) setTin(thongDiep)
     setDangGui(false)
   }
 
@@ -122,6 +127,7 @@ export function DangKyPage() {
         )}
       </div>
 
+      {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
       {loi && <p role="alert">{loi}</p>}
       {chan && <p role="alert">Bạn đang nợ học phí. Nợ học kỳ trước thì không đăng ký được kỳ sau.</p>}
 
@@ -271,7 +277,7 @@ export function DangKyPage() {
                               type="button"
                               className="dk-nut-huy"
                               disabled={dangGui}
-                              onClick={() => confirm(`Hủy lớp ${l.ma}?`) && lam(() => dangKyApi.huy(l.lop_id))}
+                              onClick={() => confirm(`Hủy lớp ${l.ma}?`) && lam(() => dangKyApi.huy(l.lop_id), 'Hủy đăng ký lớp học phần thành công.')}
                             >
                               Hủy đăng ký ({l.da_dang_ky}/{l.si_so_toi_da})
                             </button>
@@ -280,7 +286,7 @@ export function DangKyPage() {
                               type="button"
                               className="dk-nut-dk"
                               disabled={dangGui || day}
-                              onClick={() => lam(() => dangKyApi.dangKy(l.lop_id))}
+                              onClick={() => lam(() => dangKyApi.dangKy(l.lop_id), 'Đăng ký lớp học phần thành công.')}
                             >
                               {day ? `Đã đầy (${l.da_dang_ky}/${l.si_so_toi_da})` : `Đăng ký (${l.da_dang_ky}/${l.si_so_toi_da})`}
                             </button>
@@ -325,7 +331,7 @@ export function DangKyPage() {
                             className="dk-nut-huy"
                             style={{ padding: '5px 12px', height: 'auto' }}
                             disabled={dangGui}
-                            onClick={() => confirm(`Hủy lớp ${l.ma}?`) && lam(() => dangKyApi.huy(l.lop_id))}
+                            onClick={() => confirm(`Hủy lớp ${l.ma}?`) && lam(() => dangKyApi.huy(l.lop_id), 'Hủy đăng ký lớp học phần thành công.')}
                           >
                             Hủy
                           </button>
@@ -349,8 +355,9 @@ export function DangKyPage() {
 export function DotDangKyPage({ suaDuoc }: { suaDuoc: boolean }) {
   const [ds, setDs] = useState<Dot[]>([])
   const [sua, setSua] = useState<Partial<Dot> | null>(null)
+  const [tin, setTin] = useState('')
   const [loi, setLoi] = useState('')
-  const baoLoi = (e: Error) => setLoi(e.message)
+  const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
   const tai = () => dangKyApi.dot().then(setDs, baoLoi)
   useEffect(() => { void tai() }, [])
   const gio = (s: string) => new Date(s).toLocaleString('vi-VN')
@@ -361,12 +368,19 @@ export function DotDangKyPage({ suaDuoc }: { suaDuoc: boolean }) {
     dangKyApi.luuDot({
       id: sua?.id ?? 0, hoc_ky: String(f.get('hoc_ky')), tu_ngay: String(f.get('tu_ngay')),
       den_ngay: String(f.get('den_ngay')), tin_chi_toi_da: Number(f.get('max')),
-    }).then(() => { setSua(null); setLoi(''); return tai() }, baoLoi)
+    }).then(async () => {
+      const thongDiep = sua?.id ? 'Cập nhật đợt đăng ký thành công.' : 'Tạo đợt đăng ký thành công.'
+      setSua(null)
+      setLoi('')
+      await tai()
+      setTin(thongDiep)
+    }, baoLoi)
   }
 
   return <>
     <h1>Đợt đăng ký</h1>
     {suaDuoc && <p><button onClick={() => setSua({})}>Thêm đợt</button></p>}
+    {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
     {sua && <form key={sua.id ?? 0} className="khoi bieu-mau" onSubmit={luu}>
       <label>Học kỳ (đúng như ở lớp học phần)<input name="hoc_ky" required maxLength={20} placeholder="2026-2027.1" defaultValue={sua.hoc_ky} /></label>

@@ -19,13 +19,24 @@ export default function TotNghiepPage({ suaDuoc }: { suaDuoc: boolean }) {
   const taiKhac = () => Promise.all([api.daCongNhan().then(setDa), api.yeuCau().then(setYc)]).catch(baoLoi)
   useEffect(() => { void taiXet() }, [tuKhoa])
   useEffect(() => { void taiKhac() }, [])
-  const xong = (t: string) => { setLoi(''); setTin(t); setChon([]); return Promise.all([taiXet(), taiKhac()]) }
+  const xong = async (thongDiep: string) => {
+    setLoi('')
+    setChon([])
+    await Promise.all([taiXet(), taiKhac()])
+    setTin(thongDiep)
+  }
+  const luuChuanDauRa = (x: Xet, ngoaiNgu: boolean, tinHoc: boolean) =>
+    api.chuanDauRa(x.ma_sv, ngoaiNgu, tinHoc).then(async () => {
+      setLoi('')
+      await taiXet()
+      setTin('Cập nhật chuẩn đầu ra thành công.')
+    }, baoLoi)
   const hien = chiDu ? xet.filter(x => x.du_dieu_kien) : xet
 
   function congNhan(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    api.congNhan(chon, String(f.get('qd')), String(f.get('ngay'))).then(k => xong(`Đã công nhận ${k.so_cong_nhan} sinh viên${k.so_bo_qua ? `, bỏ qua ${k.so_bo_qua} (không còn đủ điều kiện)` : ''}.`), baoLoi)
+    api.congNhan(chon, String(f.get('qd')), String(f.get('ngay'))).then(k => xong(`Công nhận tốt nghiệp thành công: ${k.so_cong_nhan} sinh viên${k.so_bo_qua ? `, bỏ qua ${k.so_bo_qua} (không còn đủ điều kiện)` : ''}.`), baoLoi)
   }
 
   return <>
@@ -35,7 +46,7 @@ export default function TotNghiepPage({ suaDuoc }: { suaDuoc: boolean }) {
       <button onClick={() => setTab('da')} disabled={tab === 'da'}>Đã công nhận ({da.length})</button>
       <button onClick={() => setTab('yeu_cau')} disabled={tab === 'yeu_cau'}>Yêu cầu theo ngành</button>
     </p>
-    {tin && <p role="status">{tin}</p>}
+    {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
     {tab === 'xet' && <>
       <p>Đủ điều kiện: đủ tín chỉ tối thiểu của ngành, điểm TB tích lũy từ 2,00, không còn tín chỉ F, hết nợ học phí, đạt chuẩn đầu ra ngoại ngữ và tin học (tick xác nhận ở bảng). Tính trên điểm đã công bố.</p>
@@ -54,8 +65,8 @@ export default function TotNghiepPage({ suaDuoc }: { suaDuoc: boolean }) {
         <tbody>{hien.map(x => <tr key={x.sinh_vien_id}>
           {suaDuoc && <td><input type="checkbox" disabled={!x.du_dieu_kien} checked={chon.includes(x.sinh_vien_id)} onChange={e => setChon(e.target.checked ? [...chon, x.sinh_vien_id] : chon.filter(i => i !== x.sinh_vien_id))} /></td>}
           <td>{x.ma_sv}</td><td>{x.ho_ten}</td><td>{x.ma_lop}</td><td>{x.ten_nganh}</td><td>{x.tc_tl}/{x.tin_chi_toi_thieu}</td><td>{x.gpa_tl}</td><td>{x.xep_loai}</td><td>{x.tong_no > 0 ? tien(x.tong_no) : ''}</td>
-          <td><input type="checkbox" aria-label={`Ngoại ngữ ${x.ma_sv}`} disabled={!suaDuoc} checked={x.ngoai_ngu} onChange={e => api.chuanDauRa(x.ma_sv, e.target.checked, x.tin_hoc).then(() => taiXet(), baoLoi)} /></td>
-          <td><input type="checkbox" aria-label={`Tin học ${x.ma_sv}`} disabled={!suaDuoc} checked={x.tin_hoc} onChange={e => api.chuanDauRa(x.ma_sv, x.ngoai_ngu, e.target.checked).then(() => taiXet(), baoLoi)} /></td>
+          <td><input type="checkbox" aria-label={`Ngoại ngữ ${x.ma_sv}`} disabled={!suaDuoc} checked={x.ngoai_ngu} onChange={e => luuChuanDauRa(x, e.target.checked, x.tin_hoc)} /></td>
+          <td><input type="checkbox" aria-label={`Tin học ${x.ma_sv}`} disabled={!suaDuoc} checked={x.tin_hoc} onChange={e => luuChuanDauRa(x, x.ngoai_ngu, e.target.checked)} /></td>
           <td>{x.dung_han ? 'Có' : 'Không'}</td><td>{x.du_dieu_kien ? 'Đủ điều kiện' : x.ly_do}</td></tr>)}
           {!hien.length && <tr><td colSpan={13}>Không có sinh viên nào trong phạm vi của bạn.</td></tr>}</tbody></table></div>
     </>}
@@ -68,7 +79,7 @@ export default function TotNghiepPage({ suaDuoc }: { suaDuoc: boolean }) {
       <p>Tín chỉ tối thiểu và thời gian đào tạo chuẩn của từng ngành. "Đúng hạn" nghĩa là số học kỳ đã có điểm không quá 2 lần số năm chuẩn.</p>
       <div className="khoi cuon"><table>
         <thead><tr><th>Khoa</th><th>Mã</th><th>Ngành</th><th>Tín chỉ tối thiểu</th><th>Số năm chuẩn</th>{suaDuoc && <th />}</tr></thead>
-        <tbody>{yc.map(y => <YeuCauDong key={y.id} y={y} suaDuoc={suaDuoc} luu={(tc, nam) => api.luuYeuCau(y.id, tc, nam).then(() => xong('Đã lưu yêu cầu ngành.'), baoLoi)} />)}</tbody></table></div>
+        <tbody>{yc.map(y => <YeuCauDong key={y.id} y={y} suaDuoc={suaDuoc} luu={(tc, nam) => api.luuYeuCau(y.id, tc, nam).then(() => xong('Cập nhật yêu cầu tốt nghiệp của ngành thành công.'), baoLoi)} />)}</tbody></table></div>
     </>}
   </>
 }
