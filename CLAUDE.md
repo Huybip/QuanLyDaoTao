@@ -27,6 +27,9 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 - Xem `docs/OPEN_QUESTIONS.md`.
 
 ## CHANGELOG (mới nhất ở trên)
+### 2026-12-30
+- Khai báo và triển khai `Core.GiangVien` trên service/repository wrappers để `GiangVienController` và `GiangVienService` biên dịch được.
+
 ### 2026-12-23
 - Script nhập CTĐT CNTT K20 (`Database/Tools/nhap-ctdt/CNTT_K20.sql`, chạy tay, chưa chạy trên SQL Server); chi tiết phần thiếu ở cuối `docs/OPEN_QUESTIONS.md`.
 - Hai loại điều kiện tiên quyết (phải đạt, học trước) ở migration 0028 (chưa chạy trên SQL Server); script nhập K20 lấy PRE là phải đạt, CO là học trước, Thị giác máy tính bắt buộc.
