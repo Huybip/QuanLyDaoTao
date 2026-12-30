@@ -28,6 +28,10 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 
 ## CHANGELOG (mới nhất ở trên)
 ### 2026-12-30
+- Thiết kế lại giao diện khung ứng dụng (`App.tsx`, `index.css`) và Admin Dashboard (`TongQuanPage.tsx`, `TongQuanPage.css`) theo bố cục 4 thẻ KPI trắng, 3 khối giữa (đăng ký tín chỉ, tỷ lệ kết quả học tập, hoạt động gần đây), 2 khối thống kê đơn vị & xu hướng, và 2 khối cảnh báo học vụ & học phần tỷ lệ trượt cao.
+- Tách thanh cuộn dọc độc lập cho sidebar (`nav`) và vùng nội dung chính (`main`) trong `index.css` (`.khung` cố định `100vh`/`100dvh`, `.thanh-tren` giữ cố định phía trên).
+- Cố định chiều cao trang đăng nhập (`100vh`/`100dvh`, `overflow: hidden`) và thu gọn khoảng cách dọc trong `DangNhapPage.css` để không bị cuộn lên xuống.
+- Cập nhật giao diện trang đăng nhập (`DangNhapPage.tsx`, `DangNhapPage.css`) theo bố cục 2 cột: ảnh khuôn viên bên trái (`/dang-nhap-campus.png`), khung đăng nhập bên phải với logo ESSOFT, tab chọn vai trò, ô nhập email/mã đăng nhập, mật khẩu có nút ẩn/hiện, ghi nhớ phiên đăng nhập và nút đăng nhập Google.
 - Cập nhật script và CSV CTĐT CNTT K20: thêm mã/tín chỉ dự kiến cho Ngoại ngữ 2, Ngoại ngữ 3, Viết và thuyết trình tiếng Anh, Học máy ứng dụng; xác nhận Cách A cho 5 học phần bắt buộc D2. Dữ liệu còn nháp, chưa chạy trên SQL Server.
 - Khai báo và triển khai `Core.GiangVien` trên service/repository wrappers để `GiangVienController` và `GiangVienService` biên dịch được.
 

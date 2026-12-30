@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BellIcon, ThreeBarsIcon } from '@primer/octicons-react'
+import { BellIcon, HubotIcon, SearchIcon, ThreeBarsIcon } from '@primer/octicons-react'
 import { authApi, type NguoiDung } from './api/authApi'
 import { phanQuyenApi, type ChucNang } from './api/phanQuyenApi'
 import { ICON } from './content/menu'
@@ -43,11 +43,17 @@ export default function App() {
 
   const menu = quyen.filter(q => ICON[q.ma])
   const chon = menu.find(m => m.ma === muc) ?? menu[0]
+  const chuCaiDau = nguoiDung.ho_ten
+    .trim()
+    .split(/\s+/)
+    .slice(-2)
+    .map(w => w[0]?.toUpperCase() ?? '')
+    .join('') || 'ND'
 
   function trang() {
     switch (chon?.ma) {
       case undefined: return <h1>Tài khoản chưa được cấp chức năng nào</h1>
-      case 'TONG_QUAN': return <TongQuanPage />
+      case 'TONG_QUAN': return <TongQuanPage moMuc={ma => { if (menu.some(m => m.ma === ma)) setMuc(ma) }} />
       case 'NGUOI_DUNG': return <TaiKhoanPage />
       case 'DON_VI': return <DonViPage suaDuoc={quyen!.some(q => q.ma === 'DON_VI_SUA')} />
       case 'NHAT_KY': return <NhatKyPage />
@@ -73,19 +79,39 @@ export default function App() {
 
   return <div className="khung">
     {mo && <nav>
-      <h3>{THUONG_HIEU.ten}<small>{THUONG_HIEU.moTa}</small></h3>
+      <div className="nav-dau">
+        <div className="nav-logo" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+            <path d="M4 4h10v2.4H6.6v2.1h6v2.2h-6v2.3H14V15.4H4V4Z" fill="currentColor" />
+          </svg>
+        </div>
+        <h3>{THUONG_HIEU.ten.toUpperCase()}<small>{THUONG_HIEU.moTa}</small></h3>
+      </div>
       {menu.map(m => {
         const Icon = ICON[m.ma]
-        return <button key={m.ma} className={m === chon ? 'chon' : ''} onClick={() => setMuc(m.ma)}><Icon /> {m.ten}</button>
+        return <button key={m.ma} className={m === chon ? 'chon' : ''} onClick={() => setMuc(m.ma)}><Icon size={15} /> {m.ten}</button>
       })}
-      <div className="tro-ly"><strong>{THUONG_HIEU.ten} Assistant</strong><p>Trợ lý ảo hỗ trợ học vụ và đào tạo</p></div>
-      <small>Phiên bản {THUONG_HIEU.phienBan}</small>
+      <div className="tro-ly">
+        <div className="tro-ly-tieu-de"><HubotIcon size={15} /><strong>{THUONG_HIEU.ten.toUpperCase()} AI Assistant</strong></div>
+        <p>Trợ lý hỗ trợ tra cứu học vụ và quy chế đào tạo.</p>
+        <button type="button" className="tro-ly-nut" onClick={() => setLoi('Trợ lý AI đang được phát triển.')}>Trò chuyện ngay →</button>
+      </div>
+      <small className="nav-phien-ban">Phiên bản {THUONG_HIEU.phienBan}</small>
     </nav>}
     <div className="noi-dung">
       <div className="thanh-tren">
-        <button aria-label="Ẩn/hiện menu" onClick={() => setMo(!mo)}><ThreeBarsIcon /></button>
-        <input aria-label="Tìm kiếm" placeholder="Tìm kiếm chức năng, sinh viên, lớp học..." />
-        <BellIcon /><span>{nguoiDung.ho_ten}</span><button onClick={dangXuat}>Đăng xuất</button>
+        <button className="nut-menu" aria-label="Ẩn/hiện menu" onClick={() => setMo(!mo)}><ThreeBarsIcon size={16} /></button>
+        <div className="o-tim-kiem">
+          <SearchIcon size={14} />
+          <input aria-label="Tìm kiếm" placeholder="Tìm kiếm chức năng, sinh viên, lớp học..." />
+          <kbd>Ctrl + K</kbd>
+        </div>
+        <button className="nut-chuong" type="button" aria-label="Thông báo"><BellIcon size={16} /></button>
+        <div className="nguoi-dung-chip">
+          <span className="anh-dai-dien" aria-hidden="true">{chuCaiDau}</span>
+          <span className="ten-nguoi-dung">{nguoiDung.ho_ten}</span>
+        </div>
+        <button className="nut-dang-xuat" onClick={dangXuat}>Đăng xuất</button>
       </div>
       <main>{loi && <p role="alert">{loi}</p>}{trang()}</main>
     </div>
