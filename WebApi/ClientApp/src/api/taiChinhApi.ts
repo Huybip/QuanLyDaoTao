@@ -10,6 +10,7 @@ export type MienGiam = { id: number; ma_sv: string; ho_ten: string; hoc_ky: stri
 export type GiaoDichOnline = { id: number; ma_giao_dich: string; ma_sv: string | null; ho_ten: string | null; hoc_ky: string; so_tien: number; nha_cung_cap: string
   trang_thai: 'CHO' | 'THANH_CONG' | 'THAT_BAI' | 'HET_HAN' | 'CAN_XU_LY'; ma_giao_dich_ncc: string | null; created_time: string; hoan_tat_time: string | null }
 export type GiaoDichMoi = { ma_giao_dich: string; so_tien: number; gia_lap: boolean }
+export type PhuongThucThanhToan = { vnpay_kha_dung: boolean; gia_lap_kha_dung: boolean }
 
 export type Chan = { hoc_ky: string; so_tien_no: number; so_ngay_qua_han: number; chan_dang_ky: boolean; chan_bang_diem: boolean }
 export type BiChan = { ma_sv: string; ho_ten: string; ma_lop: string | null; hoc_ky: string; so_tien_no: number; so_ngay_qua_han: number }
@@ -21,7 +22,9 @@ export const taiChinhApi = {
   mienTru: () => goi<MienTru[]>('/api/tai-chinh/mien-tru'),
   luuMienTru: (m: { ma_sv: string; den_ngay: string; ly_do: string }) => goi<void>('/api/tai-chinh/mien-tru', m),
   xoaMienTru: (id: number) => goi<void>(`/api/tai-chinh/mien-tru/${id}`, undefined, 'DELETE'),
+  phuongThucThanhToan: () => goi<PhuongThucThanhToan>('/api/thanh-toan/phuong-thuc'),
   taoGiaoDich: (phieu_id: number) => goi<GiaoDichMoi>('/api/thanh-toan/tao', { phieu_id }),
+  taoVnPay: (phieu_id: number) => goi<{ ma_giao_dich: string; url: string }>('/api/thanh-toan/tao/vnpay', { phieu_id }),
   giaLap: (ma: string, thanhCong: boolean) => goi<void>(`/api/thanh-toan/gia-lap/${ma}/${thanhCong ? 'thanh-cong' : 'that-bai'}`, {}, 'POST'),
   giaoDich: (trangThai: string) => goi<GiaoDichOnline[]>(`/api/thanh-toan/giao-dich${trangThai ? `?trang_thai=${trangThai}` : ''}`),
   hetHan: () => goi<{ so_giao_dich: number }>('/api/thanh-toan/giao-dich/het-han', {}, 'POST'),

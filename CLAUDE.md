@@ -16,8 +16,8 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 \* Hệ thống ngoài.
 
 ## Trạng thái
-- Có (migration 0001–0025): đăng nhập, quản lý tài khoản, Khoa/Bộ môn, phân quyền theo chức năng, ngành, học phần, lớp học phần, đợt đăng ký và đăng ký tín chỉ, thời khóa biểu, nhập/duyệt/công bố điểm, hồ sơ sinh viên và lớp hành chính, điểm TB hệ 4 và cảnh báo học vụ, khảo thí (lịch thi, phòng thi), học phí và công nợ (ghi thanh toán thủ công, thanh toán trực tuyến qua cổng giả lập), thông báo email qua SMTP, chặn đăng ký và tải bảng điểm khi nợ học phí quá hạn, xét và công nhận tốt nghiệp, chương trình đào tạo và tiên quyết, tiến độ học tập, nhật ký hệ thống, dữ liệu giả. Dashboard admin đã dùng số liệu thật (migration 0016).
-- Chưa có: chênh lệch dashboard so với kỳ trước (thiếu lịch sử), dự báo AI, in bằng và bảng điểm chính thức có dấu, module chứng chỉ, phiên bản chương trình theo khóa, nhóm tự chọn, bộ nối cổng thanh toán thật (VNPay, MoMo...), hoàn tiền, đối soát với sao kê cổng, SMS (chưa chọn nhà cung cấp), hộp thư thông báo trong ứng dụng, giám thị và điều kiện dự thi, khen thưởng kỷ luật, đồ án, đổi mật khẩu, phúc khảo, nhập liệu hàng loạt từ Excel, test frontend.
+- Có (migration 0001–0028): đăng nhập, quản lý tài khoản, Khoa/Bộ môn, phân quyền theo chức năng, ngành, học phần, lớp học phần, đợt đăng ký và đăng ký tín chỉ, thời khóa biểu, nhập/duyệt/công bố điểm, hồ sơ sinh viên và lớp hành chính, điểm TB hệ 4 và cảnh báo học vụ, khảo thí (lịch thi, phòng thi), học phí và công nợ (ghi thanh toán thủ công, cổng giả lập và luồng VNPay Sandbox), thông báo email qua SMTP, chặn đăng ký và tải bảng điểm khi nợ học phí quá hạn, xét và công nhận tốt nghiệp, chương trình đào tạo và tiên quyết, tiến độ học tập, nhật ký hệ thống, dữ liệu giả. Dashboard admin đã dùng số liệu thật (migration 0016).
+- Chưa có: chênh lệch dashboard so với kỳ trước (thiếu lịch sử), dự báo AI, in bằng và bảng điểm chính thức có dấu, module chứng chỉ, bộ nối MoMo, cấu hình và kiểm thử VNPay production, hoàn tiền, đối soát với sao kê cổng, SMS (chưa chọn nhà cung cấp), hộp thư thông báo trong ứng dụng, giám thị và điều kiện dự thi, khen thưởng kỷ luật, đồ án, đổi mật khẩu, phúc khảo, nhập liệu hàng loạt từ Excel, test frontend.
 - Mẫu gốc dùng Primer React, redux-saga, MSW; Essoft chưa cài.
 - Tên dự án và tên hiển thị: Essoft.
 - Tài liệu chi tiết ở `docs/`.
@@ -28,6 +28,7 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 
 ## CHANGELOG (mới nhất ở trên)
 ### 2026-12-30
+- Tích hợp VNPay Sandbox: tạo URL thanh toán HMAC-SHA512, IPN GET xác thực chữ ký/merchant/số tiền, Return URL không ghi nhận thành công, giao diện học phí chỉ hiện phương thức đã cấu hình; cấu hình tại `docs/VNPAY.md`. Chưa có tài khoản merchant và URL HTTPS công khai để kiểm thử callback.
 - Dữ liệu giả sinh viên chuyển sang 24 lớp/480 sinh viên cho 6 ngành ở K17–K20; mã sinh viên dạng 7 chữ số theo tiền tố năm 23–26, cập nhật lớp CNTT K17 trong bước tốt nghiệp và kiểm tra dữ liệu.
 - Xây dựng giao diện mới cho Kết quả học tập (`KetQuaPage.tsx`, `KetQuaPage.css`), Tài chính - Học phí sinh viên (`TaiChinhPage.tsx`, `TaiChinhPage.css`) và Dashboard sinh viên (`TongQuanSinhVien.tsx`, `TongQuanPage.tsx`, `TongQuanPage.css`) với các thẻ KPI, biểu đồ GPA/tiến độ, bảng điểm chi tiết, thông tin chuyển khoản và lịch tuần thu gọn.
 - Thiết kế lại giao diện Đăng ký tín chỉ (`DangKyPage.tsx`, `DangKyPage.css`) theo bố cục 2 cột chọn học phần/lớp học phần kèm thanh tiến độ tín chỉ, bộ lọc giảng viên/thứ và tab Đã đăng ký; và Thời khóa biểu (`ThoiKhoaBieuPage.tsx`, `ThoiKhoaBieuPage.css`) với 3 thẻ tóm tắt, lưới lịch tuần theo ca Sáng/Chiều/Tối, chế độ Lịch ngày/Lịch dạng bảng và chip lọc Lịch học/Lịch thi.

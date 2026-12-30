@@ -34,6 +34,7 @@ export default function App() {
   const [mo, setMo] = useState(window.innerWidth > 800)
   const [muc, setMuc] = useState('')
   const [loi, setLoi] = useState('')
+  const [vnpayReturned, setVnpayReturned] = useState(false)
 
   useEffect(() => { authApi.toi().then(setNguoiDung, () => setNguoiDung(null)) }, [])
   useEffect(() => {
@@ -41,6 +42,15 @@ export default function App() {
     setLoi('')
     if (nguoiDung) phanQuyenApi.cuaToi().then(setQuyen, (e: Error) => setLoi(e.message))
   }, [nguoiDung])
+  useEffect(() => {
+    if (!quyen) return
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('thanh-toan') !== 'vnpay') return
+    setVnpayReturned(true)
+    if (quyen.some(q => q.ma === 'TAI_CHINH')) setMuc('TAI_CHINH')
+    url.searchParams.delete('thanh-toan')
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+  }, [quyen])
 
   const dangXuat = () => authApi.dangXuat().then(() => { setMuc(''); setNguoiDung(null) }, (e: Error) => setLoi(e.message))
 
@@ -77,7 +87,7 @@ export default function App() {
       case 'HO_SO': return <HoSoPage />
       case 'CANH_BAO': return <CanhBaoPage />
       case 'KHAO_THI': return <KhaoThiPage quanLy={quyen!.some(q => q.ma === 'KHAO_THI_SUA')} />
-      case 'TAI_CHINH': return <TaiChinhPage quanLy={quyen!.some(q => q.ma === 'TAI_CHINH_SUA')} />
+      case 'TAI_CHINH': return <TaiChinhPage quanLy={quyen!.some(q => q.ma === 'TAI_CHINH_SUA')} vnpayReturned={vnpayReturned} />
       case 'THONG_BAO': return <ThongBaoPage suaDuoc={quyen!.some(q => q.ma === 'THONG_BAO_SUA')} />
       case 'TOT_NGHIEP': return <TotNghiepPage suaDuoc={quyen!.some(q => q.ma === 'TOT_NGHIEP_SUA')} />
       case 'CTDT': return <CtdtPage suaDuoc={quyen!.some(q => q.ma === 'CTDT_SUA')} />

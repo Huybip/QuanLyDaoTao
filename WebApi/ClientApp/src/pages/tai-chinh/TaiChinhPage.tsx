@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { CalendarIcon, CheckCircleIcon, CopyIcon, CreditCardIcon, FileIcon, ShieldCheckIcon } from '@primer/octicons-react'
-import { taiChinhApi as api, type BiChan, type Chan, type MienTru, type DonGia, type GiaoDichMoi, type GiaoDichOnline, type MienGiam, type Phieu } from '../../api/taiChinhApi'
+import { taiChinhApi as api, type BiChan, type Chan, type MienTru, type DonGia, type GiaoDichMoi, type GiaoDichOnline, type MienGiam, type Phieu, type PhuongThucThanhToan } from '../../api/taiChinhApi'
 import type { LuaChon } from '../../api/daoTaoApi'
 import { ChonMuc } from '../tong-quan/ChonMuc'
 import './TaiChinhPage.css'
@@ -17,20 +17,26 @@ function BangPhieu({ ds, hanh, quanLy }: { ds: Phieu[]; hanh?: (p: Phieu) => JSX
       {!ds.length && <tr><td colSpan={12}>Chưa có phiếu học phí.</td></tr>}</tbody></table></div>
 }
 
-export default function TaiChinhPage({ quanLy }: { quanLy: boolean }) {
-  return quanLy ? <QuanLy /> : <CuaToi />
+export default function TaiChinhPage({ quanLy, vnpayReturned = false }: { quanLy: boolean; vnpayReturned?: boolean }) {
+  return quanLy ? <QuanLy /> : <CuaToi vnpayReturned={vnpayReturned} />
 }
 
-function CuaToi() {
+function CuaToi({ vnpayReturned }: { vnpayReturned: boolean }) {
   const [ds, setDs] = useState<Phieu[]>([])
   const [gd, setGd] = useState<GiaoDichMoi | null>(null)
+  const [phuongThuc, setPhuongThuc] = useState<PhuongThucThanhToan | null>(null)
   const [chan, setChan] = useState<Chan | null>(null)
   const [hocKyChon, setHocKyChon] = useState('ALL')
   const [loi, setLoi] = useState('')
   const [tin, setTin] = useState('')
   const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
   const tai = () => api.cuaToi().then(setDs, baoLoi)
-  useEffect(() => { void tai(); api.chanCuaToi().then(setChan, () => undefined) }, [])
+  useEffect(() => {
+    void tai()
+    api.phuongThucThanhToan().then(setPhuongThuc, baoLoi)
+    api.chanCuaToi().then(setChan, () => undefined)
+    if (vnpayReturned) setTin('Đã quay lại từ VNPay. Trạng thái được lấy từ hệ thống; nếu chưa cập nhật, vui lòng tải lại sau.')
+  }, [vnpayReturned])
 
   const kyList = useMemo(() => [...new Set(ds.map(p => p.hoc_ky))], [ds])
   const phieuLoc = useMemo(() => (hocKyChon === 'ALL' ? ds : ds.filter(p => p.hoc_ky === hocKyChon)), [ds, hocKyChon])
@@ -41,6 +47,7 @@ function CuaToi() {
   const phieuChinh = phieuNoDau ?? phieuLoc[0] ?? null
 
   const tra = (p: Phieu) => api.taoGiaoDich(p.id).then(g => { setLoi(''); setTin(''); setGd(g) }, baoLoi)
+  const traVnPay = (p: Phieu) => api.taoVnPay(p.id).then(g => { setLoi(''); window.location.assign(g.url) }, baoLoi)
   const ketQua = (ok: boolean) => api.giaLap(gd!.ma_giao_dich, ok).then(() => { setGd(null); setLoi(''); setTin(ok ? 'Thanh toán thành công.' : 'Giao dịch không thành công.'); return tai() }, baoLoi)
 
   const pillTrangThai = (tt: Phieu['trang_thai']) => {
@@ -68,14 +75,22 @@ function CuaToi() {
             onChange={setHocKyChon}
           />
         )}
-        <button
+        {phuongThuc?.vnpay_kha_dung && <button
           type="button"
           className="tc-nut-chinh"
           disabled={!phieuNoDau}
+          onClick={() => phieuNoDau && void traVnPay(phieuNoDau)}
+        >
+          <CreditCardIcon size={15} /> Thanh toán qua VNPay
+        </button>}
+        {phuongThuc?.gia_lap_kha_dung && <button
+          type="button"
+          disabled={!phieuNoDau}
           onClick={() => phieuNoDau && void tra(phieuNoDau)}
         >
-          <CreditCardIcon size={15} /> Thanh toán ngay
-        </button>
+          Thử cổng giả lập
+        </button>}
+        {phuongThuc && !phuongThuc.vnpay_kha_dung && !phuongThuc.gia_lap_kha_dung && <span>Cổng thanh toán chưa được cấu hình.</span>}
       </div>
     </div>
 
