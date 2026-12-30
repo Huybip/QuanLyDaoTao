@@ -71,6 +71,7 @@ public class CtdtRepository : BaseRepository, ICtdtRepository
         var p = Tk(tk);
         p.Add("@hoc_phan", t.hoc_phan_id);
         p.Add("@tien_quyet", t.tien_quyet_id);
+        p.Add("@loai", t.loai);
         return Chay("TienQuyet_luu", p);
     }
 

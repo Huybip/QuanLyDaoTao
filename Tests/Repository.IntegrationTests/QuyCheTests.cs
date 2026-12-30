@@ -40,4 +40,11 @@ public class QuyCheTests
         var kq = Hoi("SELECT khoa FROM dbo.fn_khoa_ctdt(-1, 20)");
         if (kq != null) Assert.Equal(0, kq);
     }
+
+    [Fact]
+    public void Loai_tien_quyet_la_bi_tu_choi()
+    {
+        var kq = Hoi("DECLARE @r INT; EXEC @r = dbo.TienQuyet_luu 1, 2, 0, 'SAI'; SELECT @r");
+        if (kq != null) Assert.Equal(-2, kq);
+    }
 }

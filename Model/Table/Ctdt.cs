@@ -24,6 +24,7 @@ public class TienQuyetDong
     public int tien_quyet_id { get; set; }
     public string ma_tien_quyet { get; set; } = "";
     public string ten_tien_quyet { get; set; } = "";
+    public string loai { get; set; } = "";
 }
 
 public class TienDoDong
@@ -83,4 +84,5 @@ public class LuuTienQuyet
 {
     public int hoc_phan_id { get; set; }
     public int tien_quyet_id { get; set; }
+    [Required, RegularExpression("DAT|HOC_TRUOC")] public string loai { get; set; } = "DAT";
 }

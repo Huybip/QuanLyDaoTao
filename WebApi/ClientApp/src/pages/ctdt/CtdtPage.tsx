@@ -79,7 +79,7 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
   function themTq(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    api.luuTienQuyet(Number(f.get('hp')), Number(f.get('tq'))).then(() => xong('Đã thêm tiên quyết.'), baoLoi)
+    api.luuTienQuyet(Number(f.get('hp')), Number(f.get('tq')), String(f.get('loai'))).then(() => xong('Đã thêm tiên quyết.'), baoLoi)
   }
 
   return <>
@@ -126,10 +126,11 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
       {suaDuoc && <form className="khoi bieu-mau" onSubmit={themTq}>
         <label>Học phần<select name="hp" required><option value="">Chọn</option>{ds('HOC_PHAN').map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}</select></label>
         <label>Phải đạt trước<select name="tq" required><option value="">Chọn</option>{ds('HOC_PHAN').map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}</select></label>
+        <label>Điều kiện<select name="loai"><option value="DAT">Phải đạt</option><option value="HOC_TRUOC">Chỉ cần đã học trước</option></select></label>
         <p><button>Thêm tiên quyết</button></p>
       </form>}
       <div className="khoi cuon"><table><thead><tr><th>Học phần</th><th>Phải đạt trước</th>{suaDuoc && <th />}</tr></thead>
-        <tbody>{tq.map(t => <tr key={`${t.hoc_phan_id}-${t.tien_quyet_id}`}><td>{t.ma} - {t.ten}</td><td>{t.ma_tien_quyet} - {t.ten_tien_quyet}</td>
+        <tbody>{tq.map(t => <tr key={`${t.hoc_phan_id}-${t.tien_quyet_id}`}><td>{t.ma} - {t.ten}</td><td>{t.ma_tien_quyet} - {t.ten_tien_quyet} ({t.loai === 'DAT' ? 'phải đạt' : 'học trước'})</td>
           {suaDuoc && <td><button onClick={() => api.xoaTienQuyet(t.hoc_phan_id, t.tien_quyet_id).then(() => xong('Đã bỏ tiên quyết.'), baoLoi)}>Bỏ</button></td>}</tr>)}
           {!tq.length && <tr><td colSpan={3}>Chưa có học phần tiên quyết.</td></tr>}</tbody></table></div>
     </>}

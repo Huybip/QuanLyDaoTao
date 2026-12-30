@@ -1,28 +1,13 @@
 -- Chương trình theo khóa tuyển sinh (khoa_hoc = 0: áp dụng cho khóa chưa có chương trình riêng) và nhóm tự chọn
-IF OBJECT_ID('dbo.NhomTuChon', 'U') IS NULL
-BEGIN
-  CREATE TABLE dbo.NhomTuChon (id INT IDENTITY(1,1) PRIMARY KEY, nganh_id INT NOT NULL REFERENCES dbo.Nganh(id), khoa_hoc INT NOT NULL, ten NVARCHAR(100) NOT NULL,
-    so_mon_toi_thieu INT NOT NULL CHECK (so_mon_toi_thieu BETWEEN 0 AND 50), tin_chi_toi_thieu INT NOT NULL CHECK (tin_chi_toi_thieu BETWEEN 0 AND 200), UNIQUE (nganh_id, khoa_hoc, ten));
-END;
+CREATE TABLE dbo.NhomTuChon (id INT IDENTITY(1,1) PRIMARY KEY, nganh_id INT NOT NULL REFERENCES dbo.Nganh(id), khoa_hoc INT NOT NULL, ten NVARCHAR(100) NOT NULL,
+  so_mon_toi_thieu INT NOT NULL CHECK (so_mon_toi_thieu BETWEEN 0 AND 50), tin_chi_toi_thieu INT NOT NULL CHECK (tin_chi_toi_thieu BETWEEN 0 AND 200), UNIQUE (nganh_id, khoa_hoc, ten));
+DECLARE @pk SYSNAME = (SELECT name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('dbo.ChuongTrinhHocPhan') AND type = 'PK');
+EXEC (N'ALTER TABLE dbo.ChuongTrinhHocPhan DROP CONSTRAINT ' + @pk);
+ALTER TABLE dbo.ChuongTrinhHocPhan ADD khoa_hoc INT NOT NULL CONSTRAINT DF_CTHP_khoa DEFAULT 0, nhom_id INT NULL REFERENCES dbo.NhomTuChon(id);
 GO
-IF COL_LENGTH('dbo.ChuongTrinhHocPhan', 'khoa_hoc') IS NULL
-BEGIN
-  DECLARE @pk SYSNAME = (SELECT name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('dbo.ChuongTrinhHocPhan') AND type = 'PK');
-  IF @pk IS NOT NULL EXEC (N'ALTER TABLE dbo.ChuongTrinhHocPhan DROP CONSTRAINT ' + @pk);
-  ALTER TABLE dbo.ChuongTrinhHocPhan ADD khoa_hoc INT NOT NULL CONSTRAINT DF_CTHP_khoa DEFAULT 0;
-END;
+ALTER TABLE dbo.ChuongTrinhHocPhan ADD CONSTRAINT PK_CTHP PRIMARY KEY (nganh_id, khoa_hoc, hoc_phan_id);
 GO
-IF COL_LENGTH('dbo.ChuongTrinhHocPhan', 'nhom_id') IS NULL
-  ALTER TABLE dbo.ChuongTrinhHocPhan ADD nhom_id INT NULL REFERENCES dbo.NhomTuChon(id);
-GO
-IF NOT EXISTS (SELECT 1 FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('dbo.ChuongTrinhHocPhan') AND type = 'PK' AND name = 'PK_CTHP')
-BEGIN
-  DECLARE @pk2 SYSNAME = (SELECT name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('dbo.ChuongTrinhHocPhan') AND type = 'PK');
-  IF @pk2 IS NOT NULL EXEC (N'ALTER TABLE dbo.ChuongTrinhHocPhan DROP CONSTRAINT ' + @pk2);
-  ALTER TABLE dbo.ChuongTrinhHocPhan ADD CONSTRAINT PK_CTHP PRIMARY KEY (nganh_id, khoa_hoc, hoc_phan_id);
-END;
-GO
-CREATE OR ALTER FUNCTION dbo.fn_khoa_ctdt (@nganh INT, @khoa INT) RETURNS TABLE AS RETURN
+CREATE FUNCTION dbo.fn_khoa_ctdt (@nganh INT, @khoa INT) RETURNS TABLE AS RETURN
 SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.ChuongTrinhHocPhan WHERE nganh_id = @nganh AND khoa_hoc = @khoa) THEN @khoa ELSE 0 END AS khoa;
 GO
 CREATE OR ALTER PROCEDURE dbo.CTDT_select @nganh INT, @khoa_hoc INT, @tk INT AS
@@ -51,11 +36,11 @@ CREATE OR ALTER PROCEDURE dbo.CTDT_xoa @nganh INT, @hoc_phan INT, @tk INT, @khoa
   INSERT dbo.sys_nhat_ky (nguoi_thuc_hien, hanh_dong, doi_tuong_id, noi_dung) VALUES (@tk, 'XOA_CTDT', @nganh, CONCAT(N'khoa=', @khoa_hoc, N' hoc_phan=', @hoc_phan));
   RETURN 1;
 GO
-CREATE OR ALTER PROCEDURE dbo.NhomTuChon_select @nganh INT, @khoa_hoc INT, @tk INT AS
+CREATE PROCEDURE dbo.NhomTuChon_select @nganh INT, @khoa_hoc INT, @tk INT AS
   SELECT g.id, g.ten, g.so_mon_toi_thieu, g.tin_chi_toi_thieu FROM dbo.NhomTuChon g JOIN dbo.Nganh n ON n.id = g.nganh_id
   WHERE g.nganh_id = @nganh AND g.khoa_hoc = @khoa_hoc AND n.khoa_id IN (SELECT id FROM dbo.fn_khoa_duoc(@tk)) ORDER BY g.ten;
 GO
-CREATE OR ALTER PROCEDURE dbo.NhomTuChon_luu @nganh INT, @khoa_hoc INT, @ten NVARCHAR(100), @so_mon INT, @tin_chi INT, @tk INT AS
+CREATE PROCEDURE dbo.NhomTuChon_luu @nganh INT, @khoa_hoc INT, @ten NVARCHAR(100), @so_mon INT, @tin_chi INT, @tk INT AS
   SET XACT_ABORT ON;
   IF @khoa_hoc NOT BETWEEN 0 AND 99 OR @so_mon NOT BETWEEN 0 AND 50 OR @tin_chi NOT BETWEEN 0 AND 200 OR NOT EXISTS (SELECT 1 FROM dbo.Nganh WHERE id = @nganh AND is_deleted = 0 AND khoa_id IN (SELECT id FROM dbo.fn_khoa_duoc(@tk))) RETURN -2;
   BEGIN TRAN;
@@ -66,7 +51,7 @@ CREATE OR ALTER PROCEDURE dbo.NhomTuChon_luu @nganh INT, @khoa_hoc INT, @ten NVA
   RETURN 1;
 GO
 -- Xóa nhóm: học phần trong nhóm vẫn là tự chọn, chỉ không còn thuộc nhóm
-CREATE OR ALTER PROCEDURE dbo.NhomTuChon_xoa @id INT, @tk INT AS
+CREATE PROCEDURE dbo.NhomTuChon_xoa @id INT, @tk INT AS
   SET XACT_ABORT ON;
   DECLARE @nganh INT = (SELECT nganh_id FROM dbo.NhomTuChon WHERE id = @id);
   IF @nganh IS NULL OR NOT EXISTS (SELECT 1 FROM dbo.Nganh WHERE id = @nganh AND is_deleted = 0 AND khoa_id IN (SELECT id FROM dbo.fn_khoa_duoc(@tk))) RETURN -2;
@@ -78,7 +63,7 @@ CREATE OR ALTER PROCEDURE dbo.NhomTuChon_xoa @id INT, @tk INT AS
   RETURN 1;
 GO
 -- Sao chép chương trình và nhóm sang khóa mới; -4 khóa đích đã có dữ liệu hoặc khóa nguồn trống
-CREATE OR ALTER PROCEDURE dbo.CTDT_sao_chep @nganh INT, @tu_khoa INT, @den_khoa INT, @tk INT AS
+CREATE PROCEDURE dbo.CTDT_sao_chep @nganh INT, @tu_khoa INT, @den_khoa INT, @tk INT AS
   SET XACT_ABORT ON;
   IF @den_khoa NOT BETWEEN 0 AND 99 OR NOT EXISTS (SELECT 1 FROM dbo.Nganh WHERE id = @nganh AND is_deleted = 0 AND khoa_id IN (SELECT id FROM dbo.fn_khoa_duoc(@tk))) RETURN -2;
   BEGIN TRAN;

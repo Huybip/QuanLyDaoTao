@@ -27,10 +27,11 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 - Xem `docs/OPEN_QUESTIONS.md`.
 
 ## CHANGELOG (mới nhất ở trên)
-### 2026-12-27
-- Sửa `Database/Scripts/0027_ctdt_theo_khoa.sql` để migration có thể chạy lại an toàn khi `NhomTuChon` hoặc các phần CTĐT theo khóa đã tồn tại; đã kiểm tra bằng `sqlcmd` và DbUp thành công.
-
 ### 2026-12-23
+- Script nhập CTĐT CNTT K20 (`Database/Tools/nhap-ctdt/CNTT_K20.sql`, chạy tay, chưa chạy trên SQL Server); chi tiết phần thiếu ở cuối `docs/OPEN_QUESTIONS.md`.
+- Hai loại điều kiện tiên quyết (phải đạt, học trước) ở migration 0028 (chưa chạy trên SQL Server); script nhập K20 lấy PRE là phải đạt, CO là học trước, Thị giác máy tính bắt buộc.
+- Script nhập CTĐT CNTT K20 (`Database/Tools/nhap-ctdt/CNTT_K20.sql`, chạy tay, chưa chạy trên SQL Server); chi tiết phần thiếu ở cuối `docs/OPEN_QUESTIONS.md`.
+- Cập nhật script nhập K20 theo xác nhận: 136 tín chỉ tốt nghiệp, tên khối A–E.
 - Script nhập CTĐT CNTT K20 (`Database/Tools/nhap-ctdt/CNTT_K20.sql`, chạy tay, chưa chạy trên SQL Server); chi tiết phần thiếu ở cuối `docs/OPEN_QUESTIONS.md`.
 - Chương trình đào tạo theo khóa và nhóm tự chọn (migration 0027, chưa chạy trên SQL Server). Xác nhận mã ngành CNTT là 7480201.
 - Thêm `docs/ctdt/`: tài liệu CTĐT CNTT Phenikaa 2026 (bản trích từ website) và `CNTT_2026_mau_nhap.csv` để trường điền mã, tín chỉ, bộ môn, tiên quyết. Chưa nhập vào database, chưa đổi mã.

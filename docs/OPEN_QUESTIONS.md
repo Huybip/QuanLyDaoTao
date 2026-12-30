@@ -167,6 +167,8 @@ Cần bổ sung:
 
 ## Nhập chương trình CNTT K20 (Database/Tools/nhap-ctdt/CNTT_K20.sql)
 
-Nguồn là file tham khảo, chưa được trường xác nhận. Nhập 53 học phần, 14 quan hệ học trước (PRE).
+Nguồn là file tham khảo, chưa được trường xác nhận. Nhập 53 học phần, 42 quan hệ học trước (PRE).
 Chưa nhập vì thiếu mã, tín chỉ: Ngoại ngữ 2, Ngoại ngữ 3, Viết và thuyết trình tiếng Anh, Học máy ứng dụng, Các hệ thống thông minh, Lập trình AI, Kiến trúc phần mềm, Thuật toán ứng dụng, An toàn phần mềm, Thương mại điện tử, Công nghệ chuỗi khối, Tối ưu hóa.
-Chờ trường: tên các đơn vị A1, B1, C1, C2, D1, D2, E1, E2; CO nghĩa là song hành hay học trước (28 quan hệ chưa nhập); số môn chọn mỗi nhóm (3 và 1 suy từ lộ trình); tổng tín chỉ tốt nghiệp (đang để mặc định 120); PRE ngoài chương trình: FEL703001 cần FEL704000.
+Đã xác nhận (người dùng): A đại cương, B cơ sở ngành (học hết); C nhóm tự chọn (chọn 1 trong 4 môn kỹ năng, và học Quản trị học); D chuyên ngành; E đồ án, thực tập; tốt nghiệp 136 tín chỉ.
+Đã xác nhận thêm: CO nhập là chỉ cần học trước (suy từ trả lời có hai loại điều kiện, PRE là phải đạt; cần đối chiếu từng môn); Thị giác máy tính bắt buộc.
+Còn chờ: số môn chuyên ngành phải chọn (đang để 3); bộ môn phụ trách thật; PRE ngoài chương trình: FEL703001 cần FEL704000.
