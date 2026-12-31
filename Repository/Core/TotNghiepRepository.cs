@@ -30,7 +30,7 @@ public class TotNghiepRepository : BaseRepository, ITotNghiepRepository
     {
         var p = Tk(tk);
         p.Add("@search_key", tuKhoa);
-        return _dbConnection.SelectAsync<XetTotNghiepDong>("TotNghiep_xet", p);
+        return _dbConnection.SelectAsync<XetTotNghiepDong>("TotNghiep_xet", p, 120);
     }
 
     public Task<IEnumerable<TotNghiepDong>> DaCongNhanAsync(int tk) => _dbConnection.SelectAsync<TotNghiepDong>("TotNghiep_select_all", Tk(tk));

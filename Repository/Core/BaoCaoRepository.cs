@@ -16,6 +16,6 @@ public class BaoCaoRepository : BaseRepository, IBaoCaoRepository
         var p = new DynamicParameters();
         p.Add("@hoc_ky", string.IsNullOrWhiteSpace(hocKy) ? null : hocKy.Trim());
         p.Add("@tk", tk);
-        return _dbConnection.SelectFirstOrDefaultAsync<string>("BaoCao_tong_hop", p, 60);
+        return _dbConnection.SelectFirstOrDefaultAsync<string>("BaoCao_tong_hop", p, 120);
     }
 }
