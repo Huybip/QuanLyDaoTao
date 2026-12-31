@@ -28,6 +28,7 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 
 ## CHANGELOG (mới nhất ở trên)
 ### 2026-12-31
+- Triển khai 20 component có kiểu dữ liệu cho `components-data`: bộ chọn, tìm kiếm/lọc, cây lớp, breadcrumb, thẻ/hồ sơ sinh viên, lưu ý và các nhãn hiển thị; các component chỉ nhận dữ liệu qua props, chưa kết nối nghiệp vụ tư vấn/case chưa có trong Essoft.
 - Tạo bộ khung thư mục component theo danh sách ảnh trong `WebApi/ClientApp/src/components-data/` và `components-ui/`; giữ từng thư mục trong Git bằng `.gitkeep`.
 
 ### 2026-12-30
