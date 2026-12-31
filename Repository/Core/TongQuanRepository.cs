@@ -7,7 +7,7 @@ namespace Repository.Core;
 
 public class TongQuanRepository : BaseRepository, ITongQuanRepository
 {
-    private const int DashboardCommandTimeoutSeconds = 60;
+    private const int DashboardCommandTimeoutSeconds = 120;
 
     public TongQuanRepository(IDbConnectionQuery dbConnection) : base(dbConnection)
     {

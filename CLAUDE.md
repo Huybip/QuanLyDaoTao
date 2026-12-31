@@ -16,7 +16,7 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 \* Hệ thống ngoài.
 
 ## Trạng thái
-- Có (migration 0001–0033): đăng nhập, quản lý tài khoản, Khoa/Bộ môn, phân quyền theo chức năng, ngành, học phần, lớp học phần, đợt đăng ký và đăng ký tín chỉ, thời khóa biểu, nhập/duyệt/công bố điểm, hồ sơ sinh viên và lớp hành chính, điểm TB hệ 4 và cảnh báo học vụ, khảo thí (lịch thi, phòng thi), học phí và công nợ (ghi thanh toán thủ công, cổng giả lập và luồng VNPay Sandbox), thông báo email qua SMTP, chặn đăng ký và tải bảng điểm khi nợ học phí quá hạn, xét và công nhận tốt nghiệp, chương trình đào tạo và tiên quyết, tiến độ học tập, báo cáo theo quyền (học vụ, giảng viên, khảo thí, tài chính), cấu hình ngưỡng học vụ theo khóa, nhật ký hệ thống, dữ liệu giả. Dashboard admin đã dùng số liệu thật (migration 0016). Migration 0030–0033 chưa chạy thành công trên SQL Server.
+- Có (migration 0001–0034): đăng nhập, quản lý tài khoản, Khoa/Bộ môn, phân quyền theo chức năng, ngành, học phần, lớp học phần, đợt đăng ký và đăng ký tín chỉ, thời khóa biểu, nhập/duyệt/công bố điểm, hồ sơ sinh viên và lớp hành chính, điểm TB hệ 4 và cảnh báo học vụ, khảo thí (lịch thi, phòng thi), học phí và công nợ (ghi thanh toán thủ công, cổng giả lập và luồng VNPay Sandbox), thông báo email qua SMTP, chặn đăng ký và tải bảng điểm CSV khi nợ học phí quá hạn, xét và công nhận tốt nghiệp, chương trình đào tạo và tiên quyết, tiến độ học tập, báo cáo theo quyền (học vụ, giảng viên, khảo thí, tài chính), cấu hình ngưỡng học vụ theo khóa, nhật ký hệ thống, dữ liệu giả. Dashboard admin đã dùng số liệu thật (migration 0016). Migration 0030–0034 chưa chạy thành công trên SQL Server.
 - Chưa có: chênh lệch dashboard so với kỳ trước (thiếu lịch sử), dự báo AI, in bằng và bảng điểm chính thức có dấu, module chứng chỉ, bộ nối MoMo, cấu hình và kiểm thử VNPay production, hoàn tiền, đối soát với sao kê cổng, SMS (chưa chọn nhà cung cấp), hộp thư thông báo trong ứng dụng, giám thị và điều kiện dự thi, khen thưởng kỷ luật, đồ án, đổi mật khẩu, phúc khảo, nhập liệu hàng loạt từ Excel, test frontend.
 - Mẫu gốc dùng Primer React, redux-saga, MSW; Essoft chưa cài.
 - Tên dự án và tên hiển thị: Essoft.
@@ -28,6 +28,7 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 
 ## CHANGELOG (mới nhất ở trên)
 ### 2026-12-31
+- Tối ưu `TongQuan_select`: vật chất hóa kết quả theo phạm vi và tính chỉ số học kỳ/điểm tích lũy một lượt dùng chung cho KPI cảnh báo hiện tại và xu hướng 6 học kỳ, thay 7 lần gọi `fn_hoc_vu_nhom`; tăng timeout riêng lên 120 giây (migration 0034).
 - Tối ưu các đường truy vấn báo cáo và xét tốt nghiệp: thêm chỉ mục cho thanh toán, đăng ký theo lớp, lớp học phần theo học kỳ và phiếu học phí; đặt timeout 120 giây riêng cho hai thủ tục (migration 0033, chưa kiểm thử trên SQL Server).
 - Trang Quản lý giảng viên hiển thị tài khoản có vai trò `GIANG_VIEN` trong phạm vi được phép kể cả khi chưa có hồ sơ `GiangVien`; đánh dấu trạng thái thiếu hồ sơ và cho phép tạo hồ sơ từ dòng đó (migration 0032, chưa chạy trên SQL Server).
 - Sửa migration 0030: đồng bộ alias các ngưỡng GPA và tín chỉ F trong `fn_cau_hinh_hoc_vu_theo_khoa` với các cột được `fn_hoc_vu_nhom` tham chiếu; cần chạy lại migration sau lần thất bại do SQL Server 207.
