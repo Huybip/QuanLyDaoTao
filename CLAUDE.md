@@ -27,6 +27,9 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 - Xem `docs/OPEN_QUESTIONS.md`.
 
 ## CHANGELOG (mới nhất ở trên)
+### 2026-12-31
+- Tạo bộ khung thư mục component theo danh sách ảnh trong `WebApi/ClientApp/src/components-data/` và `components-ui/`; giữ từng thư mục trong Git bằng `.gitkeep`.
+
 ### 2026-12-30
 - Chuẩn hóa thông báo thành công có nền xanh sau thao tác lưu/tạo/cập nhật/xóa, duyệt và các thay đổi nghiệp vụ trên các màn hình Đào tạo, Giảng viên, Sinh viên, Khoa/Bộ môn, Tài khoản, Đăng ký, Khảo thí, Phân quyền, Thời khóa biểu, CTĐT, Kết quả học tập, Thông báo và Tốt nghiệp; giữ thông báo lỗi riêng và vẫn xác nhận thao tác thành công nếu tải lại danh sách gặp lỗi.
 - Thêm banner xanh thông báo thành công rõ ràng sau các thao tác lập học phí, ghi thanh toán, tạo đơn giá/miễn giảm và cấp/thu hồi miễn trừ trong trang Tài chính.
