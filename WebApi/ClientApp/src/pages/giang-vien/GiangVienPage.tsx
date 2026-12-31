@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { AppButton, Button, DaiTheSoLieu, DataTable, Modal, Page, PageCaption, SelectboxBase, TextInput, type DataTableColumn, type SelectOption } from '../../components-ui'
+import { AppButton, Button, DaiTheSoLieu, DataTable, Page, PageCaption, SelectboxBase, TextInput, type DataTableColumn, type SelectOption } from '../../components-ui'
 import { giangVienApi as api, type GiangVien } from '../../api/giangVienApi'
 import type { LuaChon } from '../../api/daoTaoApi'
+import { HopThoai, NutLuu } from '../tong-quan/HopThoai'
 import './GiangVienPage.css'
 
 export const TRANG_THAI_GV: Record<string, string> = { DANG_DAY: 'Đang dạy', NGHI_PHEP: 'Nghỉ phép', NGHI_VIEC: 'Nghỉ việc', CHUA_HO_SO: 'Chưa tạo hồ sơ' }
@@ -150,37 +151,62 @@ export default function GiangVienPage({ suaDuoc }: { suaDuoc: boolean }) {
         <p className="gv-ghi-chu">Danh sách lấy theo phạm vi quyền; tài khoản chưa có hồ sơ được đánh dấu riêng. Quản trị viên/Phòng đào tạo cũng thấy tài khoản chưa gán bộ môn để hoàn thiện phân công.</p>
       </section>
 
-      <Modal
+      <HopThoai
         mo={sua !== null}
-        tieuDe={sua?.id ? 'Cập nhật hồ sơ giảng viên' : 'Thêm hồ sơ giảng viên'}
+        loai={sua?.id ? 'sua' : 'them'}
+        tieuDe={sua?.id ? 'Cập nhật hồ sơ giảng viên' : 'Thêm mới hồ sơ giảng viên'}
+        moTa="Khai báo mã giảng viên, học vị và trạng thái giảng dạy"
+        nho
         onDong={() => setSua(null)}
       >
-        {sua && <form key={sua.id || sua.tai_khoan_id || 0} className="gv-form" onSubmit={luu}>
-          {!sua.id && <SelectboxBase
-            nhan="Tài khoản giảng viên"
-            name="tk"
-            required
-            defaultValue={String(sua.tai_khoan_id ?? '')}
-            options={lc.filter(x => x.nhom === 'TK').map(x => ({ value: String(x.id), label: x.ten }))}
-            placeholder="Chọn tài khoản"
-          />}
-          {!sua.id && !lc.some(x => x.nhom === 'TK') && (
-            <p className="gv-loi" role="alert">Chưa có tài khoản giảng viên thuộc phạm vi quản lý và đã được gán bộ môn.</p>
-          )}
-          <TextInput nhan="Mã giảng viên" name="ma_gv" required maxLength={20} defaultValue={sua.ma_gv ?? ''} />
-          <TextInput nhan="Học vị" name="hoc_vi" maxLength={50} defaultValue={sua.hoc_vi ?? ''} />
-          <SelectboxBase
-            nhan="Trạng thái"
-            name="tt"
-            defaultValue={sua.trang_thai ?? 'DANG_DAY'}
-            options={CAC_TRANG_THAI}
-          />
-          <div className="ui-modal-actions">
-            <Button bienThe="vien" onClick={() => setSua(null)}>Hủy</Button>
-            <AppButton type="submit">Lưu hồ sơ</AppButton>
+        {sua && <form key={sua.id || sua.tai_khoan_id || 0} onSubmit={luu}>
+          <div className="ht-than">
+            {sua.id ? (
+              <div className="ht-tom-tat">
+                <div className="ht-tom-tat-trai">
+                  <span className="ht-ma-tag">{sua.ma_gv}</span>
+                  <span className="ht-tom-tat-ten">{sua.ho_ten}</span>
+                </div>
+                <span className="ht-tom-tat-phu">{sua.ten_bo_mon ?? ''}</span>
+              </div>
+            ) : null}
+            <div className="ht-luoi-2">
+              {!sua.id && (
+                <div className="ht-truong ht-truong-rong">
+                  <label className="ht-nhan" htmlFor="gv-tk">Tài khoản giảng viên<span className="ht-bat-buoc">*</span></label>
+                  <select id="gv-tk" name="tk" className="ht-o-chon" required defaultValue={String(sua.tai_khoan_id ?? '')}>
+                    <option value="">Chọn tài khoản</option>
+                    {lc.filter(x => x.nhom === 'TK').map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}
+                  </select>
+                  {!lc.some(x => x.nhom === 'TK') && (
+                    <p className="gv-loi" role="alert" style={{ margin: '4px 0 0' }}>Chưa có tài khoản giảng viên thuộc phạm vi quản lý và đã được gán bộ môn.</p>
+                  )}
+                </div>
+              )}
+              <div className="ht-truong">
+                <label className="ht-nhan" htmlFor="gv-ma">Mã giảng viên<span className="ht-bat-buoc">*</span></label>
+                <input id="gv-ma" name="ma_gv" className="ht-o-nhap" required maxLength={20} defaultValue={sua.ma_gv ?? ''} />
+              </div>
+              <div className="ht-truong">
+                <label className="ht-nhan" htmlFor="gv-hv">Học vị</label>
+                <input id="gv-hv" name="hoc_vi" className="ht-o-nhap" maxLength={50} defaultValue={sua.hoc_vi ?? ''} />
+              </div>
+              <div className="ht-truong ht-truong-rong">
+                <label className="ht-nhan" htmlFor="gv-tt">Trạng thái</label>
+                <select id="gv-tt" name="tt" className="ht-o-chon" defaultValue={sua.trang_thai ?? 'DANG_DAY'}>
+                  {CAC_TRANG_THAI.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                </select>
+              </div>
+            </div>
           </div>
+          <footer className="ht-chan">
+            <div className="ht-chan-phai">
+              <button type="button" className="ht-nut-huy" onClick={() => setSua(null)}>Hủy bỏ</button>
+              <NutLuu nhan={sua.id ? 'Lưu thay đổi' : 'Lưu hồ sơ mới'} />
+            </div>
+          </footer>
         </form>}
-      </Modal>
+      </HopThoai>
     </Page>
   )
 }

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { CalendarIcon, CheckCircleIcon, CopyIcon, CreditCardIcon, FileIcon, ShieldCheckIcon } from '@primer/octicons-react'
+import { CalendarIcon, CheckCircleIcon, CopyIcon, CreditCardIcon, FileIcon, PlusIcon, ShieldCheckIcon } from '@primer/octicons-react'
 import { taiChinhApi as api, type BiChan, type Chan, type MienTru, type DonGia, type GiaoDichMoi, type GiaoDichOnline, type MienGiam, type Phieu, type PhuongThucThanhToan } from '../../api/taiChinhApi'
 import type { LuaChon } from '../../api/daoTaoApi'
 import { ChonMuc } from '../tong-quan/ChonMuc'
+import { HopThoai, HopThoaiXacNhanXoa, NutLuu } from '../tong-quan/HopThoai'
 import './TaiChinhPage.css'
 
 const TRANG_THAI = { CHUA_DONG: 'Chưa đóng', DONG_MOT_PHAN: 'Đóng một phần', DA_DONG: 'Đã đóng', QUA_HAN: 'Quá hạn' }
@@ -238,6 +239,9 @@ function QuanLy() {
   const [mienGiam, setMienGiam] = useState<MienGiam[]>([])
   const [nganh, setNganh] = useState<LuaChon[]>([])
   const [thu, setThu] = useState<Phieu | null>(null)
+  const [moDonGia, setMoDonGia] = useState(false)
+  const [moMienGiam, setMoMienGiam] = useState(false)
+  const [xoaMg, setXoaMg] = useState<MienGiam | null>(null)
   const [tin, setTin] = useState('')
   const [loi, setLoi] = useState('')
   const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
@@ -265,13 +269,21 @@ function QuanLy() {
     e.preventDefault()
     const form = e.currentTarget
     const f = new FormData(form)
-    api.luuDonGia({ id: 0, nganh_id: Number(f.get('nganh')) || null, khoa_hoc: Number(f.get('khoa')) || null, don_gia: Number(f.get('gia')) }).then(() => { form.reset(); return xong('Tạo đơn giá thành công. Lập lại học phí để áp dụng.') }, baoLoi)
+    api.luuDonGia({ id: 0, nganh_id: Number(f.get('nganh')) || null, khoa_hoc: Number(f.get('khoa')) || null, don_gia: Number(f.get('gia')) }).then(() => {
+      form.reset()
+      setMoDonGia(false)
+      return xong('Tạo đơn giá thành công. Lập lại học phí để áp dụng.')
+    }, baoLoi)
   }
   function luuMienGiam(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
     const f = new FormData(form)
-    api.luuMienGiam({ loai: String(f.get('loai')), ma_sv: String(f.get('ma_sv')), hoc_ky: String(f.get('hk') ?? '') || null, phan_tram: Number(f.get('pt')), ly_do: String(f.get('ly_do')) }).then(() => { form.reset(); return xong('Thêm miễn giảm thành công. Lập lại học phí để áp dụng.') }, baoLoi)
+    api.luuMienGiam({ loai: String(f.get('loai')), ma_sv: String(f.get('ma_sv')), hoc_ky: String(f.get('hk') ?? '') || null, phan_tram: Number(f.get('pt')), ly_do: String(f.get('ly_do')) }).then(() => {
+      form.reset()
+      setMoMienGiam(false)
+      return xong('Thêm miễn giảm thành công. Lập lại học phí để áp dụng.')
+    }, baoLoi)
   }
 
   return <>
@@ -306,29 +318,89 @@ function QuanLy() {
     {tab === 'online' && <GiaoDichOnlineTab />}
     {tab === 'chan' && <ChanTab />}
     {tab === 'don_gia' && <>
-      <form className="khoi bieu-mau" onSubmit={luuDonGia}>
-        <p>Đơn giá cụ thể nhất được áp dụng: ngành và khóa, rồi ngành, rồi khóa, rồi giá chung.</p>
-        <label>Ngành<select name="nganh"><option value="">Mọi ngành</option>{nganh.map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}</select></label>
-        <label>Khóa (để trống nếu mọi khóa)<input name="khoa" type="number" min={1} max={99} /></label>
-        <label>Đơn giá một tín chỉ (đồng)<input name="gia" type="number" min={1000} step={1000} required /></label>
-        <p><button>Thêm đơn giá</button></p>
-      </form>
-      <div className="khoi cuon"><table><thead><tr><th>Ngành</th><th>Khóa</th><th>Đơn giá</th></tr></thead>
-        <tbody>{donGia.map(d => <tr key={d.id}><td>{d.ten_nganh ?? 'Mọi ngành'}</td><td>{d.khoa_hoc ? `K${d.khoa_hoc}` : 'Mọi khóa'}</td><td>{tien(d.don_gia)}</td></tr>)}</tbody></table></div>
+      <p className="cong-cu">
+        <span>Đơn giá cụ thể nhất được áp dụng: ngành và khóa, rồi ngành, rồi khóa, rồi giá chung.</span>
+        <button type="button" className="dt-nut-chinh" onClick={() => setMoDonGia(true)}><PlusIcon size={14} /> Thêm đơn giá mới</button>
+      </p>
+      <div className="khoi cuon"><table className="tq-bang"><thead><tr><th>Ngành</th><th>Khóa</th><th>Đơn giá</th></tr></thead>
+        <tbody>{donGia.map(d => <tr key={d.id}><td>{d.ten_nganh ?? 'Mọi ngành'}</td><td>{d.khoa_hoc ? `K${d.khoa_hoc}` : 'Mọi khóa'}</td><td><strong>{tien(d.don_gia)}</strong></td></tr>)}</tbody></table></div>
     </>}
     {tab === 'mien_giam' && <>
-      <form className="khoi bieu-mau" onSubmit={luuMienGiam}>
-        <label>Mã sinh viên<input name="ma_sv" required maxLength={20} /></label>
-        <label>Học kỳ (để trống nếu mọi học kỳ)<input name="hk" maxLength={20} placeholder="2026-2027.1" /></label>
-        <label>Phần trăm miễn giảm<input name="pt" type="number" min={1} max={100} step={0.5} required /></label>
-        <label>Lý do<input name="ly_do" required maxLength={200} /></label>
-        <label>Nguồn<select name="loai"><option value="TRUONG">Của trường (trừ vào phiếu)</option><option value="NHA_NUOC">Chính sách Nhà nước (chi trả cho sinh viên, không trừ)</option></select></label>
-        <p><button>Thêm miễn giảm</button></p>
-      </form>
-      <div className="khoi cuon"><table><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Học kỳ</th><th>Miễn giảm</th><th>Lý do</th><th /></tr></thead>
-        <tbody>{mienGiam.map(m => <tr key={m.id}><td>{m.ma_sv}</td><td>{m.ho_ten}</td><td>{m.hoc_ky ?? 'Mọi học kỳ'}</td><td>{m.phan_tram}%{m.loai === 'NHA_NUOC' ? ' (Nhà nước, không trừ)' : ''}</td><td>{m.ly_do}</td>
-          <td><button onClick={() => confirm('Xóa khoản miễn giảm này?') && api.xoaMienGiam(m.id).then(() => xong('Xóa miễn giảm thành công. Lập lại học phí để áp dụng.'), baoLoi)}>Xóa</button></td></tr>)}</tbody></table></div>
+      <p className="cong-cu">
+        <button type="button" className="dt-nut-chinh" onClick={() => setMoMienGiam(true)}><PlusIcon size={14} /> Thêm miễn giảm mới</button>
+      </p>
+      <div className="khoi cuon"><table className="tq-bang"><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Học kỳ</th><th>Miễn giảm</th><th>Lý do</th><th>Thao tác</th></tr></thead>
+        <tbody>{mienGiam.map(m => <tr key={m.id}><td><strong>{m.ma_sv}</strong></td><td>{m.ho_ten}</td><td>{m.hoc_ky ?? 'Mọi học kỳ'}</td><td>{m.phan_tram}%{m.loai === 'NHA_NUOC' ? ' (Nhà nước, không trừ)' : ''}</td><td>{m.ly_do}</td>
+          <td><button type="button" className="dt-nut-xoa" onClick={() => setXoaMg(m)}>Xóa</button></td></tr>)}</tbody></table></div>
     </>}
+
+    <HopThoai mo={moDonGia} loai="them" tieuDe="Thêm đơn giá tín chỉ mới" moTa="Thiết lập đơn giá theo ngành và khóa tuyển sinh" nho onDong={() => setMoDonGia(false)}>
+      <form onSubmit={luuDonGia}>
+        <div className="ht-than">
+          <div className="ht-luoi-2">
+            <div className="ht-truong ht-truong-rong">
+              <label className="ht-nhan" htmlFor="dg-nganh">Ngành</label>
+              <select id="dg-nganh" name="nganh" className="ht-o-chon"><option value="">Mọi ngành</option>{nganh.map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}</select>
+            </div>
+            <div className="ht-truong">
+              <label className="ht-nhan" htmlFor="dg-khoa">Khóa (bỏ trống nếu mọi khóa)</label>
+              <input id="dg-khoa" name="khoa" type="number" min={1} max={99} className="ht-o-nhap" />
+            </div>
+            <div className="ht-truong">
+              <label className="ht-nhan" htmlFor="dg-gia">Đơn giá 1 tín chỉ (đồng)<span className="ht-bat-buoc">*</span></label>
+              <input id="dg-gia" name="gia" type="number" min={1000} step={1000} className="ht-o-nhap" required />
+            </div>
+          </div>
+        </div>
+        <footer className="ht-chan"><div className="ht-chan-phai"><button type="button" className="ht-nut-huy" onClick={() => setMoDonGia(false)}>Hủy bỏ</button><NutLuu nhan="Lưu đơn giá mới" /></div></footer>
+      </form>
+    </HopThoai>
+
+    <HopThoai mo={moMienGiam} loai="them" tieuDe="Thêm khoản miễn giảm mới" moTa="Áp dụng miễn giảm học phí cho sinh viên theo học kỳ" onDong={() => setMoMienGiam(false)}>
+      <form onSubmit={luuMienGiam}>
+        <div className="ht-than">
+          <div className="ht-luoi-2">
+            <div className="ht-truong">
+              <label className="ht-nhan" htmlFor="mg-sv">Mã sinh viên<span className="ht-bat-buoc">*</span></label>
+              <input id="mg-sv" name="ma_sv" className="ht-o-nhap" required maxLength={20} />
+            </div>
+            <div className="ht-truong">
+              <label className="ht-nhan" htmlFor="mg-hk">Học kỳ (bỏ trống nếu mọi kỳ)</label>
+              <input id="mg-hk" name="hk" className="ht-o-nhap" maxLength={20} placeholder="2026-2027.1" />
+            </div>
+            <div className="ht-truong">
+              <label className="ht-nhan" htmlFor="mg-pt">Phần trăm miễn giảm (%)<span className="ht-bat-buoc">*</span></label>
+              <input id="mg-pt" name="pt" type="number" min={1} max={100} step={0.5} className="ht-o-nhap" required />
+            </div>
+            <div className="ht-truong">
+              <label className="ht-nhan" htmlFor="mg-loai">Nguồn miễn giảm</label>
+              <select id="mg-loai" name="loai" className="ht-o-chon"><option value="TRUONG">Của trường (trừ vào phiếu)</option><option value="NHA_NUOC">Chính sách Nhà nước (không trừ)</option></select>
+            </div>
+            <div className="ht-truong ht-truong-rong">
+              <label className="ht-nhan" htmlFor="mg-ly-do">Lý do<span className="ht-bat-buoc">*</span></label>
+              <input id="mg-ly-do" name="ly_do" className="ht-o-nhap" required maxLength={200} />
+            </div>
+          </div>
+        </div>
+        <footer className="ht-chan"><div className="ht-chan-phai"><button type="button" className="ht-nut-huy" onClick={() => setMoMienGiam(false)}>Hủy bỏ</button><NutLuu nhan="Lưu miễn giảm mới" /></div></footer>
+      </form>
+    </HopThoai>
+
+    <HopThoaiXacNhanXoa
+      mo={xoaMg !== null}
+      tieuDe="Xác nhận xóa miễn giảm"
+      maXacNhan={xoaMg?.ma_sv ?? ''}
+      tenDoiTuong={xoaMg ? `${xoaMg.ma_sv} - ${xoaMg.ho_ten}` : ''}
+      thongTinPhu={xoaMg ? `${xoaMg.phan_tram}% · ${xoaMg.hoc_ky ?? 'Mọi học kỳ'} · ${xoaMg.ly_do}` : undefined}
+      canhBao="Sau khi xóa khoản miễn giảm này, cần lập lại học phí để cập nhật số tiền phải đóng trên phiếu."
+      onDong={() => setXoaMg(null)}
+      onXacNhan={async () => {
+        if (!xoaMg) return
+        await api.xoaMienGiam(xoaMg.id)
+        setXoaMg(null)
+        await xong('Xóa miễn giảm thành công. Lập lại học phí để áp dụng.')
+      }}
+    />
   </>
 }
 

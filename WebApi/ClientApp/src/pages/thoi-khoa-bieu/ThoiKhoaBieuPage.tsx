@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { BellIcon, CalendarIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, MortarBoardIcon } from '@primer/octicons-react'
+import { BellIcon, CalendarIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, MortarBoardIcon, PlusIcon } from '@primer/octicons-react'
 import { thoiKhoaBieuApi as api, type Lich, type Phong } from '../../api/thoiKhoaBieuApi'
 import { khaoThiApi, type LichThi } from '../../api/khaoThiApi'
 import type { LuaChon } from '../../api/daoTaoApi'
 import { ChonMuc } from '../tong-quan/ChonMuc'
+import { HopThoai, HopThoaiXacNhanXoa, NutLuu } from '../tong-quan/HopThoai'
 import './ThoiKhoaBieuPage.css'
 
 const THU = [2, 3, 4, 5, 6, 7, 8]
@@ -46,6 +47,8 @@ export default function ThoiKhoaBieuPage({ suaDuoc }: { suaDuoc: boolean }) {
   const [hienLichHoc, setHienLichHoc] = useState(true)
   const [hienLichThi, setHienLichThi] = useState(true)
   const [ngayChon, setNgayChon] = useState(() => thuTrongTuan(new Date()))
+  const [moThemLich, setMoThemLich] = useState(false)
+  const [xoaLich, setXoaLich] = useState<Lich | null>(null)
   const [suaPhong, setSuaPhong] = useState<Partial<Phong> | null>(null)
 
   const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
@@ -69,10 +72,15 @@ export default function ThoiKhoaBieuPage({ suaDuoc }: { suaDuoc: boolean }) {
 
   function luu(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
+    const form = e.currentTarget
+    const f = new FormData(form)
     const so = (k: string) => Number(f.get(k))
     api.luu({ id: 0, lop_id: so('lop'), thu: so('thu'), tiet_bat_dau: so('tiet'), so_tiet: so('so_tiet'), phong_id: so('phong') })
-      .then(() => xong('Tạo lịch học thành công.'), baoLoi)
+      .then(() => {
+        form.reset()
+        setMoThemLich(false)
+        return xong('Tạo lịch học thành công.')
+      }, baoLoi)
   }
 
   function luuPhong(e: FormEvent<HTMLFormElement>) {
@@ -148,10 +156,20 @@ export default function ThoiKhoaBieuPage({ suaDuoc }: { suaDuoc: boolean }) {
       {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
 
       {suaDuoc && (
-        <p className="cong-cu">
+        <div className="cong-cu" style={{ marginBottom: 14 }}>
           <button onClick={() => setTab('lich')} disabled={tab === 'lich'}>Lịch học</button>
           <button onClick={() => setTab('phong')} disabled={tab === 'phong'}>Phòng học ({phong.length})</button>
-        </p>
+          {tab === 'lich' && (
+            <button type="button" className="dt-nut-chinh" onClick={() => setMoThemLich(true)}>
+              <PlusIcon size={14} /> Thêm buổi học
+            </button>
+          )}
+          {tab === 'phong' && (
+            <button type="button" className="dt-nut-chinh" onClick={() => setSuaPhong({})}>
+              <PlusIcon size={14} /> Thêm phòng mới
+            </button>
+          )}
+        </div>
       )}
 
       {tab === 'lich' && (
@@ -196,19 +214,6 @@ export default function ThoiKhoaBieuPage({ suaDuoc }: { suaDuoc: boolean }) {
               </span>
             </div>
           </div>
-
-          {suaDuoc && (
-            <form className="khoi bieu-mau" onSubmit={luu}>
-              <h2>Thêm buổi học</h2>
-              <label>Lớp học phần<select name="lop" required><option value="">Chọn</option>{lop.map(l => <option key={l.id} value={l.id}>{l.ten}</option>)}</select></label>
-              <label>Thứ<select name="thu">{THU.map(t => <option key={t} value={t}>{tenThu(t)}</option>)}</select></label>
-              <label>Tiết bắt đầu<input name="tiet" type="number" min={1} max={14} required /></label>
-              <label>Số tiết<input name="so_tiet" type="number" min={1} max={6} required /></label>
-              <label>Phòng<select name="phong" required><option value="">Chọn</option>{phong.map(p => <option key={p.id} value={p.id}>{p.ma} ({p.suc_chua} chỗ)</option>)}</select></label>
-              {!phong.length && <p role="alert">Chưa có phòng nào. Mở thẻ "Phòng học" để thêm phòng trước.</p>}
-              <p><button>Lưu</button></p>
-            </form>
-          )}
 
           <div className="tkb-khung">
             <div className="tkb-thanh-cong-cu">
@@ -397,7 +402,7 @@ export default function ThoiKhoaBieuPage({ suaDuoc }: { suaDuoc: boolean }) {
                         <td>{d.giang_vien ?? 'Chưa phân công'}</td>
                         {suaDuoc && (
                           <td>
-                            <button onClick={() => confirm('Xóa buổi học này?') && api.xoa(d.id).then(() => xong('Xóa buổi học thành công.'), baoLoi)}>Xóa</button>
+                            <button type="button" className="dt-nut-xoa" onClick={() => setXoaLich(d)}>Xóa</button>
                           </td>
                         )}
                       </tr>
@@ -423,34 +428,124 @@ export default function ThoiKhoaBieuPage({ suaDuoc }: { suaDuoc: boolean }) {
       )}
 
       {suaDuoc && tab === 'phong' && (
-        <>
-          <h2>Phòng học</h2>
-          <p><button onClick={() => setSuaPhong({})}>Thêm phòng</button></p>
-          {suaPhong && (
-            <form key={suaPhong.id ?? 0} className="khoi bieu-mau" onSubmit={luuPhong}>
-              <label>Mã<input name="ma" required maxLength={20} defaultValue={suaPhong.ma} /></label>
-              <label>Tên<input name="ten" required maxLength={200} defaultValue={suaPhong.ten} /></label>
-              <label>Sức chứa<input name="suc_chua" type="number" min={1} max={1000} required defaultValue={suaPhong.suc_chua} /></label>
-              <p><button>Lưu</button> <button type="button" onClick={() => setSuaPhong(null)}>Hủy</button></p>
-            </form>
-          )}
-          <div className="khoi cuon">
-            <table>
-              <thead><tr><th>Mã</th><th>Tên</th><th>Sức chứa</th><th /></tr></thead>
-              <tbody>
-                {phong.map(p => (
-                  <tr key={p.id}>
-                    <td>{p.ma}</td>
-                    <td>{p.ten}</td>
-                    <td>{p.suc_chua}</td>
-                    <td><button onClick={() => setSuaPhong(p)}>Sửa</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
+        <div className="khoi cuon">
+          <table className="tq-bang">
+            <thead><tr><th>Mã</th><th>Tên</th><th>Sức chứa</th><th>Thao tác</th></tr></thead>
+            <tbody>
+              {phong.map(p => (
+                <tr key={p.id}>
+                  <td><strong>{p.ma}</strong></td>
+                  <td>{p.ten}</td>
+                  <td>{p.suc_chua}</td>
+                  <td><button type="button" className="dt-nut-sua" onClick={() => setSuaPhong(p)}>Sửa</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
+
+      <HopThoai
+        mo={moThemLich}
+        loai="them"
+        tieuDe="Thêm buổi học mới"
+        moTa="Xếp lịch học hằng tuần cho lớp học phần và kiểm tra trùng phòng/giảng viên"
+        onDong={() => setMoThemLich(false)}
+      >
+        <form onSubmit={luu}>
+          <div className="ht-than">
+            <div className="ht-luoi-2">
+              <div className="ht-truong ht-truong-rong">
+                <label className="ht-nhan" htmlFor="tkb-lop">Lớp học phần<span className="ht-bat-buoc">*</span></label>
+                <select id="tkb-lop" name="lop" className="ht-o-chon" required>
+                  <option value="">Chọn lớp học phần</option>
+                  {lop.map(l => <option key={l.id} value={l.id}>{l.ten}</option>)}
+                </select>
+              </div>
+              <div className="ht-truong">
+                <label className="ht-nhan" htmlFor="tkb-thu">Thứ</label>
+                <select id="tkb-thu" name="thu" className="ht-o-chon">
+                  {THU.map(t => <option key={t} value={t}>{tenThu(t)}</option>)}
+                </select>
+              </div>
+              <div className="ht-truong">
+                <label className="ht-nhan" htmlFor="tkb-phong">Phòng học<span className="ht-bat-buoc">*</span></label>
+                <select id="tkb-phong" name="phong" className="ht-o-chon" required>
+                  <option value="">Chọn phòng</option>
+                  {phong.map(p => <option key={p.id} value={p.id}>{p.ma} ({p.suc_chua} chỗ)</option>)}
+                </select>
+              </div>
+              <div className="ht-truong">
+                <label className="ht-nhan" htmlFor="tkb-tiet">Tiết bắt đầu (1–14)<span className="ht-bat-buoc">*</span></label>
+                <input id="tkb-tiet" name="tiet" type="number" min={1} max={14} className="ht-o-nhap" required />
+              </div>
+              <div className="ht-truong">
+                <label className="ht-nhan" htmlFor="tkb-so-tiet">Số tiết (1–6)<span className="ht-bat-buoc">*</span></label>
+                <input id="tkb-so-tiet" name="so_tiet" type="number" min={1} max={6} className="ht-o-nhap" required />
+              </div>
+            </div>
+            {!phong.length && <p role="alert" style={{ margin: 0 }}>Chưa có phòng nào. Mở thẻ "Phòng học" để thêm phòng trước.</p>}
+          </div>
+          <footer className="ht-chan">
+            <div className="ht-chan-phai">
+              <button type="button" className="ht-nut-huy" onClick={() => setMoThemLich(false)}>Hủy bỏ</button>
+              <NutLuu nhan="Lưu buổi học" />
+            </div>
+          </footer>
+        </form>
+      </HopThoai>
+
+      <HopThoaiXacNhanXoa
+        mo={xoaLich !== null}
+        tieuDe="Xác nhận xóa buổi học"
+        maXacNhan={xoaLich?.ma_lop ?? ''}
+        tenDoiTuong={xoaLich ? `${xoaLich.ma_lop} - ${xoaLich.ten}` : ''}
+        thongTinPhu={xoaLich ? `${tenThu(xoaLich.thu)} · Tiết ${xoaLich.tiet_bat_dau}–${xoaLich.tiet_bat_dau + xoaLich.so_tiet - 1} · Phòng ${xoaLich.ma_phong}` : undefined}
+        canhBao="Buổi học sẽ bị xóa khỏi thời khóa biểu của giảng viên và sinh viên lớp này."
+        onDong={() => setXoaLich(null)}
+        onXacNhan={async () => {
+          if (!xoaLich) return
+          await api.xoa(xoaLich.id)
+          setXoaLich(null)
+          await xong('Xóa buổi học thành công.')
+        }}
+      />
+
+      <HopThoai
+        mo={suaPhong !== null}
+        loai={suaPhong?.id ? 'sua' : 'them'}
+        tieuDe={suaPhong?.id ? 'Chỉnh sửa thông tin phòng học' : 'Thêm phòng học mới'}
+        moTa="Khai báo mã phòng, tên phòng và sức chứa tối đa"
+        nho
+        onDong={() => setSuaPhong(null)}
+      >
+        {suaPhong && (
+          <form key={suaPhong.id ?? 0} onSubmit={luuPhong}>
+            <div className="ht-than">
+              <div className="ht-luoi-2">
+                <div className="ht-truong">
+                  <label className="ht-nhan" htmlFor="ph-ma">Mã phòng<span className="ht-bat-buoc">*</span></label>
+                  <input id="ph-ma" name="ma" className="ht-o-nhap" required maxLength={20} defaultValue={suaPhong.ma} />
+                </div>
+                <div className="ht-truong">
+                  <label className="ht-nhan" htmlFor="ph-suc">Sức chứa<span className="ht-bat-buoc">*</span></label>
+                  <input id="ph-suc" name="suc_chua" type="number" min={1} max={1000} className="ht-o-nhap" required defaultValue={suaPhong.suc_chua} />
+                </div>
+                <div className="ht-truong ht-truong-rong">
+                  <label className="ht-nhan" htmlFor="ph-ten">Tên phòng<span className="ht-bat-buoc">*</span></label>
+                  <input id="ph-ten" name="ten" className="ht-o-nhap" required maxLength={200} defaultValue={suaPhong.ten} />
+                </div>
+              </div>
+            </div>
+            <footer className="ht-chan">
+              <div className="ht-chan-phai">
+                <button type="button" className="ht-nut-huy" onClick={() => setSuaPhong(null)}>Hủy bỏ</button>
+                <NutLuu nhan={suaPhong.id ? 'Lưu thay đổi' : 'Lưu phòng mới'} />
+              </div>
+            </footer>
+          </form>
+        )}
+      </HopThoai>
     </>
   )
 }

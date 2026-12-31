@@ -1,10 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { PlusIcon } from '@primer/octicons-react'
 import { phanQuyenApi, type MaTran } from '../../api/phanQuyenApi'
+import { HopThoai, NutLuu } from '../tong-quan/HopThoai'
 
 export default function PhanQuyenPage() {
   const [mt, setMt] = useState<MaTran>()
   const [vaiTro, setVaiTro] = useState('QUAN_TRI')
   const [chon, setChon] = useState<string[]>([])
+  const [moThem, setMoThem] = useState(false)
   const [tin, setTin] = useState('')
   const [loi, setLoi] = useState('')
   const baoLoi = (e: Error) => { setTin(''); setLoi(e.message) }
@@ -24,6 +27,7 @@ export default function PhanQuyenPage() {
     const f = new FormData(form)
     phanQuyenApi.themVaiTro(String(f.get('ma')), String(f.get('ten'))).then(async () => {
       form.reset()
+      setMoThem(false)
       setLoi('')
       await tai()
       setTin('Tạo vai trò thành công.')
@@ -31,14 +35,19 @@ export default function PhanQuyenPage() {
   }
 
   return <>
-    <h1>Phân quyền</h1>
+    <div className="dt-dau">
+      <div>
+        <h1>Phân quyền</h1>
+        <p>Thiết lập vai trò và danh sách chức năng được phép sử dụng</p>
+      </div>
+      <button type="button" className="dt-nut-chinh" onClick={() => setMoThem(true)}>
+        <PlusIcon size={14} /> Tạo vai trò mới
+      </button>
+    </div>
+
     {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
-    <form className="cong-cu" onSubmit={them}>
-      <input name="ma" aria-label="Mã vai trò" placeholder="MA_VAI_TRO" required pattern="[A-Z0-9_]{2,30}" />
-      <input name="ten" aria-label="Tên vai trò" placeholder="Tên vai trò" required maxLength={100} />
-      <button>Tạo vai trò</button>
-    </form>
+
     <div className="khoi bieu-mau">
       <label>Vai trò<select value={vaiTro} onChange={e => { setVaiTro(e.target.value); setTin('') }}>
         {mt?.vai_tro.map(v => <option key={v.ma} value={v.ma}>{v.ten}</option>)}</select></label>
@@ -49,5 +58,35 @@ export default function PhanQuyenPage() {
       })}</fieldset>
       <p><button onClick={luu} disabled={!mt}>Lưu quyền</button></p>
     </div>
+
+    <HopThoai
+      mo={moThem}
+      loai="them"
+      tieuDe="Tạo vai trò mới"
+      moTa="Khai báo mã vai trò (chữ hoa, số, gạch dưới) và tên hiển thị"
+      nho
+      onDong={() => setMoThem(false)}
+    >
+      <form onSubmit={them}>
+        <div className="ht-than">
+          <div className="ht-luoi-2">
+            <div className="ht-truong">
+              <label className="ht-nhan" htmlFor="vt-ma">Mã vai trò<span className="ht-bat-buoc">*</span></label>
+              <input id="vt-ma" name="ma" className="ht-o-nhap" placeholder="MA_VAI_TRO" required pattern="[A-Z0-9_]{2,30}" />
+            </div>
+            <div className="ht-truong">
+              <label className="ht-nhan" htmlFor="vt-ten">Tên vai trò<span className="ht-bat-buoc">*</span></label>
+              <input id="vt-ten" name="ten" className="ht-o-nhap" placeholder="Tên vai trò" required maxLength={100} />
+            </div>
+          </div>
+        </div>
+        <footer className="ht-chan">
+          <div className="ht-chan-phai">
+            <button type="button" className="ht-nut-huy" onClick={() => setMoThem(false)}>Hủy bỏ</button>
+            <NutLuu nhan="Lưu vai trò mới" />
+          </div>
+        </footer>
+      </form>
+    </HopThoai>
   </>
 }

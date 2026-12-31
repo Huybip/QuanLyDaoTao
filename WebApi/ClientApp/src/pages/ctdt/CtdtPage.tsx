@@ -1,49 +1,306 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { ArrowLeftIcon, BookIcon, CheckCircleIcon, ClockIcon, DownloadIcon, MortarBoardIcon, PlusIcon, SearchIcon, ShieldCheckIcon, StackIcon } from '@primer/octicons-react'
+import { ArrowLeftIcon, BookIcon, CalendarIcon, CheckCircleIcon, ClockIcon, DownloadIcon, MortarBoardIcon, PlusIcon, SearchIcon, ShieldCheckIcon, StackIcon, TrashIcon } from '@primer/octicons-react'
 import { ctdtApi as api, type Ctdt, type Nhom, type TienDo, type TienQuyet } from '../../api/ctdtApi'
 import { daoTaoApi, type Dong, type LuaChon } from '../../api/daoTaoApi'
+import { hocVuApi, type HocVu } from '../../api/hocVuApi'
 import { ChonMuc } from '../tong-quan/ChonMuc'
+import { HopThoai, HopThoaiXacNhanXoa, NutLuu } from '../tong-quan/HopThoai'
 import '../dao-tao/DaoTaoPage.css'
 import './CtdtPage.css'
 
 const LOAI = { BAT_BUOC: 'Bắt buộc', TU_CHON: 'Tự chọn' }
 const TT = { DA_DAT: 'Đã đạt', KHONG_DAT: 'Chưa đạt (F)', DANG_HOC: 'Đang học', CHUA_HOC: 'Chưa học' }
 
-function BangTienDo({ ds }: { ds: TienDo[] }) {
-  if (!ds.length) return <p>Chưa có chương trình đào tạo cho ngành này, hoặc không tìm thấy sinh viên trong phạm vi của bạn.</p>
+function BangTienDo({ ds, gpaTl }: { ds: TienDo[]; gpaTl?: number | null }) {
+  const [loc, setLoc] = useState<'CON_THIEU' | 'ALL' | 'DA_DAT' | 'DANG_HOC'>('CON_THIEU')
+
+  if (!ds.length) {
+    return (
+      <div className="khoi">
+        <p style={{ margin: 0, color: '#64748b' }}>Chưa có chương trình đào tạo cho ngành này, hoặc không tìm thấy sinh viên trong phạm vi của bạn.</p>
+      </div>
+    )
+  }
+
   const bb = ds.filter(d => d.loai === 'BAT_BUOC')
   const bbDat = bb.filter(d => d.trang_thai === 'DA_DAT')
-  const tcTuChon = ds.filter(d => d.loai === 'TU_CHON' && d.trang_thai === 'DA_DAT').reduce((t, d) => t + d.so_tin_chi, 0)
+  const tcBbDat = bbDat.reduce((t, d) => t + d.so_tin_chi, 0)
+  const tcBbTong = bb.reduce((t, d) => t + d.so_tin_chi, 0) || 1
+
+  const tuChon = ds.filter(d => d.loai === 'TU_CHON')
+  const tcTuChonDat = tuChon.filter(d => d.trang_thai === 'DA_DAT').reduce((t, d) => t + d.so_tin_chi, 0)
+  const yeuCauTc = ds[0].tin_chi_tu_chon_toi_thieu || tuChon.reduce((t, d) => t + d.so_tin_chi, 0) || 1
+
   const tcDat = ds.filter(d => d.trang_thai === 'DA_DAT').reduce((t, d) => t + d.so_tin_chi, 0)
-  const yeuCau = ds[0].tin_chi_tu_chon_toi_thieu
-  const thieu = bb.filter(d => d.trang_thai !== 'DA_DAT')
-  return <>
-    <p>Ngành <strong>{ds[0].ten_nganh}</strong>. Bắt buộc đạt <strong>{bbDat.length}/{bb.length}</strong> học phần. Tự chọn đạt <strong>{tcTuChon}/{yeuCau}</strong> tín chỉ. Tín chỉ đạt trong chương trình: <strong>{tcDat}</strong>. Tổng tín chỉ tốt nghiệp tối thiểu: {ds[0].tin_chi_toi_thieu}.</p>
-    {thieu.length > 0 && <p>Còn thiếu học phần bắt buộc: {thieu.map(d => d.ma).join(', ')}.</p>}
-    {[...new Map(ds.filter(d => d.nhom).map(d => [d.nhom, d])).values()].map(n => {
+  const dangHoc = ds.filter(d => d.trang_thai === 'DANG_HOC')
+  const tcDangHoc = dangHoc.reduce((t, d) => t + d.so_tin_chi, 0)
+  const mucTieu = ds[0].tin_chi_toi_thieu || ds.reduce((t, d) => t + d.so_tin_chi, 0) || 1
+  const pctTong = Math.min(100, Math.round((1000 * tcDat) / mucTieu) / 10)
+  const tcConLai = Math.max(0, mucTieu - tcDat - tcDangHoc)
+
+  const nhomList = [...new Map(ds.filter(d => d.nhom).map(d => [d.nhom, d])).values()]
+  const tienDoNhom = [
+    {
+      ten: '1. Học phần Bắt buộc theo chương trình',
+      dat: tcBbDat,
+      tong: tcBbTong,
+      donVi: 'TC',
+      mau: '#15803d',
+    },
+    {
+      ten: '2. Học phần Tự chọn định hướng',
+      dat: tcTuChonDat,
+      tong: yeuCauTc,
+      donVi: 'TC',
+      mau: '#1d4ed8',
+    },
+    ...nhomList.map((n, idx) => {
       const dat = ds.filter(d => d.nhom === n.nhom && d.trang_thai === 'DA_DAT')
-      return <p key={n.nhom}>Nhóm {n.nhom}: đạt {dat.length}/{n.so_mon_toi_thieu} môn, {dat.reduce((t, d) => t + d.so_tin_chi, 0)}/{n.tin_chi_nhom} tín chỉ.</p>
-    })}
-    <div className="cuon"><table className="tq-bang">
-      <thead><tr><th>Kỳ gợi ý</th><th>Mã</th><th>Học phần</th><th>Tín chỉ</th><th>Loại</th><th>Tiên quyết</th><th>Trạng thái</th><th>Điểm</th></tr></thead>
-      <tbody>{ds.map(d => <tr key={d.ma}><td>{d.hoc_ky_goi_y}</td><td><strong>{d.ma}</strong></td><td>{d.ten}</td><td>{d.so_tin_chi}</td><td>{LOAI[d.loai]}{d.nhom ? ` (${d.nhom})` : ''}</td>
-        <td>{d.tien_quyet}{d.tien_quyet && !d.du_tien_quyet && d.trang_thai !== 'DA_DAT' ? ' (chưa đạt tiên quyết)' : ''}</td><td>{TT[d.trang_thai]}</td><td>{d.tong_ket !== null ? `${d.tong_ket} (${d.chu})` : '—'}</td></tr>)}</tbody></table></div>
+      const tc = dat.reduce((t, d) => t + d.so_tin_chi, 0)
+      return {
+        ten: `${idx + 3}. Nhóm tự chọn: ${n.nhom}`,
+        dat: tc,
+        tong: n.tin_chi_nhom || 1,
+        donVi: 'TC',
+        mau: '#4f46e5',
+      }
+    }),
+  ]
+
+  const conThieu = ds.filter(d => d.trang_thai === 'CHUA_HOC' || d.trang_thai === 'KHONG_DAT')
+  const daDat = ds.filter(d => d.trang_thai === 'DA_DAT')
+  const dsHienThi = loc === 'CON_THIEU' ? conThieu : loc === 'DA_DAT' ? daDat : loc === 'DANG_HOC' ? dangHoc : ds
+
+  const pillTrangThai = (tt: TienDo['trang_thai']) => {
+    if (tt === 'DA_DAT') return <span className="dt-tag-xanh">{TT[tt]}</span>
+    if (tt === 'DANG_HOC') return <span className="td-pill-hoc">{TT[tt]}</span>
+    if (tt === 'KHONG_DAT') return <span className="td-pill-truot">{TT[tt]}</span>
+    return <span className="td-pill-chua">{TT[tt]}</span>
+  }
+
+  return <>
+    <div className="dt-kpi-luoi">
+      <div className="dt-kpi-the">
+        <div className="dt-kpi-chu">
+          <span className="dt-kpi-nhan">Tín chỉ tích lũy</span>
+          <span className="dt-kpi-so" style={{ color: '#1d4ed8' }}>{tcDat} / {mucTieu}</span>
+          <span className="dt-kpi-phu">Hoàn thành {pctTong}%</span>
+        </div>
+        <span className="dt-kpi-icon" style={{ background: '#e8f0fe', color: '#1d4ed8' }}>
+          <MortarBoardIcon size={17} />
+        </span>
+      </div>
+
+      <div className="dt-kpi-the">
+        <div className="dt-kpi-chu">
+          <span className="dt-kpi-nhan">Đang học kỳ này</span>
+          <span className="dt-kpi-so">{tcDangHoc} TC</span>
+          <span className="dt-kpi-phu">{dangHoc.length} học phần đang theo học</span>
+        </div>
+        <span className="dt-kpi-icon" style={{ background: '#dcfce7', color: '#15803d' }}>
+          <BookIcon size={17} />
+        </span>
+      </div>
+
+      <div className="dt-kpi-the">
+        <div className="dt-kpi-chu">
+          <span className="dt-kpi-nhan">Tín chỉ còn lại</span>
+          <span className="dt-kpi-so">{tcConLai} TC</span>
+          <span className="dt-kpi-phu">{conThieu.length} học phần chưa hoàn thành</span>
+        </div>
+        <span className="dt-kpi-icon" style={{ background: '#ede9fe', color: '#4f46e5' }}>
+          <ClockIcon size={17} />
+        </span>
+      </div>
+
+      <div className="dt-kpi-the">
+        <div className="dt-kpi-chu">
+          <span className="dt-kpi-nhan">Học phần bắt buộc</span>
+          <span className="dt-kpi-so" style={{ color: bbDat.length === bb.length ? '#15803d' : '#d97706' }}>
+            {bbDat.length} / {bb.length}
+          </span>
+          <span className="dt-kpi-phu">
+            {bbDat.length === bb.length ? 'Đã hoàn thành bắt buộc' : `Còn thiếu ${bb.length - bbDat.length} học phần`}
+          </span>
+        </div>
+        <span className="dt-kpi-icon" style={{ background: '#fef3c7', color: '#d97706' }}>
+          <ShieldCheckIcon size={17} />
+        </span>
+      </div>
+    </div>
+
+    <div className="td-hang-giua">
+      <section className="khoi">
+        <div className="tq-khoi-dau">
+          <div>
+            <h2 className="tq-khoi-tieu-de">Tiến độ theo khối kiến thức</h2>
+            <span style={{ fontSize: 12, color: '#64748b' }}>Tỷ lệ hoàn thành từng nhóm học phần trong khung chương trình đào tạo</span>
+          </div>
+        </div>
+        <div className="td-tien-do-ds">
+          {tienDoNhom.map(n => {
+            const pct = Math.min(100, Math.round((1000 * n.dat) / n.tong) / 10)
+            return (
+              <div key={n.ten}>
+                <div className="td-tien-do-dong">
+                  <strong>{n.ten}</strong>
+                  <span>{n.dat} / {n.tong} {n.donVi} · {pct}%</span>
+                </div>
+                <div className="td-thanh-nen">
+                  <div className="td-thanh-gia-tri" style={{ width: `${pct}%`, background: n.mau }} />
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="khoi">
+        <div className="tq-khoi-dau">
+          <div>
+            <h2 className="tq-khoi-tieu-de">Điều kiện xét công nhận tốt nghiệp</h2>
+            <span style={{ fontSize: 12, color: '#64748b' }}>Kiểm tra các tiêu chuẩn bắt buộc theo chương trình</span>
+          </div>
+        </div>
+        <div className="td-dieu-kien-ds">
+          {gpaTl !== undefined && (
+            <div className="td-dieu-kien-muc">
+              <span className="td-dk-trai">
+                <CheckCircleIcon size={15} className={(gpaTl ?? 0) >= 2 ? 'td-dk-dat' : 'td-dk-cho'} />
+                GPA tích lũy &gt;= 2.00
+              </span>
+              <span className={(gpaTl ?? 0) >= 2 ? 'td-dk-dat' : 'td-dk-cho'} style={{ fontWeight: 600 }}>
+                {gpaTl != null ? `${gpaTl} / 4.00` : 'Chưa có'}
+              </span>
+            </div>
+          )}
+          <div className="td-dieu-kien-muc">
+            <span className="td-dk-trai">
+              <CheckCircleIcon size={15} className={bbDat.length === bb.length ? 'td-dk-dat' : 'td-dk-cho'} />
+              Hoàn thành học phần bắt buộc
+            </span>
+            <span className={bbDat.length === bb.length ? 'td-dk-dat' : 'td-dk-cho'} style={{ fontWeight: 600 }}>
+              {bbDat.length} / {bb.length} HP
+            </span>
+          </div>
+          <div className="td-dieu-kien-muc">
+            <span className="td-dk-trai">
+              <CheckCircleIcon size={15} className={tcTuChonDat >= ds[0].tin_chi_tu_chon_toi_thieu ? 'td-dk-dat' : 'td-dk-cho'} />
+              Tín chỉ tự chọn tối thiểu
+            </span>
+            <span className={tcTuChonDat >= ds[0].tin_chi_tu_chon_toi_thieu ? 'td-dk-dat' : 'td-dk-cho'} style={{ fontWeight: 600 }}>
+              {tcTuChonDat} / {ds[0].tin_chi_tu_chon_toi_thieu} TC
+            </span>
+          </div>
+          <div className="td-dieu-kien-muc">
+            <span className="td-dk-trai">
+              <ClockIcon size={15} className={tcDat >= mucTieu ? 'td-dk-dat' : 'td-dk-cho'} />
+              Tích lũy đủ {mucTieu} tín chỉ
+            </span>
+            <span className={tcDat >= mucTieu ? 'td-dk-dat' : 'td-dk-cho'} style={{ fontWeight: 600 }}>
+              {tcDat} / {mucTieu} TC
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section className="khoi">
+      <div className="tq-khoi-dau">
+        <div>
+          <h2 className="tq-khoi-tieu-de">
+            {loc === 'CON_THIEU' ? 'Học phần còn thiếu theo khung chương trình' : 'Danh sách học phần theo khung chương trình'}
+          </h2>
+          <span style={{ fontSize: 12, color: '#64748b' }}>Theo dõi trạng thái hoàn thành, điểm và điều kiện tiên quyết từng học phần</span>
+        </div>
+        <div className="dt-loc-pills">
+          <button type="button" className={loc === 'CON_THIEU' ? 'dt-pill-nut dang-chon' : 'dt-pill-nut'} onClick={() => setLoc('CON_THIEU')}>
+            Còn thiếu ({conThieu.length})
+          </button>
+          <button type="button" className={loc === 'DANG_HOC' ? 'dt-pill-nut dang-chon' : 'dt-pill-nut'} onClick={() => setLoc('DANG_HOC')}>
+            Đang học ({dangHoc.length})
+          </button>
+          <button type="button" className={loc === 'DA_DAT' ? 'dt-pill-nut dang-chon' : 'dt-pill-nut'} onClick={() => setLoc('DA_DAT')}>
+            Đã đạt ({daDat.length})
+          </button>
+          <button type="button" className={loc === 'ALL' ? 'dt-pill-nut dang-chon' : 'dt-pill-nut'} onClick={() => setLoc('ALL')}>
+            Tất cả ({ds.length})
+          </button>
+        </div>
+      </div>
+
+      <div className="cuon">
+        <table className="tq-bang">
+          <thead>
+            <tr>
+              <th>Mã HP</th>
+              <th>Tên học phần</th>
+              <th>Loại / Nhóm</th>
+              <th>Số TC</th>
+              <th>Kỳ gợi ý</th>
+              <th>Tiên quyết</th>
+              <th>Điểm</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            {dsHienThi.map(d => (
+              <tr key={d.ma}>
+                <td><strong>{d.ma}</strong></td>
+                <td><strong>{d.ten}</strong></td>
+                <td>{LOAI[d.loai]}{d.nhom ? ` (${d.nhom})` : ''}</td>
+                <td>{d.so_tin_chi}</td>
+                <td>{d.hoc_ky_goi_y ? `HK${d.hoc_ky_goi_y}` : '—'}</td>
+                <td>
+                  {d.tien_quyet || '—'}
+                  {d.tien_quyet && !d.du_tien_quyet && d.trang_thai !== 'DA_DAT' ? ' (chưa đạt)' : ''}
+                </td>
+                <td>{d.tong_ket !== null ? `${d.tong_ket} (${d.chu})` : '—'}</td>
+                <td>{pillTrangThai(d.trang_thai)}</td>
+              </tr>
+            ))}
+            {!dsHienThi.length && (
+              <tr><td colSpan={8}>Không có học phần nào trong mục này.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
   </>
 }
 
 export function TienDoPage() {
   const [ds, setDs] = useState<TienDo[]>([])
+  const [hocVu, setHocVu] = useState<HocVu[]>([])
   const [loi, setLoi] = useState('')
-  useEffect(() => { api.tienDo().then(setDs, (e: Error) => setLoi(e.message)) }, [])
+
+  useEffect(() => {
+    void Promise.all([
+      api.tienDo().then(setDs),
+      hocVuApi.cuaToi().then(setHocVu).catch(() => [] as HocVu[]),
+    ]).catch((e: Error) => setLoi(e.message))
+  }, [])
+
+  const moiNhat = hocVu[hocVu.length - 1]
+  const nganh = ds[0]?.ten_nganh
+  const mucTieu = ds[0]?.tin_chi_toi_thieu
+
   return <>
     <div className="dt-dau">
       <div>
         <h1>Tiến độ học tập</h1>
-        <p>Tính trên điểm đã được công bố. Muốn đăng ký một học phần có tiên quyết, bạn cần đạt học phần tiên quyết trước.</p>
+        <p>
+          {nganh ? `Chương trình đào tạo: ${nganh}${mucTieu ? ` · Tổng ${mucTieu} tín chỉ` : ''}` : 'Tính trên điểm đã được công bố và điều kiện tiên quyết theo khung chương trình'}
+        </p>
       </div>
+      {mucTieu ? (
+        <span className="sv-mssv-pill">
+          <CalendarIcon size={14} /> Mục tiêu tốt nghiệp: {mucTieu} tín chỉ
+        </span>
+      ) : null}
     </div>
     {loi && <p role="alert">{loi}</p>}
-    <div className="khoi"><BangTienDo ds={ds} /></div>
+    <BangTienDo ds={ds} gpaTl={moiNhat?.gpa_tl ?? null} />
   </>
 }
 
@@ -61,8 +318,12 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
   const [khoaLoc, setKhoaLoc] = useState('ALL')
   const [tuKhoa, setTuKhoa] = useState('')
   const [loaiLoc, setLoaiLoc] = useState<'ALL' | 'BAT_BUOC' | 'TU_CHON'>('ALL')
-  const [moThemHp, setMoThemHp] = useState(false)
-  const [moThemNhom, setMoThemNhom] = useState(false)
+  const [suaHp, setSuaHp] = useState<Partial<Ctdt> | null>(null)
+  const [xoaHp, setXoaHp] = useState<Ctdt | null>(null)
+  const [suaNhom, setSuaNhom] = useState<Partial<Nhom> | null>(null)
+  const [xoaNhomItem, setXoaNhomItem] = useState<Nhom | null>(null)
+  const [moThemTq, setMoThemTq] = useState(false)
+  const [xoaTqItem, setXoaTqItem] = useState<TienQuyet | null>(null)
   const [tin, setTin] = useState('')
   const [loi, setLoi] = useState('')
 
@@ -96,9 +357,10 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
     e.preventDefault()
     const form = e.currentTarget
     const f = new FormData(form)
-    api.luu(nganh, khoa, Number(f.get('hp')), String(f.get('loai')), Number(f.get('ky')) || null, Number(f.get('nhom')) || null).then(() => {
+    const hpId = suaHp?.hoc_phan_id ?? Number(f.get('hp'))
+    api.luu(nganh, khoa, hpId, String(f.get('loai')), Number(f.get('ky')) || null, Number(f.get('nhom')) || null).then(() => {
       form.reset()
-      setMoThemHp(false)
+      setSuaHp(null)
       return xong('Lưu học phần vào chương trình thành công.')
     }, baoLoi)
   }
@@ -109,7 +371,7 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
     const f = new FormData(form)
     api.luuNhom({ nganh_id: nganh, khoa_hoc: khoa, ten: String(f.get('ten')), so_mon_toi_thieu: Number(f.get('mon')), tin_chi_toi_thieu: Number(f.get('tc')) }).then(() => {
       form.reset()
-      setMoThemNhom(false)
+      setSuaNhom(null)
       return xong('Lưu nhóm tự chọn thành công.')
     }, baoLoi)
   }
@@ -123,7 +385,10 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
   function themTq(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    api.luuTienQuyet(Number(f.get('hp')), Number(f.get('tq')), String(f.get('loai'))).then(() => xong('Thêm học phần tiên quyết thành công.'), baoLoi)
+    api.luuTienQuyet(Number(f.get('hp')), Number(f.get('tq')), String(f.get('loai'))).then(() => {
+      setMoThemTq(false)
+      return xong('Thêm học phần tiên quyết thành công.')
+    }, baoLoi)
   }
 
   function xuatKhungCsv() {
@@ -328,7 +593,7 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
                 <DownloadIcon size={14} /> Xuất khung CT
               </button>
               {suaDuoc && (
-                <button type="button" className="dt-nut-chinh" onClick={() => setMoThemHp(v => !v)}>
+                <button type="button" className="dt-nut-chinh" onClick={() => setSuaHp({})}>
                   <PlusIcon size={14} /> Thêm học phần vào khung
                 </button>
               )}
@@ -388,17 +653,6 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
             <form className="khoi cong-cu" style={{ marginBottom: 14 }} onSubmit={saoChep}>
               <label>Sao chép khung từ khóa <input name="tu" type="number" min={0} max={99} defaultValue={0} style={{ width: 70 }} /></label>
               <button>Sao chép sang K{khoa}</button>
-            </form>
-          )}
-
-          {suaDuoc && moThemHp && (
-            <form className="khoi bieu-mau" style={{ marginBottom: 16 }} onSubmit={them}>
-              <h2>Thêm hoặc đổi học phần trong chương trình</h2>
-              <label>Học phần (đã được duyệt)<select name="hp" required><option value="">Chọn</option>{ds('HOC_PHAN').map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}</select></label>
-              <label>Loại<select name="loai"><option value="BAT_BUOC">Bắt buộc</option><option value="TU_CHON">Tự chọn</option></select></label>
-              <label>Nhóm (chỉ cho tự chọn)<select name="nhom"><option value="">Không thuộc nhóm</option>{nhom.map(n => <option key={n.id} value={n.id}>{n.ten}</option>)}</select></label>
-              <label>Học kỳ gợi ý (1 đến 16)<input name="ky" type="number" min={1} max={16} /></label>
-              <p><button>Lưu</button> <button type="button" onClick={() => setMoThemHp(false)}>Đóng</button></p>
             </form>
           )}
 
@@ -466,13 +720,14 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
                       </td>
                       {suaDuoc && (
                         <td>
-                          <button
-                            type="button"
-                            className="ctdt-nut-xoa"
-                            onClick={() => confirm('Bỏ học phần này khỏi chương trình?') && api.xoa(nganh, khoa, c.hoc_phan_id).then(() => xong('Bỏ học phần khỏi chương trình thành công.'), baoLoi)}
-                          >
-                            Bỏ
-                          </button>
+                          <div className="dt-thao-tac">
+                            <button type="button" className="dt-nut-sua" onClick={() => setSuaHp(c)}>
+                              Sửa
+                            </button>
+                            <button type="button" className="dt-nut-xoa" onClick={() => setXoaHp(c)}>
+                              Xóa
+                            </button>
+                          </div>
                         </td>
                       )}
                     </tr>
@@ -489,22 +744,14 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
             <div className="tq-khoi-dau">
               <h2 className="tq-khoi-tieu-de">Nhóm tự chọn ({nhom.length})</h2>
               {suaDuoc && (
-                <button type="button" className="dt-nut-phu" onClick={() => setMoThemNhom(v => !v)}>
+                <button type="button" className="dt-nut-chinh" onClick={() => setSuaNhom({})}>
                   <PlusIcon size={14} /> Thêm nhóm tự chọn
                 </button>
               )}
             </div>
-            {suaDuoc && moThemNhom && (
-              <form className="bieu-mau" onSubmit={themNhom}>
-                <label>Tên nhóm (trùng tên thì cập nhật)<input name="ten" required maxLength={100} /></label>
-                <label>Số môn tối thiểu<input name="mon" type="number" min={0} max={50} defaultValue={0} required /></label>
-                <label>Tín chỉ tối thiểu<input name="tc" type="number" min={0} max={200} defaultValue={0} required /></label>
-                <p><button>Lưu nhóm</button> <button type="button" onClick={() => setMoThemNhom(false)}>Đóng</button></p>
-              </form>
-            )}
             <div className="cuon">
               <table className="tq-bang">
-                <thead><tr><th>Nhóm</th><th>Số môn tối thiểu</th><th>Tín chỉ tối thiểu</th>{suaDuoc && <th />}</tr></thead>
+                <thead><tr><th>Nhóm</th><th>Số môn tối thiểu</th><th>Tín chỉ tối thiểu</th>{suaDuoc && <th>Thao tác</th>}</tr></thead>
                 <tbody>
                   {nhom.map(n => (
                     <tr key={n.id}>
@@ -513,7 +760,10 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
                       <td>{n.tin_chi_toi_thieu}</td>
                       {suaDuoc && (
                         <td>
-                          <button type="button" className="ctdt-nut-xoa" onClick={() => confirm('Xóa nhóm này?') && api.xoaNhom(n.id).then(() => xong('Xóa nhóm tự chọn thành công.'), baoLoi)}>Xóa</button>
+                          <div className="dt-thao-tac">
+                            <button type="button" className="dt-nut-sua" onClick={() => setSuaNhom(n)}>Sửa</button>
+                            <button type="button" className="dt-nut-xoa" onClick={() => setXoaNhomItem(n)}>Xóa</button>
+                          </div>
                         </td>
                       )}
                     </tr>
@@ -536,20 +786,17 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
               <h1>Học phần tiên quyết</h1>
               <p>Tiên quyết dùng chung cho mọi ngành. Sinh viên chưa đạt học phần tiên quyết thì chưa đăng ký được học phần sau.</p>
             </div>
+            {suaDuoc && (
+              <button type="button" className="dt-nut-chinh" onClick={() => setMoThemTq(true)}>
+                <PlusIcon size={14} /> Thêm tiên quyết
+              </button>
+            )}
           </div>
           {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
           {loi && <p role="alert">{loi}</p>}
-          {suaDuoc && (
-            <form className="khoi bieu-mau" style={{ marginBottom: 16 }} onSubmit={themTq}>
-              <label>Học phần<select name="hp" required><option value="">Chọn</option>{ds('HOC_PHAN').map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}</select></label>
-              <label>Phải đạt trước<select name="tq" required><option value="">Chọn</option>{ds('HOC_PHAN').map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}</select></label>
-              <label>Điều kiện<select name="loai"><option value="DAT">Phải đạt</option><option value="HOC_TRUOC">Chỉ cần đã học trước</option></select></label>
-              <p><button>Thêm tiên quyết</button></p>
-            </form>
-          )}
           <div className="khoi cuon">
             <table className="tq-bang">
-              <thead><tr><th>Học phần</th><th>Phải đạt trước</th>{suaDuoc && <th />}</tr></thead>
+              <thead><tr><th>Học phần</th><th>Phải đạt trước</th>{suaDuoc && <th>Thao tác</th>}</tr></thead>
               <tbody>
                 {tq.map(t => (
                   <tr key={`${t.hoc_phan_id}-${t.tien_quyet_id}`}>
@@ -557,7 +804,7 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
                     <td>{t.ma_tien_quyet} - {t.ten_tien_quyet} ({t.loai === 'DAT' ? 'phải đạt' : 'học trước'})</td>
                     {suaDuoc && (
                       <td>
-                        <button type="button" className="ctdt-nut-xoa" onClick={() => api.xoaTienQuyet(t.hoc_phan_id, t.tien_quyet_id).then(() => xong('Bỏ học phần tiên quyết thành công.'), baoLoi)}>Bỏ</button>
+                        <button type="button" className="dt-nut-xoa" onClick={() => setXoaTqItem(t)}>Xóa</button>
                       </td>
                     )}
                   </tr>
@@ -588,6 +835,225 @@ export default function CtdtPage({ suaDuoc }: { suaDuoc: boolean }) {
           {tienDo && <div className="khoi"><BangTienDo ds={tienDo} /></div>}
         </>
       )}
+
+      <HopThoai
+        mo={suaHp !== null}
+        loai={suaHp?.hoc_phan_id ? 'sua' : 'them'}
+        tieuDe={suaHp?.hoc_phan_id ? 'Chỉnh sửa học phần trong khung' : 'Thêm học phần vào khung chương trình'}
+        moTa={suaHp?.hoc_phan_id ? 'Cập nhật tính chất, nhóm tự chọn và học kỳ gợi ý' : 'Khai báo học phần đã duyệt vào khung chương trình đào tạo'}
+        onDong={() => setSuaHp(null)}
+      >
+        {suaHp && (
+          <form key={suaHp.hoc_phan_id ?? 0} onSubmit={them}>
+            <div className="ht-than">
+              {suaHp.hoc_phan_id && (
+                <div className="ht-tom-tat">
+                  <div className="ht-tom-tat-trai">
+                    <span className="ht-ma-tag">{suaHp.ma}</span>
+                    <span className="ht-tom-tat-ten">{suaHp.ten}</span>
+                  </div>
+                  <span className="ht-tom-tat-phu">{suaHp.so_tin_chi} tín chỉ</span>
+                </div>
+              )}
+
+              <div className="ht-luoi-2">
+                {!suaHp.hoc_phan_id && (
+                  <div className="ht-truong ht-truong-rong">
+                    <label className="ht-nhan" htmlFor="ctdt-hp">
+                      Học phần (đã được duyệt)<span className="ht-bat-buoc">*</span>
+                    </label>
+                    <select id="ctdt-hp" name="hp" className="ht-o-chon" required>
+                      <option value="">Chọn học phần</option>
+                      {ds('HOC_PHAN').map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}
+                    </select>
+                  </div>
+                )}
+
+                <div className="ht-truong">
+                  <label className="ht-nhan" htmlFor="ctdt-loai">Tính chất</label>
+                  <select id="ctdt-loai" name="loai" className="ht-o-chon" defaultValue={suaHp.loai ?? 'BAT_BUOC'}>
+                    <option value="BAT_BUOC">Bắt buộc</option>
+                    <option value="TU_CHON">Tự chọn</option>
+                  </select>
+                </div>
+
+                <div className="ht-truong">
+                  <label className="ht-nhan" htmlFor="ctdt-ky">Học kỳ gợi ý (1–16)</label>
+                  <input id="ctdt-ky" name="ky" type="number" min={1} max={16} className="ht-o-nhap" defaultValue={suaHp.hoc_ky_goi_y ?? ''} />
+                </div>
+
+                <div className="ht-truong ht-truong-rong">
+                  <label className="ht-nhan" htmlFor="ctdt-nhom">Nhóm tự chọn (nếu là học phần tự chọn)</label>
+                  <select id="ctdt-nhom" name="nhom" className="ht-o-chon" defaultValue={suaHp.nhom_id ?? ''}>
+                    <option value="">Không thuộc nhóm</option>
+                    {nhom.map(n => <option key={n.id} value={n.id}>{n.ten}</option>)}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <footer className="ht-chan">
+              {suaHp.hoc_phan_id && (
+                <button
+                  type="button"
+                  className="ht-nut-xoa-chu"
+                  onClick={() => {
+                    const muc = ct.find(x => x.hoc_phan_id === suaHp.hoc_phan_id)
+                    setSuaHp(null)
+                    if (muc) setXoaHp(muc)
+                  }}
+                >
+                  <TrashIcon size={14} /> Xóa học phần này
+                </button>
+              )}
+              <div className="ht-chan-phai">
+                <button type="button" className="ht-nut-huy" onClick={() => setSuaHp(null)}>Hủy bỏ</button>
+                <NutLuu nhan={suaHp.hoc_phan_id ? 'Lưu thay đổi' : 'Lưu học phần mới'} />
+              </div>
+            </footer>
+          </form>
+        )}
+      </HopThoai>
+
+      <HopThoaiXacNhanXoa
+        mo={xoaHp !== null}
+        tieuDe="Xác nhận xóa học phần khỏi khung"
+        maXacNhan={xoaHp?.ma ?? ''}
+        tenDoiTuong={xoaHp?.ten ?? ''}
+        thongTinPhu={xoaHp ? `${xoaHp.so_tin_chi} tín chỉ · ${LOAI[xoaHp.loai]}` : undefined}
+        canhBao="Học phần sẽ bị gỡ khỏi khung chương trình đào tạo hiện tại. Dữ liệu điểm đã học của sinh viên vẫn được lưu trữ."
+        onDong={() => setXoaHp(null)}
+        onXacNhan={async () => {
+          if (!xoaHp) return
+          await api.xoa(nganh, khoa, xoaHp.hoc_phan_id)
+          setXoaHp(null)
+          await xong('Bỏ học phần khỏi chương trình thành công.')
+        }}
+      />
+
+      <HopThoai
+        mo={suaNhom !== null}
+        loai={suaNhom?.id ? 'sua' : 'them'}
+        tieuDe={suaNhom?.id ? 'Chỉnh sửa nhóm tự chọn' : 'Thêm nhóm tự chọn mới'}
+        moTa="Đặt tên nhóm, số môn và số tín chỉ tối thiểu cần tích lũy"
+        nho
+        onDong={() => setSuaNhom(null)}
+      >
+        {suaNhom && (
+          <form key={suaNhom.id ?? 0} onSubmit={themNhom}>
+            <div className="ht-than">
+              <div className="ht-luoi-2">
+                <div className="ht-truong ht-truong-rong">
+                  <label className="ht-nhan" htmlFor="ctdt-nhom-ten">
+                    Tên nhóm (trùng tên thì cập nhật)<span className="ht-bat-buoc">*</span>
+                  </label>
+                  <input id="ctdt-nhom-ten" name="ten" className="ht-o-nhap" required maxLength={100} defaultValue={suaNhom.ten ?? ''} />
+                </div>
+                <div className="ht-truong">
+                  <label className="ht-nhan" htmlFor="ctdt-nhom-mon">Số môn tối thiểu<span className="ht-bat-buoc">*</span></label>
+                  <input id="ctdt-nhom-mon" name="mon" type="number" min={0} max={50} className="ht-o-nhap" defaultValue={suaNhom.so_mon_toi_thieu ?? 0} required />
+                </div>
+                <div className="ht-truong">
+                  <label className="ht-nhan" htmlFor="ctdt-nhom-tc">Tín chỉ tối thiểu<span className="ht-bat-buoc">*</span></label>
+                  <input id="ctdt-nhom-tc" name="tc" type="number" min={0} max={200} className="ht-o-nhap" defaultValue={suaNhom.tin_chi_toi_thieu ?? 0} required />
+                </div>
+              </div>
+            </div>
+            <footer className="ht-chan">
+              {suaNhom.id && (
+                <button
+                  type="button"
+                  className="ht-nut-xoa-chu"
+                  onClick={() => {
+                    const muc = nhom.find(x => x.id === suaNhom.id)
+                    setSuaNhom(null)
+                    if (muc) setXoaNhomItem(muc)
+                  }}
+                >
+                  <TrashIcon size={14} /> Xóa nhóm này
+                </button>
+              )}
+              <div className="ht-chan-phai">
+                <button type="button" className="ht-nut-huy" onClick={() => setSuaNhom(null)}>Hủy bỏ</button>
+                <NutLuu nhan={suaNhom.id ? 'Lưu thay đổi' : 'Lưu nhóm mới'} />
+              </div>
+            </footer>
+          </form>
+        )}
+      </HopThoai>
+
+      <HopThoaiXacNhanXoa
+        mo={xoaNhomItem !== null}
+        tieuDe="Xác nhận xóa nhóm tự chọn"
+        maXacNhan={xoaNhomItem?.ten ?? ''}
+        tenDoiTuong={xoaNhomItem?.ten ?? ''}
+        thongTinPhu={xoaNhomItem ? `Tối thiểu ${xoaNhomItem.so_mon_toi_thieu} môn · ${xoaNhomItem.tin_chi_toi_thieu} tín chỉ` : undefined}
+        canhBao="Nhóm tự chọn sẽ bị xóa khỏi khung chương trình đào tạo của ngành và khóa này."
+        onDong={() => setXoaNhomItem(null)}
+        onXacNhan={async () => {
+          if (!xoaNhomItem) return
+          await api.xoaNhom(xoaNhomItem.id)
+          setXoaNhomItem(null)
+          await xong('Xóa nhóm tự chọn thành công.')
+        }}
+      />
+
+      <HopThoai
+        mo={moThemTq}
+        loai="them"
+        tieuDe="Thêm học phần tiên quyết"
+        moTa="Thiết lập điều kiện phải đạt hoặc học trước khi đăng ký học phần"
+        nho
+        onDong={() => setMoThemTq(false)}
+      >
+        <form onSubmit={themTq}>
+          <div className="ht-than">
+            <div className="ht-truong">
+              <label className="ht-nhan" htmlFor="tq-hp">Học phần<span className="ht-bat-buoc">*</span></label>
+              <select id="tq-hp" name="hp" className="ht-o-chon" required>
+                <option value="">Chọn học phần</option>
+                {ds('HOC_PHAN').map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}
+              </select>
+            </div>
+            <div className="ht-truong">
+              <label className="ht-nhan" htmlFor="tq-truoc">Phải đạt trước<span className="ht-bat-buoc">*</span></label>
+              <select id="tq-truoc" name="tq" className="ht-o-chon" required>
+                <option value="">Chọn học phần tiên quyết</option>
+                {ds('HOC_PHAN').map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}
+              </select>
+            </div>
+            <div className="ht-truong">
+              <label className="ht-nhan" htmlFor="tq-loai">Điều kiện</label>
+              <select id="tq-loai" name="loai" className="ht-o-chon">
+                <option value="DAT">Phải đạt</option>
+                <option value="HOC_TRUOC">Chỉ cần đã học trước</option>
+              </select>
+            </div>
+          </div>
+          <footer className="ht-chan">
+            <div className="ht-chan-phai">
+              <button type="button" className="ht-nut-huy" onClick={() => setMoThemTq(false)}>Hủy bỏ</button>
+              <NutLuu nhan="Lưu tiên quyết" />
+            </div>
+          </footer>
+        </form>
+      </HopThoai>
+
+      <HopThoaiXacNhanXoa
+        mo={xoaTqItem !== null}
+        tieuDe="Xác nhận xóa học phần tiên quyết"
+        maXacNhan={xoaTqItem?.ma ?? ''}
+        tenDoiTuong={xoaTqItem ? `${xoaTqItem.ma} - ${xoaTqItem.ten}` : ''}
+        thongTinPhu={xoaTqItem ? `Tiên quyết: ${xoaTqItem.ma_tien_quyet} - ${xoaTqItem.ten_tien_quyet}` : undefined}
+        canhBao="Sau khi xóa, sinh viên có thể đăng ký học phần này mà không cần điều kiện tiên quyết trên."
+        onDong={() => setXoaTqItem(null)}
+        onXacNhan={async () => {
+          if (!xoaTqItem) return
+          await api.xoaTienQuyet(xoaTqItem.hoc_phan_id, xoaTqItem.tien_quyet_id)
+          setXoaTqItem(null)
+          await xong('Bỏ học phần tiên quyết thành công.')
+        }}
+      />
     </>
   )
 }

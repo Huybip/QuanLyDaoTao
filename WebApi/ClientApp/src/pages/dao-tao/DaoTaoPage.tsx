@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { BookIcon, CheckCircleIcon, ClockIcon, DownloadIcon, MortarBoardIcon, PeopleIcon, PlusIcon, SearchIcon, StackIcon } from '@primer/octicons-react'
+import { BookIcon, CheckCircleIcon, ClockIcon, DownloadIcon, MortarBoardIcon, PeopleIcon, PlusIcon, SearchIcon, StackIcon, TrashIcon } from '@primer/octicons-react'
 import { ctdtApi, type TienQuyet } from '../../api/ctdtApi'
 import { daoTaoApi, type Dong, type LuaChon } from '../../api/daoTaoApi'
 import { ChonMuc } from '../tong-quan/ChonMuc'
+import { HopThoai, HopThoaiXacNhanXoa, NutLuu } from '../tong-quan/HopThoai'
 import './DaoTaoPage.css'
 
 const CAU_HINH = {
@@ -42,6 +43,7 @@ export default function DaoTaoPage({ ma, quyen }: { ma: keyof typeof CAU_HINH; q
   const [lc, setLc] = useState<LuaChon[]>([])
   const [tq, setTq] = useState<TienQuyet[]>([])
   const [sua, setSua] = useState<Partial<Dong> | null>(null)
+  const [xoaItem, setXoaItem] = useState<Dong | null>(null)
   const [tuKhoa, setTuKhoa] = useState('')
   const [chaLoc, setChaLoc] = useState('ALL')
   const [trangThaiLoc, setTrangThaiLoc] = useState<'ALL' | 'DA_DUYET' | 'NHAP'>('ALL')
@@ -125,6 +127,8 @@ export default function DaoTaoPage({ ma, quyen }: { ma: keyof typeof CAU_HINH; q
     }
     return m
   }, [tq])
+
+  const laSua = Boolean(sua?.id)
 
   return (
     <>
@@ -234,7 +238,7 @@ export default function DaoTaoPage({ ma, quyen }: { ma: keyof typeof CAU_HINH; q
               <span className="dt-kpi-so">
                 {lop ? ds.filter(d => d.giang_vien_id != null).length : dsLoc.length}
               </span>
-              <span className="dt-kpi-phu">{lop ? `Trên tổng ${ds.length} lớp` : `Đang hiển thị`}</span>
+              <span className="dt-kpi-phu">{lop ? `Trên tổng ${ds.length} lớp` : 'Đang hiển thị'}</span>
             </div>
             <span className="dt-kpi-icon" style={{ background: '#fef3c7', color: '#d97706' }}>
               <PeopleIcon size={17} />
@@ -245,21 +249,6 @@ export default function DaoTaoPage({ ma, quyen }: { ma: keyof typeof CAU_HINH; q
 
       {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
       {loi && <p role="alert">{loi}</p>}
-
-      {sua && (
-        <form key={sua.id ?? 0} className="khoi bieu-mau" style={{ marginBottom: 16 }} onSubmit={luu}>
-          <h2>{sua.id ? `Cập nhật ${c.ten.toLowerCase()}` : `Thêm ${c.ten.toLowerCase()} mới`}</h2>
-          <label>Mã<input name="ma" required maxLength={20} defaultValue={sua.ma} /></label>
-          {!lop && <label>Tên<input name="ten" required maxLength={200} defaultValue={sua.ten ?? ''} /></label>}
-          <label>{c.cha}<select name="cha_id" required defaultValue={sua.cha_id ?? ''}><option value="">Chọn</option>
-            {lc.filter(x => x.nhom === 'CHA').map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}</select></label>
-          {c.so && <label>{c.so}<input name="so" type="number" required min={1} max={lop ? 500 : 20} defaultValue={sua.so ?? ''} /></label>}
-          {lop && <label>Học kỳ<input name="hoc_ky" required maxLength={20} placeholder="2026-2027.1" defaultValue={sua.hoc_ky ?? ''} /></label>}
-          {lop && <label>Giảng viên<select name="gv" defaultValue={sua.giang_vien_id ?? ''}><option value="">Chưa phân công</option>
-            {lc.filter(x => x.nhom === 'GV').map(x => <option key={x.id} value={x.id}>{x.ten}</option>)}</select></label>}
-          <p><button>Lưu</button> <button type="button" onClick={() => setSua(null)}>Hủy</button></p>
-        </form>
-      )}
 
       <section className="khoi">
         <div className="dt-thanh-loc">
@@ -337,20 +326,27 @@ export default function DaoTaoPage({ ma, quyen }: { ma: keyof typeof CAU_HINH; q
                       </td>
                     )}
                     <td>
-                      {suaDuoc && (
-                        <button type="button" className="dt-nut-sua" onClick={() => setSua(d)}>
-                          Chỉnh sửa
-                        </button>
-                      )}
-                      {d.trang_thai === 'NHAP' && quyen.includes('HOC_PHAN_DUYET') && (
-                        <button
-                          type="button"
-                          className="dt-nut-duyet"
-                          onClick={() => daoTaoApi.duyet(d.id).then(() => xong('Duyệt học phần thành công.'), baoLoi)}
-                        >
-                          Duyệt
-                        </button>
-                      )}
+                      <div className="dt-thao-tac">
+                        {suaDuoc && (
+                          <>
+                            <button type="button" className="dt-nut-sua" onClick={() => setSua(d)}>
+                              Sửa
+                            </button>
+                            <button type="button" className="dt-nut-xoa" onClick={() => setXoaItem(d)}>
+                              Xóa
+                            </button>
+                          </>
+                        )}
+                        {d.trang_thai === 'NHAP' && quyen.includes('HOC_PHAN_DUYET') && (
+                          <button
+                            type="button"
+                            className="dt-nut-duyet"
+                            onClick={() => daoTaoApi.duyet(d.id).then(() => xong('Duyệt học phần thành công.'), baoLoi)}
+                          >
+                            Duyệt
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 )
@@ -362,6 +358,164 @@ export default function DaoTaoPage({ ma, quyen }: { ma: keyof typeof CAU_HINH; q
           </table>
         </div>
       </section>
+
+      <HopThoai
+        mo={sua !== null}
+        loai={laSua ? 'sua' : 'them'}
+        tieuDe={laSua ? `Chỉnh sửa thông tin ${c.ten.toLowerCase()}` : `Thêm mới ${c.ten.toLowerCase()}`}
+        moTa={
+          laSua
+            ? `Cập nhật thông tin ${c.ten.toLowerCase()} trong danh mục đào tạo`
+            : `Khai báo thông tin ${c.ten.toLowerCase()} mới vào danh mục đào tạo toàn trường`
+        }
+        onDong={() => setSua(null)}
+      >
+        {sua && (
+          <form key={sua.id ?? 0} onSubmit={luu}>
+            <div className="ht-than">
+              {laSua && (
+                <div className="ht-tom-tat">
+                  <div className="ht-tom-tat-trai">
+                    <span className="ht-ma-tag">{sua.ma}</span>
+                    <span className="ht-tom-tat-ten">{sua.ten ?? sua.ma}</span>
+                  </div>
+                  <span className="ht-tom-tat-phu">{sua.ten_cha ?? c.cha}</span>
+                </div>
+              )}
+
+              <div className="ht-luoi-2">
+                <div className="ht-truong">
+                  <label className="ht-nhan" htmlFor="dt-ma">
+                    Mã {c.ten.toLowerCase()}<span className="ht-bat-buoc">*</span>
+                  </label>
+                  <input
+                    id="dt-ma"
+                    name="ma"
+                    className="ht-o-nhap"
+                    required
+                    maxLength={20}
+                    defaultValue={sua.ma ?? ''}
+                    placeholder={hocPhan ? 'VD: IT4510' : 'Nhập mã...'}
+                  />
+                </div>
+
+                <div className="ht-truong">
+                  <label className="ht-nhan" htmlFor="dt-cha">
+                    {c.cha} phụ trách<span className="ht-bat-buoc">*</span>
+                  </label>
+                  <select id="dt-cha" name="cha_id" className="ht-o-chon" required defaultValue={sua.cha_id ?? ''}>
+                    <option value="">Chọn {c.cha.toLowerCase()}</option>
+                    {lc.filter(x => x.nhom === 'CHA').map(x => (
+                      <option key={x.id} value={x.id}>{x.ten}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {!lop && (
+                  <div className="ht-truong ht-truong-rong">
+                    <label className="ht-nhan" htmlFor="dt-ten">
+                      Tên {c.ten.toLowerCase()}<span className="ht-bat-buoc">*</span>
+                    </label>
+                    <input
+                      id="dt-ten"
+                      name="ten"
+                      className="ht-o-nhap"
+                      required
+                      maxLength={200}
+                      defaultValue={sua.ten ?? ''}
+                      placeholder={`Nhập tên ${c.ten.toLowerCase()}...`}
+                    />
+                  </div>
+                )}
+
+                {c.so && (
+                  <div className="ht-truong">
+                    <label className="ht-nhan" htmlFor="dt-so">
+                      {c.so}<span className="ht-bat-buoc">*</span>
+                    </label>
+                    <input
+                      id="dt-so"
+                      name="so"
+                      type="number"
+                      className="ht-o-nhap"
+                      required
+                      min={1}
+                      max={lop ? 500 : 20}
+                      defaultValue={sua.so ?? ''}
+                    />
+                  </div>
+                )}
+
+                {lop && (
+                  <>
+                    <div className="ht-truong">
+                      <label className="ht-nhan" htmlFor="dt-hk">
+                        Học kỳ<span className="ht-bat-buoc">*</span>
+                      </label>
+                      <input
+                        id="dt-hk"
+                        name="hoc_ky"
+                        className="ht-o-nhap"
+                        required
+                        maxLength={20}
+                        placeholder="2026-2027.1"
+                        defaultValue={sua.hoc_ky ?? ''}
+                      />
+                    </div>
+                    <div className="ht-truong ht-truong-rong">
+                      <label className="ht-nhan" htmlFor="dt-gv">Giảng viên</label>
+                      <select id="dt-gv" name="gv" className="ht-o-chon" defaultValue={sua.giang_vien_id ?? ''}>
+                        <option value="">Chưa phân công</option>
+                        {lc.filter(x => x.nhom === 'GV').map(x => (
+                          <option key={x.id} value={x.id}>{x.ten}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <footer className="ht-chan">
+              {laSua && sua.id && (
+                <button
+                  type="button"
+                  className="ht-nut-xoa-chu"
+                  onClick={() => {
+                    const muc = ds.find(x => x.id === sua.id) ?? (sua as Dong)
+                    setSua(null)
+                    setXoaItem(muc)
+                  }}
+                >
+                  <TrashIcon size={14} /> Xóa {c.ten.toLowerCase()} này
+                </button>
+              )}
+              <div className="ht-chan-phai">
+                <button type="button" className="ht-nut-huy" onClick={() => setSua(null)}>Hủy bỏ</button>
+                <NutLuu nhan={laSua ? 'Lưu thay đổi' : `Lưu ${c.ten.toLowerCase()} mới`} />
+              </div>
+            </footer>
+          </form>
+        )}
+      </HopThoai>
+
+      <HopThoaiXacNhanXoa
+        mo={xoaItem !== null}
+        tieuDe={`Xác nhận xóa ${c.ten.toLowerCase()}`}
+        maXacNhan={xoaItem?.ma ?? ''}
+        tenDoiTuong={xoaItem?.ten ?? xoaItem?.ma ?? ''}
+        thongTinPhu={
+          xoaItem
+            ? `${xoaItem.ten_cha ?? ''}${xoaItem.so ? ` · ${c.so}: ${xoaItem.so}` : ''}`
+            : undefined
+        }
+        trangThaiTag={hocPhan ? (xoaItem?.trang_thai === 'DA_DUYET' ? 'Đã duyệt' : 'Chờ duyệt') : undefined}
+        canhBao={`Dữ liệu liên quan đến ${c.ten.toLowerCase()} này (lớp học phần, kết quả học tập, chương trình đào tạo) cần được bảo toàn.`}
+        onDong={() => setXoaItem(null)}
+        onXacNhan={() => {
+          throw new Error(`Chức năng xóa ${c.ten.toLowerCase()} hiện chưa được kích hoạt ở máy chủ để bảo toàn dữ liệu liên kết.`)
+        }}
+      />
     </>
   )
 }

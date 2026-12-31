@@ -31,17 +31,17 @@ Chạy migration (`dotnet run --project Database`) trước để database có �
 | `00_chuan_bi.sql` | Kiểm tra database, xóa dữ liệu giả cũ khi có `--xoa-truoc`, chặn trộn với dữ liệu thật |
 | `01_danh_muc.sql` | 3 khoa, 8 bộ môn, 8 ngành (mã theo danh mục cấp IV), 6 phòng học |
 | `02_to_chuc_ctdt.sql` | 24 học phần (22 đã duyệt, 2 còn ở trạng thái nháp), chương trình đào tạo mẫu cho 8 ngành (2 học phần bắt buộc, còn lại tự chọn, tự chọn tối thiểu 3 tín chỉ) và 8 cặp tiên quyết |
-| `03_ky_hoc.sql` | Đợt đăng ký: học kỳ 2025-2026.2 đã đóng, 2026-2027.1 đang mở |
+| `03_ky_hoc.sql` | Đợt đăng ký từ 2023-2024.1 đến 2026-2027.1; các kỳ đến 2025-2026.2 đã đóng, 2026-2027.1 đang mở |
 | `04_nguoi_dung.sql` | Cán bộ: Phòng đào tạo, tài chính, khảo thí, 3 khoa, 3 bộ môn, 10 giảng viên, 3 cố vấn học tập |
 | `05_sinh_vien.sql` | 24 lớp hành chính (6 ngành cho mỗi khóa K17–K20), 480 sinh viên có tài khoản và hồ sơ; mã sinh viên dạng `YY` + số thứ tự 5 chữ số (K17 bắt đầu `2301001`, K20 `2601001`) |
-| `06_dang_ky_diem.sql` | Lớp học phần hai học kỳ, thời khóa biểu không trùng, đăng ký tín chỉ, điểm học kỳ đã qua (có 2 lớp chờ duyệt) |
+| `06_dang_ky_diem.sql` | Lớp học phần từ 2023-2024.1 đến 2026-2027.1, thời khóa biểu không trùng, đăng ký tín chỉ và điểm giả các kỳ đã kết thúc: K17 từ 2023-2024.1, K18 từ 2024-2025.1, K19 từ 2025-2026.1; K20 bắt đầu ở kỳ đang mở nên chưa có điểm; 2 lớp 2025-2026.2 chờ duyệt |
 | `07_tong_hop.sql` | Giữ chỗ: điểm trung bình và cảnh báo học vụ đã tính trực tiếp từ điểm ở `06`, không cần dữ liệu riêng |
 | `08_chung_chi_trang_thai.sql` | Trạng thái sinh viên: bảo lưu, thôi học (tốt nghiệp xem `13`). Chứng chỉ chưa có bảng, chuẩn đầu ra ở `13` |
 | `09_khen_thuong_ky_luat.sql` | Giữ chỗ (chưa có bảng) |
 | `10_tai_chinh.sql` | Đơn giá tín chỉ theo ngành (giá mẫu), hạn đóng, 6 khoản miễn giảm, phiếu học phí lập bằng thủ tục của hệ thống, thanh toán học kỳ đã qua (khoảng 70% đóng đủ, 20% đóng một nửa, 10% quá hạn) |
 | `11_do_an.sql` | Giữ chỗ (chưa có bảng) |
 | `12_khao_thi.sql` | Lịch thi cuối kỳ cho các lớp học kỳ đang mở, xếp phòng và đánh số báo danh bằng thủ tục của hệ thống, khoảng 1/5 lịch còn ở trạng thái nháp |
-| `13_tot_nghiep.sql` | Hạ yêu cầu ngành xuống 24 tín chỉ cho vừa dữ liệu hai học kỳ, chuẩn đầu ra (khoảng 85% đạt ngoại ngữ, 90% đạt tin học), công nhận tốt nghiệp lớp CNTT K17 bằng thủ tục của hệ thống (chỉ ai đủ điều kiện) |
+| `13_tot_nghiep.sql` | Hạ yêu cầu ngành xuống 24 tín chỉ để dữ liệu giả có người đủ điều kiện tốt nghiệp, chuẩn đầu ra (khoảng 85% đạt ngoại ngữ, 90% đạt tin học), công nhận tốt nghiệp lớp CNTT K17 bằng thủ tục của hệ thống (chỉ ai đủ điều kiện) |
 | `99_kiem_tra.sql` | Đếm dòng theo bảng, đếm đối tượng database, kiểm tra toàn vẹn (trùng phòng, giảng viên, sinh viên, sĩ số, tín chỉ...) |
 
 ### Tài khoản demo

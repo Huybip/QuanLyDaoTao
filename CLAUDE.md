@@ -28,6 +28,11 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 
 ## CHANGELOG (mới nhất ở trên)
 ### 2026-12-31
+- Mở rộng dữ liệu giả điểm theo học kỳ: K17 từ 2023-2024.1, K18 từ 2024-2025.1, K19 từ 2025-2026.1; thêm đợt đăng ký lịch sử để xem xu hướng. Giữ 2026-2027.1 đang mở, chưa sinh điểm cho K20.
+- Thiết kế lại giao diện Tiến độ học tập sinh viên (`TienDoPage`, `BangTienDo` trong `CtdtPage.tsx` và `CtdtPage.css`) với 4 thẻ KPI, thanh tiến độ theo khối kiến thức, bảng kiểm tra điều kiện tốt nghiệp và danh sách học phần còn thiếu/đang học/đã đạt.
+- Đồng bộ hộp thoại Modal Thêm mới / Chỉnh sửa / Xác nhận xóa (`HopThoai`, `HopThoaiXacNhanXoa`) cho toàn bộ các màn hình còn lại: Quản lý người dùng (`TaiKhoanPage.tsx`), Khoa & Bộ môn (`DonViPage.tsx`), Quản lý sinh viên & Lớp hành chính (`SinhVienPage.tsx`), Khảo thí (`KhaoThiPage.tsx`), Phân quyền (`PhanQuyenPage.tsx`), Quản lý giảng viên (`GiangVienPage.tsx`) và Tài chính - Học phí (`TaiChinhPage.tsx`).
+- Bổ sung bộ hộp thoại Modal Thêm mới / Chỉnh sửa / Xác nhận xóa (`HopThoai.tsx`, `HopThoai.css`) có nhập mã xác nhận khi xóa, áp dụng đồng bộ cho `DaoTaoPage.tsx` (kèm nút Sửa & Xóa ở mỗi dòng), `CtdtPage.tsx`, `ThoiKhoaBieuPage.tsx` và `DotDangKyPage` (`DangKyPage.tsx`).
+- Thêm migration 0035 tối ưu phần GPA tích lũy trong `TongQuan_select`: tra điểm cao nhất theo sinh viên/học phần tại từng mốc bằng index trên bảng tạm, tránh xếp hạng toàn bộ lịch sử lặp lại cho mỗi học kỳ; chưa chạy trên SQL Server.
 - Tối ưu `TongQuan_select`: vật chất hóa kết quả theo phạm vi và tính chỉ số học kỳ/điểm tích lũy một lượt dùng chung cho KPI cảnh báo hiện tại và xu hướng 6 học kỳ, thay 7 lần gọi `fn_hoc_vu_nhom`; tăng timeout riêng lên 120 giây (migration 0034).
 - Tối ưu các đường truy vấn báo cáo và xét tốt nghiệp: thêm chỉ mục cho thanh toán, đăng ký theo lớp, lớp học phần theo học kỳ và phiếu học phí; đặt timeout 120 giây riêng cho hai thủ tục (migration 0033, chưa kiểm thử trên SQL Server).
 - Trang Quản lý giảng viên hiển thị tài khoản có vai trò `GIANG_VIEN` trong phạm vi được phép kể cả khi chưa có hồ sơ `GiangVien`; đánh dấu trạng thái thiếu hồ sơ và cho phép tạo hồ sơ từ dòng đó (migration 0032, chưa chạy trên SQL Server).

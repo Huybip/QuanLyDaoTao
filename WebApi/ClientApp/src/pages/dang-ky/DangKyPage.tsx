@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { CalendarIcon, ClockIcon, EyeIcon, SearchIcon, SyncIcon } from '@primer/octicons-react'
+import { CalendarIcon, ClockIcon, EyeIcon, PlusIcon, SearchIcon, SyncIcon } from '@primer/octicons-react'
 import { taiChinhApi, type Chan } from '../../api/taiChinhApi'
 import { dangKyApi, type Dot, type Lop } from '../../api/dangKyApi'
 import { ChonMuc } from '../tong-quan/ChonMuc'
+import { HopThoai, NutLuu } from '../tong-quan/HopThoai'
 import './DangKyPage.css'
 
 export function DangKyPage() {
@@ -378,19 +379,60 @@ export function DotDangKyPage({ suaDuoc }: { suaDuoc: boolean }) {
   }
 
   return <>
-    <h1>Đợt đăng ký</h1>
-    {suaDuoc && <p><button onClick={() => setSua({})}>Thêm đợt</button></p>}
+    <div className="dk-dau">
+      <div>
+        <h1>Đợt đăng ký</h1>
+      </div>
+      {suaDuoc && (
+        <button type="button" className="dt-nut-chinh" onClick={() => setSua({})}>
+          <PlusIcon size={14} /> Thêm đợt mới
+        </button>
+      )}
+    </div>
     {tin && <p className="thong-bao-thanh-cong" role="status">{tin}</p>}
     {loi && <p role="alert">{loi}</p>}
-    {sua && <form key={sua.id ?? 0} className="khoi bieu-mau" onSubmit={luu}>
-      <label>Học kỳ (đúng như ở lớp học phần)<input name="hoc_ky" required maxLength={20} placeholder="2026-2027.1" defaultValue={sua.hoc_ky} /></label>
-      <label>Mở từ<input name="tu_ngay" type="datetime-local" required defaultValue={sua.tu_ngay?.slice(0, 16)} /></label>
-      <label>Đóng lúc<input name="den_ngay" type="datetime-local" required defaultValue={sua.den_ngay?.slice(0, 16)} /></label>
-      <label>Tín chỉ tối đa<input name="max" type="number" min={1} max={50} required defaultValue={sua.tin_chi_toi_da ?? 25} /></label>
-      <p><button>Lưu</button> <button type="button" onClick={() => setSua(null)}>Hủy</button></p>
-    </form>}
-    <div className="khoi cuon"><table><thead><tr><th>Học kỳ</th><th>Mở từ</th><th>Đóng lúc</th><th>Tín chỉ tối đa</th><th /></tr></thead>
-      <tbody>{ds.map(d => <tr key={d.id}><td>{d.hoc_ky}</td><td>{gio(d.tu_ngay)}</td><td>{gio(d.den_ngay)}</td><td>{d.tin_chi_toi_da}</td>
-        <td>{suaDuoc && <button onClick={() => setSua(d)}>Sửa</button>}</td></tr>)}</tbody></table></div>
+    <div className="khoi cuon"><table className="tq-bang"><thead><tr><th>Học kỳ</th><th>Mở từ</th><th>Đóng lúc</th><th>Tín chỉ tối đa</th>{suaDuoc && <th>Thao tác</th>}</tr></thead>
+      <tbody>{ds.map(d => <tr key={d.id}><td><strong>{d.hoc_ky}</strong></td><td>{gio(d.tu_ngay)}</td><td>{gio(d.den_ngay)}</td><td>{d.tin_chi_toi_da}</td>
+        {suaDuoc && <td><button type="button" className="dt-nut-sua" onClick={() => setSua(d)}>Sửa</button></td>}</tr>)}</tbody></table></div>
+
+    <HopThoai
+      mo={sua !== null}
+      loai={sua?.id ? 'sua' : 'them'}
+      tieuDe={sua?.id ? 'Chỉnh sửa đợt đăng ký' : 'Thêm mới đợt đăng ký'}
+      moTa="Thiết lập thời gian mở/đóng và giới hạn tín chỉ cho học kỳ"
+      nho
+      onDong={() => setSua(null)}
+    >
+      {sua && (
+        <form key={sua.id ?? 0} onSubmit={luu}>
+          <div className="ht-than">
+            <div className="ht-luoi-2">
+              <div className="ht-truong">
+                <label className="ht-nhan" htmlFor="dot-hk">Học kỳ<span className="ht-bat-buoc">*</span></label>
+                <input id="dot-hk" name="hoc_ky" className="ht-o-nhap" required maxLength={20} placeholder="2026-2027.1" defaultValue={sua.hoc_ky} />
+              </div>
+              <div className="ht-truong">
+                <label className="ht-nhan" htmlFor="dot-max">Tín chỉ tối đa<span className="ht-bat-buoc">*</span></label>
+                <input id="dot-max" name="max" type="number" className="ht-o-nhap" min={1} max={50} required defaultValue={sua.tin_chi_toi_da ?? 25} />
+              </div>
+              <div className="ht-truong">
+                <label className="ht-nhan" htmlFor="dot-tu">Mở từ<span className="ht-bat-buoc">*</span></label>
+                <input id="dot-tu" name="tu_ngay" type="datetime-local" className="ht-o-nhap" required defaultValue={sua.tu_ngay?.slice(0, 16)} />
+              </div>
+              <div className="ht-truong">
+                <label className="ht-nhan" htmlFor="dot-den">Đóng lúc<span className="ht-bat-buoc">*</span></label>
+                <input id="dot-den" name="den_ngay" type="datetime-local" className="ht-o-nhap" required defaultValue={sua.den_ngay?.slice(0, 16)} />
+              </div>
+            </div>
+          </div>
+          <footer className="ht-chan">
+            <div className="ht-chan-phai">
+              <button type="button" className="ht-nut-huy" onClick={() => setSua(null)}>Hủy bỏ</button>
+              <NutLuu nhan={sua.id ? 'Lưu thay đổi' : 'Lưu đợt mới'} />
+            </div>
+          </footer>
+        </form>
+      )}
+    </HopThoai>
   </>
 }

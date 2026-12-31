@@ -245,3 +245,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.dt-thao-tac {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dt-nut-xoa {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dt-nut-xoa:hover {
+  background: #fee2e2;
+}

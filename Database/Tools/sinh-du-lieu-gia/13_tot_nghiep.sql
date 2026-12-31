@@ -1,7 +1,7 @@
 DECLARE @dau NVARCHAR(36) = N'00000000-0000-0000-0000-00000000DA7A';
 IF DB_NAME() <> N'Essoft' THROW 50000, N'Chỉ được chạy trên database Essoft.', 1;
 
--- Dữ liệu giả chỉ có hai học kỳ nên hạ yêu cầu ngành xuống 24 tín chỉ, thời gian chuẩn 1 năm (2 học kỳ) để có người đủ điều kiện.
+-- Hạ yêu cầu ngành xuống 24 tín chỉ, thời gian chuẩn 1 năm (2 học kỳ) để dữ liệu giả có người đủ điều kiện tốt nghiệp.
 -- Chuẩn đầu ra: khoảng 85% đạt ngoại ngữ, 90% đạt tin học. Công nhận lớp CNTT K17 bằng chính thủ tục của hệ thống (người thực hiện: demo_pdt01).
 DECLARE @pdt INT = (SELECT id FROM dbo.TaiKhoan WHERE ten_dang_nhap = N'demo_pdt01' AND created_user_id = @dau);
 UPDATE dbo.Nganh SET tin_chi_toi_thieu = 24, so_nam_chuan = 1 WHERE created_user_id = @dau;

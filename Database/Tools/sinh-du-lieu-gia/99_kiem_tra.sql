@@ -93,4 +93,23 @@ WHERE s.created_user_id = @dau AND (
 UNION ALL
 SELECT N'Mã sinh viên giả bị trùng', COUNT(*) FROM (
   SELECT s.ma_sv FROM dbo.SinhVien s WHERE s.created_user_id = @dau GROUP BY s.ma_sv HAVING COUNT(*) > 1
-) x;
+) x
+UNION ALL
+SELECT N'Sinh viên K17-K19 thiếu điểm tại học kỳ bắt đầu', COUNT(*)
+FROM dbo.SinhVien s JOIN dbo.LopHanhChinh l ON l.id = s.lop_hanh_chinh_id
+WHERE s.created_user_id = @dau AND l.khoa_hoc BETWEEN 17 AND 19
+  AND NOT EXISTS (
+    SELECT 1 FROM dbo.v_ket_qua_hoc_phan r
+    WHERE r.sinh_vien_id = s.tai_khoan_id
+      AND r.hoc_ky = CASE l.khoa_hoc
+        WHEN 17 THEN '2023-2024.1'
+        WHEN 18 THEN '2024-2025.1'
+        ELSE '2025-2026.1'
+      END
+  )
+UNION ALL
+SELECT N'Học kỳ đang mở có điểm giả', COUNT(*)
+FROM dbo.DiemSinhVien d
+JOIN dbo.DangKyHocPhan k ON k.id = d.dang_ky_id
+JOIN dbo.LopHocPhan l ON l.id = k.lop_id
+WHERE l.created_user_id = @dau AND l.hoc_ky = '2026-2027.1';
