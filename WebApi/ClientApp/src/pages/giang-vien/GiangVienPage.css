@@ -1,0 +1,131 @@
+.gv-kpi {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.gv-bang {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e3e8f4;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.gv-bang-dau {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.gv-bang-dau h2 {
+  margin: 0;
+  color: #14244a;
+  font-size: 16px;
+}
+
+.gv-bang-dau p,
+.gv-ghi-chu {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.gv-bo-loc {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.gv-bo-loc .ui-truong {
+  width: min(220px, 100%);
+}
+
+.gv-ten {
+  display: grid;
+  gap: 3px;
+  min-width: 150px;
+  font-weight: 600;
+}
+
+.gv-ten small {
+  color: #64748b;
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+.gv-trang-thai {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border: 1px solid #dbe3f2;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.gv-trang-thai-dang_day {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.gv-trang-thai-nghi_phep {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.gv-trang-thai-nghi_viec {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.gv-loi {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.gv-trong {
+  padding: 26px 14px;
+  color: #64748b;
+  text-align: center;
+}
+
+.gv-ghi-chu {
+  margin-top: 10px;
+}
+
+.gv-form {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 1000px) {
+  .gv-kpi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .gv-kpi {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gv-bo-loc,
+  .gv-bo-loc .ui-truong {
+    width: 100%;
+  }
+}

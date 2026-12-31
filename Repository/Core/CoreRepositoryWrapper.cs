@@ -19,6 +19,10 @@ public class CoreRepositoryWrapper : BaseRepository, ICoreRepositoryWrapper
 
     public IPhanQuyenRepository PhanQuyen => new PhanQuyenRepository(_dbConnection);
 
+    public IBaoCaoRepository BaoCao => new BaoCaoRepository(_dbConnection);
+
+    public ICauHinhRepository CauHinh => new CauHinhRepository(_dbConnection);
+
     public ISinhVienRepository SinhVien => new SinhVienRepository(_dbConnection);
 
     public IGiangVienRepository GiangVien => new GiangVienRepository(_dbConnection);

@@ -6,7 +6,7 @@ public class GiangVienDong
 {
     public int id { get; set; }
     public int tai_khoan_id { get; set; }
-    public string ma_gv { get; set; } = "";
+    public string? ma_gv { get; set; }
     public string ho_ten { get; set; } = "";
     public string? ten_bo_mon { get; set; }
     public string? hoc_vi { get; set; }

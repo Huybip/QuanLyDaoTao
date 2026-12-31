@@ -13,6 +13,7 @@ import { DangKyPage, DotDangKyPage } from './pages/dang-ky/DangKyPage'
 import ThoiKhoaBieuPage from './pages/thoi-khoa-bieu/ThoiKhoaBieuPage'
 import KetQuaPage from './pages/ket-qua/KetQuaPage'
 import { SinhVienPage, HoSoPage } from './pages/sinh-vien/SinhVienPage'
+import GiangVienPage from './pages/giang-vien/GiangVienPage'
 import CanhBaoPage from './pages/canh-bao/CanhBaoPage'
 import KhaoThiPage from './pages/khao-thi/KhaoThiPage'
 import TaiChinhPage from './pages/tai-chinh/TaiChinhPage'
@@ -20,6 +21,8 @@ import ThongBaoPage from './pages/thong-bao/ThongBaoPage'
 import TotNghiepPage from './pages/tot-nghiep/TotNghiepPage'
 import CtdtPage, { TienDoPage } from './pages/ctdt/CtdtPage'
 import PhanQuyenPage from './pages/phan-quyen/PhanQuyenPage'
+import BaoCaoPage from './pages/bao-cao/BaoCaoPage'
+import CauHinhPage from './pages/cau-hinh/CauHinhPage'
 
 const NHOM_MENU: { ten: string; ma: string[] }[] = [
   { ten: 'Tổng quan', ma: ['TONG_QUAN'] },
@@ -84,6 +87,7 @@ export default function App() {
       case 'THOI_KHOA_BIEU': return <ThoiKhoaBieuPage suaDuoc={quyen!.some(q => q.ma === 'THOI_KHOA_BIEU_SUA')} />
       case 'KET_QUA': return <KetQuaPage quyen={quyen!.map(q => q.ma)} />
       case 'SINH_VIEN': return <SinhVienPage suaDuoc={quyen!.some(q => q.ma === 'SINH_VIEN_SUA')} />
+      case 'GIANG_VIEN': return <GiangVienPage suaDuoc={quyen!.some(q => q.ma === 'GIANG_VIEN_SUA')} />
       case 'HO_SO': return <HoSoPage />
       case 'CANH_BAO': return <CanhBaoPage />
       case 'KHAO_THI': return <KhaoThiPage quanLy={quyen!.some(q => q.ma === 'KHAO_THI_SUA')} />
@@ -95,6 +99,8 @@ export default function App() {
       case 'DANG_KY': return <DangKyPage />
       case 'DOT_DK': return <DotDangKyPage suaDuoc={quyen!.some(q => q.ma === 'DOT_DK_SUA')} />
       case 'PHAN_QUYEN': return <PhanQuyenPage />
+      case 'BAO_CAO': return <BaoCaoPage />
+      case 'CAU_HINH': return <CauHinhPage />
       default: return <h1>{chon!.ten}: đang xây dựng</h1>
     }
   }

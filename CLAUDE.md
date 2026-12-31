@@ -16,7 +16,7 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 \* Hệ thống ngoài.
 
 ## Trạng thái
-- Có (migration 0001–0029): đăng nhập, quản lý tài khoản, Khoa/Bộ môn, phân quyền theo chức năng, ngành, học phần, lớp học phần, đợt đăng ký và đăng ký tín chỉ, thời khóa biểu, nhập/duyệt/công bố điểm, hồ sơ sinh viên và lớp hành chính, điểm TB hệ 4 và cảnh báo học vụ, khảo thí (lịch thi, phòng thi), học phí và công nợ (ghi thanh toán thủ công, cổng giả lập và luồng VNPay Sandbox), thông báo email qua SMTP, chặn đăng ký và tải bảng điểm khi nợ học phí quá hạn, xét và công nhận tốt nghiệp, chương trình đào tạo và tiên quyết, tiến độ học tập, nhật ký hệ thống, dữ liệu giả. Dashboard admin đã dùng số liệu thật (migration 0016).
+- Có (migration 0001–0032): đăng nhập, quản lý tài khoản, Khoa/Bộ môn, phân quyền theo chức năng, ngành, học phần, lớp học phần, đợt đăng ký và đăng ký tín chỉ, thời khóa biểu, nhập/duyệt/công bố điểm, hồ sơ sinh viên và lớp hành chính, điểm TB hệ 4 và cảnh báo học vụ, khảo thí (lịch thi, phòng thi), học phí và công nợ (ghi thanh toán thủ công, cổng giả lập và luồng VNPay Sandbox), thông báo email qua SMTP, chặn đăng ký và tải bảng điểm khi nợ học phí quá hạn, xét và công nhận tốt nghiệp, chương trình đào tạo và tiên quyết, tiến độ học tập, báo cáo theo quyền (học vụ, giảng viên, khảo thí, tài chính), cấu hình ngưỡng học vụ theo khóa, nhật ký hệ thống, dữ liệu giả. Dashboard admin đã dùng số liệu thật (migration 0016). Migration 0030–0032 chưa chạy thành công trên SQL Server.
 - Chưa có: chênh lệch dashboard so với kỳ trước (thiếu lịch sử), dự báo AI, in bằng và bảng điểm chính thức có dấu, module chứng chỉ, bộ nối MoMo, cấu hình và kiểm thử VNPay production, hoàn tiền, đối soát với sao kê cổng, SMS (chưa chọn nhà cung cấp), hộp thư thông báo trong ứng dụng, giám thị và điều kiện dự thi, khen thưởng kỷ luật, đồ án, đổi mật khẩu, phúc khảo, nhập liệu hàng loạt từ Excel, test frontend.
 - Mẫu gốc dùng Primer React, redux-saga, MSW; Essoft chưa cài.
 - Tên dự án và tên hiển thị: Essoft.
@@ -27,6 +27,13 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 - Xem `docs/OPEN_QUESTIONS.md`.
 
 ## CHANGELOG (mới nhất ở trên)
+### 2026-12-31
+- Trang Quản lý giảng viên hiển thị tài khoản có vai trò `GIANG_VIEN` trong phạm vi được phép kể cả khi chưa có hồ sơ `GiangVien`; đánh dấu trạng thái thiếu hồ sơ và cho phép tạo hồ sơ từ dòng đó (migration 0032, chưa chạy trên SQL Server).
+- Sửa migration 0030: đồng bộ alias các ngưỡng GPA và tín chỉ F trong `fn_cau_hinh_hoc_vu_theo_khoa` với các cột được `fn_hoc_vu_nhom` tham chiếu; cần chạy lại migration sau lần thất bại do SQL Server 207.
+- Thêm báo cáo học vụ, khối lượng giảng viên, khảo thí và tổng hợp học phí theo quyền/phạm vi dữ liệu phía backend; xuất CSV, XLSX và PDF tiếng Việt. Migration 0031 tạo thủ tục tổng hợp báo cáo; tài chính chỉ có trong dữ liệu trả về khi tài khoản có `TAI_CHINH_SUA`.
+- Thêm trang **Cấu hình hệ thống** cho ngưỡng cảnh báo, chặn do công nợ/tiên quyết và điều kiện tốt nghiệp theo khóa; giữ nguyên giá trị mặc định hiện hành, cho phép khôi phục mặc định và ghi nhật ký. Migration 0030 cập nhật các phép tính học vụ, chặn đăng ký, công nợ và xét tốt nghiệp; chưa chạy trên SQL Server.
+- Thiết kế lại trang **Quản lý giảng viên** với KPI, lọc/tìm kiếm, hồ sơ thêm/sửa và khối lượng theo học kỳ; bổ sung route cho quyền `GIANG_VIEN` trong `App.tsx`.
+
 ### 2026-12-31
 - Thiết kế lại giao diện Quản lý chương trình đào tạo & Chi tiết khung chương trình (`CtdtPage.tsx`, `CtdtPage.css`) và Quản lý danh mục học phần / đào tạo (`DaoTaoPage.tsx`, `DaoTaoPage.css`) với thẻ KPI, bộ lọc theo đơn vị/trạng thái/tính chất, tra cứu nhanh và xuất khung chương trình CSV.
 - Triển khai 39 component dùng chung và bộ tiện ích `utils` trong `components-ui`, mỗi thư mục có file `.tsx` trùng tên (riêng `utils.ts`) và barrel `index.ts`; thêm kiểu giao diện và loại trừ class `ui-*` khỏi style form tổng quát để component tự kiểm soát kiểu dáng.

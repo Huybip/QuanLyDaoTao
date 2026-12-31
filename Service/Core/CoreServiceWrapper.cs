@@ -18,6 +18,10 @@ public class CoreServiceWrapper : BaseService, ICoreServiceWrapper
 
     public IPhanQuyenService PhanQuyen => new PhanQuyenService(_serviceProvider);
 
+    public IBaoCaoService BaoCao => new BaoCaoService(_serviceProvider);
+
+    public ICauHinhService CauHinh => new CauHinhService(_serviceProvider);
+
     public ISinhVienService SinhVien => new SinhVienService(_serviceProvider);
 
     public IGiangVienService GiangVien => new GiangVienService(_serviceProvider);

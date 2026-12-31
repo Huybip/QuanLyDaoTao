@@ -1,7 +1,7 @@
 import { goi } from './http'
 import type { LuaChon } from './daoTaoApi'
 
-export type GiangVien = { id: number; tai_khoan_id: number; ma_gv: string; ho_ten: string; ten_bo_mon: string | null; hoc_vi: string | null; trang_thai: string; hoc_ky: string | null; so_lop: number; tong_tin_chi: number }
+export type GiangVien = { id: number; tai_khoan_id: number; ma_gv: string | null; ho_ten: string; ten_bo_mon: string | null; hoc_vi: string | null; trang_thai: string; hoc_ky: string | null; so_lop: number; tong_tin_chi: number }
 export type LuuGiangVien = { id: number; tai_khoan_id: number; ma_gv: string; hoc_vi: string | null; trang_thai: string }
 
 export const giangVienApi = {
