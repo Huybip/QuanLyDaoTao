@@ -28,6 +28,7 @@ Khung kiến trúc lấy từ dự án Cố vấn học tập, không lấy nghi
 
 ## CHANGELOG (mới nhất ở trên)
 ### 2026-12-31
+- Thiết kế lại giao diện Quản lý chương trình đào tạo & Chi tiết khung chương trình (`CtdtPage.tsx`, `CtdtPage.css`) và Quản lý danh mục học phần / đào tạo (`DaoTaoPage.tsx`, `DaoTaoPage.css`) với thẻ KPI, bộ lọc theo đơn vị/trạng thái/tính chất, tra cứu nhanh và xuất khung chương trình CSV.
 - Triển khai 39 component dùng chung và bộ tiện ích `utils` trong `components-ui`, mỗi thư mục có file `.tsx` trùng tên (riêng `utils.ts`) và barrel `index.ts`; thêm kiểu giao diện và loại trừ class `ui-*` khỏi style form tổng quát để component tự kiểm soát kiểu dáng.
 - Đổi các component trong `components-data` từ `index.tsx` sang tên file riêng theo folder (ví dụ `breadcrumblop.tsx`) và cập nhật barrel export.
 - Triển khai 20 component có kiểu dữ liệu cho `components-data`: bộ chọn, tìm kiếm/lọc, cây lớp, breadcrumb, thẻ/hồ sơ sinh viên, lưu ý và các nhãn hiển thị; các component chỉ nhận dữ liệu qua props, chưa kết nối nghiệp vụ tư vấn/case chưa có trong Essoft.
